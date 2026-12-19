@@ -2,10 +2,15 @@ cmake_minimum_required(VERSION 3.25)
 project(HydraMixer VERSION 0.8.8 LANGUAGES C CXX)
 # Pre-release part of the version ("beta.1"), empty for a normal release. A release with a suffix must be marked
 # as pre-release on GitHub: only users with "Include beta versions" get it as an update (state/Updater.h).
-set(HYDRA_VERSION_SUFFIX "")
+set(HYDRA_VERSION_SUFFIX "zh.1")   # Chinese localisation fork: version shows as 0.8.8-zh.1
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# Sources are UTF-8 (UI strings, language packs): without this MSVC reads non-BOM files in the
+# system codepage and non-ASCII literals turn into mojibake.
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 add_subdirectory(external/JUCE)
@@ -124,6 +129,10 @@ juce_add_binary_data(HydraRemoteData HEADER_NAME RemoteData.h NAMESPACE RemoteDa
 # Headphone Correction: built-in headphone database (tools/fetch-headphones.py, AutoEq data, MIT).
 juce_add_binary_data(HydraHeadphoneData HEADER_NAME HeadphoneData.h NAMESPACE HeadphoneData
     SOURCES resources/headphones.txt)
+# Built-in Simplified Chinese language pack (src/ui/Lang.cpp). The same file ships in the lang
+# folder of a release, where users can edit it or add their own packs (lang/README.md).
+juce_add_binary_data(HydraLangData HEADER_NAME LangData.h NAMESPACE LangData
+    SOURCES lang/zh-CN.txt)
 
 # JUCE's resources.rc (file version shown in Explorer) depends only on the icon, not on the version: after a
 # version bump the exe kept the old one (0.8.1 built as 0.8.0). Removed at every configure, it is generated again.
@@ -197,7 +206,7 @@ target_link_libraries(HydraMixer
         juce::juce_audio_devices
         juce::juce_gui_extra
         juce::juce_dsp
-        rnnoise opus avrt ole32 oleaut32 uuid mmdevapi ws2_32 iphlpapi bcrypt crypt32 HydraRemoteData HydraHeadphoneData
+        rnnoise opus avrt ole32 oleaut32 uuid mmdevapi ws2_32 iphlpapi bcrypt crypt32 HydraRemoteData HydraHeadphoneData HydraLangData
     PUBLIC
         juce::juce_recommended_config_flags
         $<$<NOT:$<BOOL:${HYDRA_FAST}>>:juce::juce_recommended_lto_flags>)
@@ -259,7 +268,7 @@ if(HYDRA_SHOTS AND EXISTS "${CMAKE_SOURCE_DIR}/tools/Shots.cpp")
         JUCE_ASIO=1 JUCE_WASAPI=1 JUCE_DIRECTSOUND=0 JUCE_PLUGINHOST_VST3=1 JUCE_PLUGINHOST_VST=0 JUCE_PLUGINHOST_LV2=0 JUCE_PLUGINHOST_LADSPA=0
         JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_REPORT_APP_USAGE=0)
     target_link_libraries(HydraShots PRIVATE juce::juce_audio_utils juce::juce_audio_processors juce::juce_audio_devices juce::juce_gui_extra juce::juce_dsp
-        rnnoise opus avrt ole32 oleaut32 uuid mmdevapi ws2_32 iphlpapi bcrypt crypt32 HydraRemoteData HydraHeadphoneData PUBLIC juce::juce_recommended_config_flags)
+        rnnoise opus avrt ole32 oleaut32 uuid mmdevapi ws2_32 iphlpapi bcrypt crypt32 HydraRemoteData HydraHeadphoneData HydraLangData PUBLIC juce::juce_recommended_config_flags)
     hydra_use_stems(HydraShots)
     target_compile_options(HydraShots PRIVATE /W3 /permissive- /Zc:__cplusplus /MP /O2 /arch:AVX2 /fp:fast)
     target_link_options(HydraShots PRIVATE /STACK:33554432)

@@ -17,6 +17,17 @@
 > Real-world signal flow (ASIO with real hardware, loopback, drift compensation, VST3 loading, MIDI
 > controllers) has seen little testing so far. Expect rough edges and please report what you find.
 
+## Language / 语言
+
+This fork (Hydra-Mixer-ZH) starts in Simplified Chinese and supports custom language packs.
+Switch in **Settings > Display > Language** (restart to apply). To make your own pack, copy
+`lang/en.txt`, rename it (e.g. `ja.txt`), translate the right-hand side and drop it into the
+`lang` folder next to the exe or `%APPDATA%\HydraMixer\lang`. See [lang/README.md](lang/README.md).
+
+本分支默认简体中文，支持自定义语言包。在 **设置 > 显示 > 语言** 切换（重启生效）；
+复制 `lang/en.txt` 改名翻译后放进 exe 同目录 `lang` 文件夹或 `%APPDATA%\HydraMixer\lang` 即可，
+详见 [lang/README.md](lang/README.md)。
+
 ## Why Hydra?
 
 Hydra is built around three priorities, in this order: **latency, CPU efficiency, stability**.

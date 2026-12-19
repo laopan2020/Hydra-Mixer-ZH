@@ -114,7 +114,7 @@ static bool loadDescription (const juce::var& d, juce::PluginDescription& out)
 juce::String describe (const juce::var& d)
 {
     const auto kind = d.getProperty ("hydraFx", {}).toString();
-    if (kind == "builtin") return TRANS (fxName (fxFromId (d.getProperty ("fx", {})).toString()));
+    if (kind == "builtin") return TRANS (fxName (fxFromId (d.getProperty ("fx", {}).toString())));
     return d.getProperty ("name", {}).toString();
 }
 

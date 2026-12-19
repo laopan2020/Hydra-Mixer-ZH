@@ -2806,3 +2806,5 @@
 "Line up channels that belong together" = "对齐本应同步的通道"
 "Language of the interface. Custom language packs (lang folder, see lang/README.md) " = "界面语言。自定义语言包（lang 文件夹，见 lang/README.md）"
 "appear here too. Takes effect after a restart." = "也会出现在这里。重启后生效。"
+"Signal-to-noise" = "信噪比"
+"analysing" = "分析中"

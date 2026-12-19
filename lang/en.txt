@@ -2807,3 +2807,5 @@
 "Line up channels that belong together" = "Line up channels that belong together"
 "Language of the interface. Custom language packs (lang folder, see lang/README.md) " = "Language of the interface. Custom language packs (lang folder, see lang/README.md) "
 "appear here too. Takes effect after a restart." = "appear here too. Takes effect after a restart."
+"Signal-to-noise" = "Signal-to-noise"
+"analysing" = "analysing"

@@ -2808,3 +2808,7 @@
 "appear here too. Takes effect after a restart." = "也会出现在这里。重启后生效。"
 "Signal-to-noise" = "信噪比"
 "analysing" = "分析中"
+"•  A measurement microphone, e.g. miniDSP UMIK-1, Behringer ECM8000 or Dayton EMM-6. Headset and webcam microphones are not accurate enough.\n•  A microphone stand (or a tripod) so the microphone stays still.\n•  A quiet room: no music, fans or talking during the test sounds.\n•  Your speakers on output " = "•  一支测量麦克风，例如 miniDSP UMIK-1、Behringer ECM8000 或 Dayton EMM-6。耳机麦和摄像头麦精度不够。\n•  一个麦克风支架（或三脚架），让麦克风保持静止。\n•  安静的房间：测试音播放时不要有音乐、风扇声或说话声。\n•  你的音箱接在输出 "
+"USB measurement microphones come with a personal calibration file (download it with the serial number). Import it here; choose the 90° file if there are two, because the microphone will point at the ceiling." = "USB 测量麦克风附带专属校准文件（凭序列号下载）。在此导入；如果有两个文件，选 90° 那个，因为麦克风会朝向天花板。"
+"•  Put the microphone where your head is when you listen.\n•  At ear height, pointing straight up at the ceiling.\n•  On a stand, not in your hand. Nothing between the microphone and the speakers.\n\n" = "•  把麦克风放在你聆听时头部的位置。\n•  耳部高度，垂直朝向天花板。\n•  放在支架上，不要手持。麦克风和音箱之间不要有遮挡。\n\n"
+"Why?  " = "为什么？  "

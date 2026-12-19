@@ -1,0 +1,48 @@
+name: Release (Windows)
+
+# Push a version tag (v0.8.8-zh.1) to build and publish a GitHub Release with the zip.
+on:
+  push:
+    tags: [ "v*" ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure
+        run: cmake -S . -B build/Release -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build/Release
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          $app = "build/Release/HydraMixer_artefacts/Release"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item "$app/Hydra Mixer.exe" dist/
+          Copy-Item -Recurse "build/Release/HydraRoomCorrection_artefacts/Release/VST3/Hydra Room Correction.vst3" dist/
+          Copy-Item LICENSE, README.md dist/
+          Copy-Item -Recurse lang dist/
+          Compress-Archive -Path dist/* -DestinationPath "HydraMixer-$version-win64.zip"
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Hydra Mixer ${{ github.ref_name }}
+          files: HydraMixer-*-win64.zip
+          generate_release_notes: true

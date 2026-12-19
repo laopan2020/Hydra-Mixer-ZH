@@ -1796,8 +1796,8 @@ void AnalysisPage::paint (juce::Graphics& g)
         const auto& a = m->analysis;
         if (! m->analysed)
         {
-            for (auto* label : { "Signal-to-noise", TRANS ("Reverberation time"), TRANS ("Strongest room mode"), TRANS ("Microphone level") })
-                drawTile (g, next(), label, "...", theme::textFaint, "analysing");
+            for (const auto& label : { TRANS ("Signal-to-noise"), TRANS ("Reverberation time"), TRANS ("Strongest room mode"), TRANS ("Microphone level") })
+                drawTile (g, next(), label, "...", theme::textFaint, TRANS ("analysing"));
         }
         else
         {

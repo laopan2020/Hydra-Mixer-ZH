@@ -606,7 +606,7 @@ private:
         else if (step->art == Art::rename)
         {
             // A1 -> H1, B1 -> V1 (Voicemeeter's names next to Hydra's).
-            const struct { const char* from; const char* to; const char* what; juce::Colour c; } rows[] = {
+            const struct { const char* from; const char* to; juce::String what; juce::Colour c; } rows[] = {
                 { "A1", "H1", TRANS ("hardware outputs"), theme::accentHw }, { "B1", "V1", TRANS ("virtual outputs"), theme::accentVirt } };
             for (int i = 0; i < 2; ++i)
             {

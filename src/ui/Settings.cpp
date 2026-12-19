@@ -2300,7 +2300,7 @@ private:
 
 SettingsPanel::SettingsPanel (UiContext& c) : ctx (c)
 {
-    auto add = [this] (const char* group, const juce::String& name, const juce::String& subtitle, std::function<juce::Component*()> make)
+    auto add = [this] (const juce::String& group, const juce::String& name, const juce::String& subtitle, std::function<juce::Component*()> make)
     {
         Page p;
         p.group = group;
@@ -2348,7 +2348,7 @@ void SettingsPanel::showTab (int i)
 
 void SettingsPanel::paint (juce::Graphics& g)
 {
-    if (paintFrom > 0.0) uiActivity.store (TRANS ("settings: drawing the window"));   // cleared in paintOverChildren
+    if (paintFrom > 0.0) uiActivity.store ("settings: drawing the window");   // cleared in paintOverChildren
     g.fillAll (theme::bg);
     if (! juce::isPositiveAndBelow (current, (int) pages.size())) return;
     const auto& p = pages[(size_t) current];

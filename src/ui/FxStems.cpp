@@ -854,7 +854,7 @@ private:
             b.setVisible (st.state != S::unavailable && (busy || ! have || failed));
             deleteButtons[(size_t) m]->setVisible (have && ! busy);
             key << stemsProblem (st, model) << st.device << juce::roundToInt (st.inferenceMs) << (int) have
-                << ctx.engine.stemsGpu[(size_t) m]->getVersion() << ctx.engine.stemsAuto[(size_t) m]->getVersion();
+                << (int) ctx.engine.stemsGpu[(size_t) m]->getVersion() << (int) ctx.engine.stemsAuto[(size_t) m]->getVersion();
         }
         const bool guitar = stems::hasGuitar (juce::roundToInt (fx.mode->get()));
         const float a = guitar ? 1.0f : 0.35f;

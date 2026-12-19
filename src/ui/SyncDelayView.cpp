@@ -385,7 +385,7 @@ public:
             auto cols = h.withTrimmedLeft (12);
             g.setColour (theme::textFaint);
             g.setFont (theme::font (10.5f, true));
-            auto col = [&] (int w, const char* text, juce::Justification j = juce::Justification::centredLeft)
+            auto col = [&] (int w, const juce::String& text, juce::Justification j = juce::Justification::centredLeft)
             {
                 g.drawText (text, cols.removeFromLeft (w), j);
                 cols.removeFromLeft (kColGap);

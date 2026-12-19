@@ -36,7 +36,7 @@ bool exists (const juce::String& id)
 
 juce::String nameOf (const juce::String& id)
 {
-    for (auto& i : all()) if (id == i.id) return i.name;
+    for (auto& i : all()) if (id == i.id) return TRANS (i.name);
     return {};
 }
 
@@ -231,11 +231,11 @@ void draw (juce::Graphics& g, const juce::String& id, juce::Rectangle<float> are
 void addMenu (juce::PopupMenu& m, const juce::String& current, std::function<void (juce::String)> chosen)
 {
     juce::PopupMenu sub;
-    sub.addItem ("None (show the code)", true, current.isEmpty(), [chosen] { chosen ({}); });
+    sub.addItem (TRANS ("None (show the code)"), true, current.isEmpty(), [chosen] { chosen ({}); });
     sub.addSeparator();
     for (auto& i : all())
     {
-        juce::PopupMenu::Item item (i.name);
+        juce::PopupMenu::Item item (TRANS (i.name));
         item.isTicked = current == i.id;
         const juce::String id (i.id);
         item.action = [chosen, id] { chosen (id); };
@@ -253,7 +253,7 @@ void addMenu (juce::PopupMenu& m, const juce::String& current, std::function<voi
         item.image = std::move (d);
         sub.addItem (std::move (item));
     }
-    m.addSubMenu ("Icon", sub);
+    m.addSubMenu (TRANS ("Icon"), sub);
 }
 
 //==============================================================================

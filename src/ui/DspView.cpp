@@ -7,8 +7,8 @@ namespace
 /** Below this a switched-off stage counts as measuring noise (added to the rest instead of shown). */
 constexpr double kNoise = 0.02;
 
-const std::array<juce::String, DspView::numColumns> kColumnNames { "Denoiser", "Studio Voice", "EQ", "Gate", "Comp", "De-Esser", "Saturation", "Reverb", "Utility", "Transpose", "Stems",
-                                                                   "Correction", "Plugins", "Limiter", "Rest" };
+const std::array<juce::String, DspView::numColumns> kColumnNames { TRANS ("Denoiser"), TRANS ("Studio Voice"), TRANS ("EQ"), TRANS ("Gate"), TRANS ("Comp"), "De-Esser", TRANS ("Saturation"), TRANS ("Reverb"), TRANS ("Utility"), TRANS ("Transpose"), TRANS ("Stems"),
+                                                                   TRANS ("Correction"), TRANS ("Plugins"), TRANS ("Limiter"), TRANS ("Rest") };
 const std::array<juce::Colour, DspView::numColumns> kColumnColours { theme::good, theme::fxVoice, theme::accentIn, theme::solo, theme::accentHw, theme::fxDeEsser, theme::fxSaturation, theme::fxReverb,
                                                                      theme::fxUtility, theme::fxTranspose, theme::fxStems, theme::fxCorrection,
                                                                      theme::warn, theme::accentVirt, theme::textDim };
@@ -49,8 +49,8 @@ public:
         // Header
         g.setFont (theme::font (11.0f, true));
         g.setColour (theme::textDim);
-        g.drawText ("CHANNEL", juce::Rectangle<int> (kPad + 10, kPad, kNameW, kHeadH), juce::Justification::centredLeft);
-        g.drawText ("TOTAL", juce::Rectangle<int> (kPad + kNameW, kPad, kTotalW, kHeadH), juce::Justification::centredLeft);
+        g.drawText (TRANS ("CHANNEL"), juce::Rectangle<int> (kPad + 10, kPad, kNameW, kHeadH), juce::Justification::centredLeft);
+        g.drawText (TRANS ("TOTAL"), juce::Rectangle<int> (kPad + kNameW, kPad, kTotalW, kHeadH), juce::Justification::centredLeft);
         for (size_t ci = 0; ci < cols.size(); ++ci)
         {
             const int c = cols[ci];
@@ -127,8 +127,8 @@ public:
             if (r.engine) tip = r.engineText;
             else if (col == plugins && r.pluginInfo.isNotEmpty()) tip = r.pluginInfo;
             else if (col >= 0) tip = r.title + "  ·  " + kColumnNames[(size_t) col] + ":  " + (r.present[(size_t) col] ? percent (r.label[(size_t) col]) : juce::String ("off"));
-            else tip = r.title + ":  " + percent (r.totalLabel) + " of the audio period";
-            if (r.selectIndex >= 0) tip << "\nclick: show it in the mixer";
+            else tip = r.title + ":  " + percent (r.totalLabel) + TRANS (" of the audio period");
+            if (r.selectIndex >= 0) tip << TRANS ("\nclick: show it in the mixer");
         }
         setTooltip (tip);
         setMouseCursor (row >= 0 && rows[(size_t) row].selectIndex >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
@@ -286,7 +286,7 @@ void DspView::measure()
             }
         r.present[plugins] = chain.numPlugins() > 0;
         r.target[plugins] = inPlugins;
-        r.pluginInfo = lines.isEmpty() ? juce::String() : r.title + "  ·  plugins\n" + lines.joinIntoString ("\n");
+        r.pluginInfo = lines.isEmpty() ? juce::String() : r.title + TRANS ("  ·  plugins\n") + lines.joinIntoString ("\n");
         return juce::jmax (0.0, stageTotal - inPlugins);   // copies around the plugins
     };
     // Any instance of the effect in the chain and switched on.
@@ -312,7 +312,7 @@ void DspView::measure()
         auto st = [&] (DspTimes::Stage x) { return delta (key ("in", i, x)); };
         Row r;
         r.key = "in" + juce::String (i);
-        r.title = titled ("IN " + juce::String (i + 1), s.name);
+        r.title = titled (TRANS ("IN ") + juce::String (i + 1), s.name);
         r.colour = theme::accentIn;
         r.selectIndex = i;
         double other = st (DspTimes::other);
@@ -332,7 +332,7 @@ void DspView::measure()
         stage (r, limiter, used (ch, Fx::limiter), st (DspTimes::limiter), other);
         r.present[rest] = true;
         r.target[rest] = other;
-        if (s.source.kind == IoTarget::Kind::None) r.note = "no source";
+        if (s.source.kind == IoTarget::Kind::None) r.note = TRANS ("no source");
         finish (r);
         rows.push_back (std::move (r));
     }
@@ -360,7 +360,7 @@ void DspView::measure()
         stage (r, limiter, used (ch, Fx::limiter), st (DspTimes::limiter), other);
         r.present[rest] = true;
         r.target[rest] = other;
-        if (bus.output.kind == IoTarget::Kind::None) r.note = "no output";
+        if (bus.output.kind == IoTarget::Kind::None) r.note = TRANS ("no output");
         finish (r);
         rows.push_back (std::move (r));
     }
@@ -370,8 +370,8 @@ void DspView::measure()
     {
         Row r;
         r.key = "engine";
-        r.title = "Engine";
-        r.note = "resampling, recorder, mixing";
+        r.title = TRANS ("Engine");
+        r.note = TRANS ("resampling, recorder, mixing");
         r.colour = theme::textDim;
         r.engine = true;
         double resampling = 0.0;
@@ -386,8 +386,8 @@ void DspView::measure()
         const double recorder = pct (now.recorder, base.recorder);
         const double mixing = juce::jmax (0.0, totalTarget - accounted - resampling - recorder);
         r.totalTarget = resampling + recorder + mixing;
-        r.engineText = "Resampling " + percent (resampling) + (parts.isEmpty() ? juce::String() : "  (" + parts.joinIntoString (",  ") + ")")
-                     + "     Recorder " + percent (recorder) + "     Mixing, bus sums " + percent (mixing);
+        r.engineText = TRANS ("Resampling ") + percent (resampling) + (parts.isEmpty() ? juce::String() : "  (" + parts.joinIntoString (",  ") + ")")
+                     + TRANS ("     Recorder ") + percent (recorder) + TRANS ("     Mixing, bus sums ") + percent (mixing);
         rows.push_back (std::move (r));
     }
 
@@ -422,16 +422,16 @@ void DspView::measure()
         for (size_t k = 0; k < juce::jmin ((size_t) 3, cells.size()); ++k)
             if (std::get<0> (cells[k]) >= 0.01)
                 top.add ("#" + juce::String ((int) k + 1) + "  " + std::get<1> (cells[k]) + "  " + percent (std::get<0> (cells[k])));
-        hotspots = top.isEmpty() ? juce::String ("Nothing measurable yet.") : top.joinIntoString ("        ");
+        hotspots = top.isEmpty() ? juce::String (TRANS ("Nothing measurable yet.")) : top.joinIntoString ("        ");
 
         if (auto* d = e.getMasterDevice(); d != nullptr && frames > 0.0)
         {
             const double blockMs = 1000.0 * d->getCurrentBufferSizeSamples() / juce::jmax (1.0, e.getSampleRate());
-            summary = "Share of each audio block's time, averaged over 1 s  ·  " + juce::String (d->getCurrentBufferSizeSamples())
-                    + " samples at " + juce::String ((int) e.getSampleRate()) + " Hz = " + juce::String (blockMs, 2) + " ms per block";
+            summary = TRANS ("Share of each audio block's time, averaged over 1 s  ·  ") + juce::String (d->getCurrentBufferSizeSamples())
+                    + TRANS (" samples at ") + juce::String ((int) e.getSampleRate()) + TRANS (" Hz = ") + juce::String (blockMs, 2) + TRANS (" ms per block");
         }
         else
-            summary = e.getMasterDevice() == nullptr ? "Audio engine stopped - open Settings > Audio Engine." : "Measuring...";
+            summary = e.getMasterDevice() == nullptr ? TRANS ("Audio engine stopped - open Settings > Audio Engine.") : "Measuring...";
     }
     std::vector<int> cols;
     for (int c = 0; c < numColumns; ++c)
@@ -484,7 +484,7 @@ void DspView::paint (juce::Graphics& g)
     auto head = getLocalBounds().reduced (18, 0);
     g.setColour (theme::text);
     g.setFont (theme::font (15.0f, true));
-    g.drawText ("DSP Load", head.removeFromTop (36).withTrimmedTop (8), juce::Justification::centredLeft);
+    g.drawText (TRANS ("DSP Load"), head.removeFromTop (36).withTrimmedTop (8), juce::Justification::centredLeft);
     g.setColour (theme::textDim);
     g.setFont (theme::font (12.0f));
     g.drawFittedText (summary, head.removeFromTop (20), juce::Justification::centredLeft, 1, 0.8f);
@@ -511,7 +511,7 @@ void DspView::paint (juce::Graphics& g)
 
     g.setColour (theme::textDim);
     g.setFont (theme::font (11.0f, true));
-    g.drawText ("BIGGEST CONSUMERS", head.removeFromTop (16), juce::Justification::centredLeft);
+    g.drawText (TRANS ("BIGGEST CONSUMERS"), head.removeFromTop (16), juce::Justification::centredLeft);
     g.setColour (theme::text);
     g.setFont (theme::font (12.5f));
     g.drawFittedText (hotspots, head.removeFromTop (22), juce::Justification::centredLeft, 1, 0.8f);

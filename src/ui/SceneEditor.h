@@ -45,10 +45,10 @@ private:
 
     UiContext& ctx;
     SceneBank& bank;
-    Chip closeChip { "X", theme::text }, addChip { "+ New", theme::good }, importChip { "Import...", theme::text },
+    Chip closeChip { "X", theme::text }, addChip { TRANS ("+ New"), theme::good }, importChip { "Import...", theme::text },
          exportChip { "Export...", theme::text };
-    Chip saveChip { "Save", theme::text }, revertChip { "Revert", theme::text }, learnChip { "MIDI Learn", theme::text },
-         keyChip { "Shortcut...", theme::text }, moreChip { "More", theme::text };
+    Chip saveChip { TRANS ("Save"), theme::text }, revertChip { TRANS ("Revert"), theme::text }, learnChip { TRANS ("MIDI Learn"), theme::text },
+         keyChip { "Shortcut...", theme::text }, moreChip { TRANS ("More"), theme::text };
     std::unique_ptr<Toggle> prevBtn, nextBtn;
     juce::Viewport viewport;
     juce::Component list;

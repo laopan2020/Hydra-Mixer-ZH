@@ -17,8 +17,8 @@ public:
     Row (SceneSidebar& o, int i) : index (i), owner (o)
     {
         auto* trigger = owner.bank.trigger (i);
-        go = std::make_unique<Toggle> (owner.ctx, *trigger, "GO", accent(), Toggle::Icon::none);
-        go->setTooltip ("Recall this scene. Right-click: MIDI Learn / keyboard shortcut");
+        go = std::make_unique<Toggle> (owner.ctx, *trigger, TRANS ("GO"), accent(), Toggle::Icon::none);
+        go->setTooltip (TRANS ("Recall this scene. Right-click: MIDI Learn / keyboard shortcut"));
         addAndMakeVisible (*go);
         addAndMakeVisible (name);
         name.setFont (theme::font (13.0f, true));
@@ -67,7 +67,7 @@ public:
         {
             g.setColour (theme::text);
             g.setFont (theme::font (11.0f, true));
-            g.drawText ("edited - not saved", line, juce::Justification::centredLeft);
+            g.drawText (TRANS ("edited - not saved"), line, juce::Justification::centredLeft);
         }
         else
         {
@@ -115,15 +115,15 @@ SceneSidebar::SceneSidebar (UiContext& c, SceneBank& b) : ctx (c), bank (b)
     exportChip.showArrow = true;
     saveChip.icon = Chip::Icon::save;
     revertChip.icon = Chip::Icon::revert;
-    closeChip.setTooltip ("Close the Scene Editor");
-    addChip.setTooltip ("New scene from the current mixer settings");
-    importChip.setTooltip ("Add scenes from a .hydrascenes file");
-    exportChip.setTooltip ("Save scenes to a .hydrascenes file");
-    saveChip.setTooltip ("Store the current mixer settings in the selected scene");
-    revertChip.setTooltip ("Recall the selected scene again (drops the unsaved edits)");
-    learnChip.setTooltip ("Next MIDI control you move / press recalls the selected scene");
-    keyChip.setTooltip ("Assign a keyboard shortcut (or mouse button) that recalls the selected scene");
-    moreChip.setTooltip ("Rename, duplicate, move, delete...");
+    closeChip.setTooltip (TRANS ("Close the Scene Editor"));
+    addChip.setTooltip (TRANS ("New scene from the current mixer settings"));
+    importChip.setTooltip (TRANS ("Add scenes from a .hydrascenes file"));
+    exportChip.setTooltip (TRANS ("Save scenes to a .hydrascenes file"));
+    saveChip.setTooltip (TRANS ("Store the current mixer settings in the selected scene"));
+    revertChip.setTooltip (TRANS ("Recall the selected scene again (drops the unsaved edits)"));
+    learnChip.setTooltip (TRANS ("Next MIDI control you move / press recalls the selected scene"));
+    keyChip.setTooltip (TRANS ("Assign a keyboard shortcut (or mouse button) that recalls the selected scene"));
+    moreChip.setTooltip (TRANS ("Rename, duplicate, move, delete..."));
 
     closeChip.onClick  = [this] { if (onClose) onClose(); };
     addChip.onClick    = [this] { addScene(); };
@@ -131,8 +131,8 @@ SceneSidebar::SceneSidebar (UiContext& c, SceneBank& b) : ctx (c), bank (b)
     exportChip.onClick = [this]
     {
         juce::PopupMenu m;
-        m.addItem ("Export all scenes...", bank.size() > 0, false, [this] { exportScenes (false); });
-        m.addItem ("Export selected scene...", bank.getCurrent() >= 0, false, [this] { exportScenes (true); });
+        m.addItem (TRANS ("Export all scenes..."), bank.size() > 0, false, [this] { exportScenes (false); });
+        m.addItem (TRANS ("Export selected scene..."), bank.getCurrent() >= 0, false, [this] { exportScenes (true); });
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&exportChip));
     };
     saveChip.onClick   = [this] { saveCurrent(); };
@@ -142,16 +142,16 @@ SceneSidebar::SceneSidebar (UiContext& c, SceneBank& b) : ctx (c), bank (b)
         if (auto* t = bank.trigger (bank.getCurrent()))
         {
             ctx.midi.armParam (t);
-            if (onMessage) onMessage ("Move or press a MIDI control to recall \"" + bank.get (bank.getCurrent()).name + "\"");
+            if (onMessage) onMessage (TRANS ("Move or press a MIDI control to recall \"") + bank.get (bank.getCurrent()).name + "\"");
         }
     };
     keyChip.onClick  = [this] { if (auto* t = bank.trigger (bank.getCurrent()); t != nullptr && ctx.armHotkey) ctx.armHotkey (*t); };
     moreChip.onClick = [this] { if (bank.getCurrent() >= 0) showRowMenu (bank.getCurrent(), moreChip); };
 
-    prevBtn = std::make_unique<Toggle> (c, *c.engine.scenePrev, "< PREV", accent());
-    nextBtn = std::make_unique<Toggle> (c, *c.engine.sceneNext, "NEXT >", accent());
-    prevBtn->setTooltip ("Previous scene. Right-click: MIDI Learn / keyboard shortcut");
-    nextBtn->setTooltip ("Next scene. Right-click: MIDI Learn / keyboard shortcut");
+    prevBtn = std::make_unique<Toggle> (c, *c.engine.scenePrev, TRANS ("< PREV"), accent());
+    nextBtn = std::make_unique<Toggle> (c, *c.engine.sceneNext, TRANS ("NEXT >"), accent());
+    prevBtn->setTooltip (TRANS ("Previous scene. Right-click: MIDI Learn / keyboard shortcut"));
+    nextBtn->setTooltip (TRANS ("Next scene. Right-click: MIDI Learn / keyboard shortcut"));
     addAndMakeVisible (*prevBtn);
     addAndMakeVisible (*nextBtn);
 
@@ -169,9 +169,9 @@ juce::String SceneSidebar::assignmentText (int i) const
 {
     auto* t = bank.trigger (i);
     juce::StringArray parts;
-    for (auto& m : ctx.midi.getMappingsFor (t)) parts.add ("MIDI " + m.describe());
+    for (auto& m : ctx.midi.getMappingsFor (t)) parts.add (TRANS ("MIDI ") + m.describe());
     if (const auto key = ctx.hotkeys.getKeyFor (t); key.isValid()) parts.add (Hotkeys::describe (key));
-    return parts.isEmpty() ? juce::String ("no MIDI / shortcut") : parts.joinIntoString ("  ·  ");
+    return parts.isEmpty() ? juce::String (TRANS ("no MIDI / shortcut")) : parts.joinIntoString ("  ·  ");
 }
 
 void SceneSidebar::rebuild()
@@ -236,7 +236,7 @@ void SceneSidebar::addScene()
     const int i = bank.addFromMixer ({});
     if (i < 0)
     {
-        if (onMessage) onMessage ("All " + juce::String (kMaxScenes) + " scene slots are in use");
+        if (onMessage) onMessage (TRANS ("All ") + juce::String (kMaxScenes) + TRANS (" scene slots are in use"));
         return;
     }
     rebuild();
@@ -251,7 +251,7 @@ void SceneSidebar::saveCurrent()
     bank.store (cur);
     shownCurrent = -2;
     refreshState();
-    if (onMessage) onMessage ("Scene \"" + bank.get (cur).name + "\" saved");
+    if (onMessage) onMessage (TRANS ("Scene \"") + bank.get (cur).name + TRANS ("\" saved"));
 }
 
 void SceneSidebar::renameScene (int i)
@@ -278,9 +278,9 @@ void SceneSidebar::deleteScene (int i)
 {
     if (! juce::isPositiveAndBelow (i, bank.size())) return;
     juce::Component::SafePointer<SceneSidebar> safe (this);
-    dialog::confirm (this, dialog::Kind::danger, "Delete scene \"" + bank.get (i).name + "\"?",
-                     "Its MIDI assignment and shortcut are removed too. The mixer itself does not change.",
-                     "Delete", [safe, i]
+    dialog::confirm (this, dialog::Kind::danger, TRANS ("Delete scene \"") + bank.get (i).name + "\"?",
+                     TRANS ("Its MIDI assignment and shortcut are removed too. The mixer itself does not change."),
+                     TRANS ("Delete"), [safe, i]
                                   {
                                       if (safe == nullptr) return;
                                       Param* removed = nullptr;
@@ -307,17 +307,17 @@ void SceneSidebar::showRowMenu (int i, juce::Component& target)
 
     juce::PopupMenu m;
     m.addSectionHeader (juce::String (i + 1) + "   " + bank.get (i).name);
-    m.addItem ("Recall", run ([i] (SceneSidebar& s) { s.select (i); }));
-    m.addItem ("Save current mixer into this scene", run ([i] (SceneSidebar& s) { s.bank.store (i); s.shownCurrent = -2; s.refreshState(); }));
-    m.addItem ("Rename", run ([i] (SceneSidebar& s) { s.renameScene (i); }));
-    m.addItem ("Duplicate", bank.size() < kMaxScenes, false, run ([i] (SceneSidebar& s) { s.bank.duplicate (i); s.rebuild(); }));
-    m.addItem ("Move up", i > 0, false, run ([i] (SceneSidebar& s) { s.moveScene (i, i - 1); }));
-    m.addItem ("Move down", i + 1 < bank.size(), false, run ([i] (SceneSidebar& s) { s.moveScene (i, i + 1); }));
+    m.addItem (TRANS ("Recall"), run ([i] (SceneSidebar& s) { s.select (i); }));
+    m.addItem (TRANS ("Save current mixer into this scene"), run ([i] (SceneSidebar& s) { s.bank.store (i); s.shownCurrent = -2; s.refreshState(); }));
+    m.addItem (TRANS ("Rename"), run ([i] (SceneSidebar& s) { s.renameScene (i); }));
+    m.addItem (TRANS ("Duplicate"), bank.size() < kMaxScenes, false, run ([i] (SceneSidebar& s) { s.bank.duplicate (i); s.rebuild(); }));
+    m.addItem (TRANS ("Move up"), i > 0, false, run ([i] (SceneSidebar& s) { s.moveScene (i, i - 1); }));
+    m.addItem (TRANS ("Move down"), i + 1 < bank.size(), false, run ([i] (SceneSidebar& s) { s.moveScene (i, i + 1); }));
     m.addSeparator();
-    m.addItem ("MIDI Learn", run ([t] (SceneSidebar& s) { s.ctx.midi.armParam (t); }));
-    m.addItem ("Clear MIDI Mapping", ctx.midi.hasMapping (t), false, run ([t] (SceneSidebar& s) { s.ctx.midi.removeMappingsFor (t); }));
-    m.addItem ("Assign Keyboard Shortcut...", run ([t] (SceneSidebar& s) { if (s.ctx.armHotkey) s.ctx.armHotkey (*t); }));
-    m.addItem ("Remove Keyboard Shortcut", ctx.hotkeys.getKeyFor (t).isValid(), false, run ([t] (SceneSidebar& s) { s.ctx.hotkeys.remove (t); }));
+    m.addItem (TRANS ("MIDI Learn"), run ([t] (SceneSidebar& s) { s.ctx.midi.armParam (t); }));
+    m.addItem (TRANS ("Clear MIDI Mapping"), ctx.midi.hasMapping (t), false, run ([t] (SceneSidebar& s) { s.ctx.midi.removeMappingsFor (t); }));
+    m.addItem (TRANS ("Assign Keyboard Shortcut..."), run ([t] (SceneSidebar& s) { if (s.ctx.armHotkey) s.ctx.armHotkey (*t); }));
+    m.addItem (TRANS ("Remove Keyboard Shortcut"), ctx.hotkeys.getKeyFor (t).isValid(), false, run ([t] (SceneSidebar& s) { s.ctx.hotkeys.remove (t); }));
     m.addSeparator();
     m.addItem ("Delete...", run ([i] (SceneSidebar& s) { s.deleteScene (i); }));
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&target));
@@ -331,8 +331,8 @@ void SceneSidebar::exportScenes (bool onlySelected)
         if (bank.getCurrent() < 0) return;
         only.push_back (bank.getCurrent());
     }
-    const auto name = onlySelected ? juce::File::createLegalFileName (bank.get (bank.getCurrent()).name) : juce::String ("Hydra Scenes");
-    chooser = std::make_unique<juce::FileChooser> ("Export scenes",
+    const auto name = onlySelected ? juce::File::createLegalFileName (bank.get (bank.getCurrent()).name) : juce::String (TRANS ("Hydra Scenes"));
+    chooser = std::make_unique<juce::FileChooser> (TRANS ("Export scenes"),
                                                    juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
                                                        .getChildFile (name + ".hydrascenes"),
                                                    "*.hydrascenes");
@@ -360,7 +360,7 @@ void SceneSidebar::importScenes()
                               const int n = safe->bank.importFrom (fc.getResult(), err);
                               safe->rebuild();
                               if (safe->onMessage)
-                                  safe->onMessage (n > 0 ? juce::String (n) + (n == 1 ? " scene imported" : " scenes imported") : err);
+                                  safe->onMessage (n > 0 ? juce::String (n) + (n == 1 ? TRANS (" scene imported") : TRANS (" scenes imported")) : err);
                           });
 }
 
@@ -374,13 +374,13 @@ void SceneSidebar::paint (juce::Graphics& g)
 
     g.setColour (theme::text);
     g.setFont (theme::font (15.0f, true));
-    g.drawText ("Scenes", getLocalBounds().reduced (18, 0).removeFromTop (44), juce::Justification::centredLeft);
+    g.drawText (TRANS ("Scenes"), getLocalBounds().reduced (18, 0).removeFromTop (44), juce::Justification::centredLeft);
 
     if (bank.size() == 0)
     {
         g.setColour (theme::textFaint);
         g.setFont (theme::font (12.0f));
-        g.drawFittedText ("No scenes yet",
+        g.drawFittedText (TRANS ("No scenes yet"),
                           listArea.reduced (14, 10), juce::Justification::topLeft, 6, 0.9f);
     }
 
@@ -392,19 +392,19 @@ void SceneSidebar::paint (juce::Graphics& g)
     const int cur = bank.getCurrent();
     g.setFont (theme::font (12.5f, true));
     g.setColour (cur >= 0 ? theme::text : theme::textFaint);
-    g.drawFittedText (cur >= 0 ? "Editing:  " + bank.get (cur).name : juce::String ("No scene selected"),
+    g.drawFittedText (cur >= 0 ? "Editing:  " + bank.get (cur).name : juce::String (TRANS ("No scene selected")),
                       f.removeFromTop (18), juce::Justification::centredLeft, 1, 0.8f);
     g.setFont (theme::font (11.5f));
     g.setColour (cur >= 0 && differences > 0 ? theme::text : theme::textDim);
-    g.drawFittedText (cur < 0 ? juce::String ("Click a scene to recall and edit it.")
+    g.drawFittedText (cur < 0 ? juce::String (TRANS ("Click a scene to recall and edit it."))
                       : differences > 0 ? juce::String (differences) + (differences == 1 ? " setting" : " settings")
-                                              + " changed - Save keeps them in the scene"
-                                        : juce::String ("Mixer matches the scene"),
+                                              + TRANS (" changed - Save keeps them in the scene")
+                                        : juce::String (TRANS ("Mixer matches the scene")),
                       f.removeFromTop (18), juce::Justification::centredLeft, 1, 0.8f);
 
     g.setColour (theme::textDim);
     g.setFont (theme::font (11.0f, true));
-    g.drawText ("STEP", stepArea.withWidth (40), juce::Justification::centredLeft);
+    g.drawText (TRANS ("STEP"), stepArea.withWidth (40), juce::Justification::centredLeft);
 }
 
 void SceneSidebar::resized()

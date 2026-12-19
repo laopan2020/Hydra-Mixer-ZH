@@ -20,13 +20,13 @@ void Inspector::showChannel (int sel)
     {
         content = makeFxRack (ctx, sel, scan);
         auto& p = *ctx.engine.fxOf (sel).fxBypass;
-        bypass = std::make_unique<Toggle> (ctx, p, "BYPASS", theme::mute);
-        bypass->setTooltip ("Bypass the whole effect chain of this channel (the blocks are dimmed meanwhile)");
+        bypass = std::make_unique<Toggle> (ctx, p, TRANS ("BYPASS"), theme::mute);
+        bypass->setTooltip (TRANS ("Bypass the whole effect chain of this channel (the blocks are dimmed meanwhile)"));
         addAndMakeVisible (*bypass);
         auto& pp = *ctx.engine.fxOf (sel).fxPost;
-        post = std::make_unique<Toggle> (ctx, pp, "PRE", channelColour (sel));
-        post->onText = "POST";
-        post->setTooltip ("Sets whether the effect chain runs before the fader (PRE, default) or after it (POST). Click to switch.");
+        post = std::make_unique<Toggle> (ctx, pp, TRANS ("PRE"), channelColour (sel));
+        post->onText = TRANS ("POST");
+        post->setTooltip (TRANS ("Sets whether the effect chain runs before the fader (PRE, default) or after it (POST). Click to switch."));
         addAndMakeVisible (*post);
     }
     addAndMakeVisible (*content);
@@ -65,9 +65,9 @@ void Inspector::paint (juce::Graphics& g)
     {
         g.setColour (theme::mute);
         g.setFont (theme::font (13.0f, true));
-        g.drawText ("REC", title.removeFromLeft (50), juce::Justification::centredLeft);
+        g.drawText (TRANS ("REC"), title.removeFromLeft (50), juce::Justification::centredLeft);
         g.setColour (theme::text);
-        g.drawText ("Recorder", title.removeFromLeft (300), juce::Justification::centredLeft);
+        g.drawText (TRANS ("Recorder"), title.removeFromLeft (300), juce::Justification::centredLeft);
         return;
     }
     const bool isBus = current >= kMaxInputs;
@@ -83,8 +83,8 @@ void Inspector::paint (juce::Graphics& g)
     {
         g.setColour (theme::textFaint);
         g.setFont (theme::font (11.0f));
-        g.drawText (idleShown == 2 ? (isBus ? "effects paused: output device not connected" : "effects paused: device not connected")
-                                   : (isBus ? "effects paused: output not heard" : "effects paused: channel not heard"),
+        g.drawText (idleShown == 2 ? (isBus ? TRANS ("effects paused: output device not connected") : TRANS ("effects paused: device not connected"))
+                                   : (isBus ? TRANS ("effects paused: output not heard") : TRANS ("effects paused: channel not heard")),
                     getLocalBounds().withLeft ((post != nullptr ? post->getRight() : bypass->getRight()) + 10).withY (bypass->getY()).withHeight (bypass->getHeight()),
                     juce::Justification::centredLeft, true);
     }

@@ -109,8 +109,8 @@ public:
 
 private:
     juce::String text;
-    dialog::ActionButton cont { { "Continue", dialog::Button::Role::primary }, theme::accentIn },
-                         restart { { "Restart" }, theme::accentIn };
+    dialog::ActionButton cont { { TRANS ("Continue"), dialog::Button::Role::primary }, theme::accentIn },
+                         restart { { TRANS ("Restart") }, theme::accentIn };
     juce::Rectangle<int> closeArea;
     void mouseUp (const juce::MouseEvent&) override;
 };

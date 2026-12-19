@@ -58,7 +58,7 @@ juce::String plotLabel (double f)
 
 juce::String nameOf (const juce::String& id, bool target)
 {
-    if (target && (id.isEmpty() || id == "target:neutral")) return "Neutral (Harman)";
+    if (target && (id.isEmpty() || id == "target:neutral")) return TRANS ("Neutral (Harman)");
     if (id.isEmpty()) return {};
     if (auto* e = hp::Library::get().find (id)) return e->name;
     return id.fromFirstOccurrenceOf (":", false, false) + " (missing)";
@@ -79,12 +79,12 @@ void showMenu (UiContext& ctx, int ch, int k, bool target, juce::Component* anch
     juce::PopupMenu m;
     if (target)
     {
-        m.addSectionHeader ("Sound");
+        m.addSectionHeader (TRANS ("Sound"));
         for (auto& t : lib.targets()) m.addItem (t.name, true, current == t.id, pick (t.id));
-        m.addSectionHeader ("Like other headphones");
+        m.addSectionHeader (TRANS ("Like other headphones"));
     }
     else
-        m.addSectionHeader ("Your headphones");
+        m.addSectionHeader (TRANS ("Your headphones"));
 
     bool own = false;
     juce::PopupMenu mine;
@@ -103,7 +103,7 @@ void showMenu (UiContext& ctx, int ch, int k, bool target, juce::Component* anch
         m.addSubMenu (brand, sub, true, nullptr, ticked);
     }
     m.addSeparator();
-    m.addItem ("Add headphones from a file...", [&ctx, ch, k, target, changed, safe]
+    m.addItem (TRANS ("Add headphones from a file..."), [&ctx, ch, k, target, changed, safe]
     {
         importFile (safe.getComponent(), [&ctx, ch, k, target, changed] (juce::String id)
         {
@@ -112,7 +112,7 @@ void showMenu (UiContext& ctx, int ch, int k, bool target, juce::Component* anch
         });
     });
     if (! target && ! h.from.isEmpty())
-        m.addItem ("No headphones (correction off)", [&ctx, ch, k, changed] { ctx.engine.setHeadphone (ch, k, {}, {}); if (changed) changed(); });
+        m.addItem (TRANS ("No headphones (correction off)"), [&ctx, ch, k, changed] { ctx.engine.setHeadphone (ch, k, {}, {}); if (changed) changed(); });
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (anchor));
 }
 
@@ -120,7 +120,7 @@ void showMenu (UiContext& ctx, int ch, int k, bool target, juce::Component* anch
 void importFile (juce::Component* near, std::function<void (juce::String)> done)
 {
     static std::unique_ptr<juce::FileChooser> chooser;
-    chooser = std::make_unique<juce::FileChooser> ("Add headphones: frequency response file",
+    chooser = std::make_unique<juce::FileChooser> (TRANS ("Add headphones: frequency response file"),
                                                    juce::File::getSpecialLocation (juce::File::userDocumentsDirectory),
                                                    hp::Library::filePatterns());
     juce::Component::SafePointer<juce::Component> safe (near);
@@ -145,17 +145,17 @@ void importFile (juce::Component* near, std::function<void (juce::String)> done)
         {
             juce::String error;
             const auto id = hp::Library::get().import (file, name, kind, "gras", error);
-            if (id.isEmpty()) { dialog::message (safe.getComponent(), dialog::Kind::warning, "Cannot add the headphones", error); return; }
+            if (id.isEmpty()) { dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Cannot add the headphones"), error); return; }
             if (done) done (id);
         };
         dialog::askText (safe.getComponent(), "Add headphones", "Name of the headphones:", file.getFileNameWithoutExtension(), "Next",
                          [safe, finish, ownTarget] (juce::String name)
         {
             if (ownTarget) { finish (name, "over-ear"); return; }
-            dialog::show (safe.getComponent(), dialog::Kind::question, "What kind of headphones?",
-                          "The measurement is compared with the neutral target of its kind: over-ear and on-ear headphones "
-                          "are measured on an ear simulator (squig.link, oratory1990, crinacle), in-ears on an IEC 711 coupler.",
-                          { { "Over-ear / on-ear", dialog::Button::Role::primary }, { "In-ear" }, { "Cancel", dialog::Button::Role::cancel } },
+            dialog::show (safe.getComponent(), dialog::Kind::question, TRANS ("What kind of headphones?"),
+                          TRANS ("The measurement is compared with the neutral target of its kind: over-ear and on-ear headphones ") +
+                          TRANS ("are measured on an ear simulator (squig.link, oratory1990, crinacle), in-ears on an IEC 711 coupler."),
+                          { { TRANS ("Over-ear / on-ear"), dialog::Button::Role::primary }, { "In-ear" }, { TRANS ("Cancel"), dialog::Button::Role::cancel } },
                           [finish, name] (int r)
             {
                 if (r == 0) finish (name, "over-ear");
@@ -286,8 +286,8 @@ void drawCurves (juce::Graphics& g, juce::Rectangle<float> area, Engine& engine,
     std::vector<Item> items;
     if (from != nullptr) items.push_back ({ from->name, kFromColour, false });
     if (to != nullptr && from != nullptr) items.push_back ({ "Target: " + to->name, theme::text.withAlpha (0.7f), true });
-    if (! h.full.isEmpty()) items.push_back ({ "Correction", theme::fxHeadphone, false });
-    if (! h.full.isEmpty() && from != nullptr) items.push_back ({ "Result", kResultColour, false });
+    if (! h.full.isEmpty()) items.push_back ({ TRANS ("Correction"), theme::fxHeadphone, false });
+    if (! h.full.isEmpty() && from != nullptr) items.push_back ({ TRANS ("Result"), kResultColour, false });
     float x = plot.getX() + 8.0f;
     float y = plot.getY() + 6.0f;
     g.setFont (theme::font (11.0f, true));
@@ -307,7 +307,7 @@ void drawCurves (juce::Graphics& g, juce::Rectangle<float> area, Engine& engine,
     {
         g.setColour (theme::textDim);
         g.setFont (theme::font (14.0f));
-        g.drawText ("Choose your headphones on the left", plot, juce::Justification::centred);
+        g.drawText (TRANS ("Choose your headphones on the left"), plot, juce::Justification::centred);
     }
 }
 
@@ -320,7 +320,7 @@ class PickList final : public juce::Component, private juce::ListBoxModel
 public:
     PickList (juce::String title, bool target) : caption (std::move (title)), forTarget (target)
     {
-        search.setTextToShowWhenEmpty ("Search", theme::textFaint);
+        search.setTextToShowWhenEmpty (TRANS ("Search"), theme::textFaint);
         search.setFont (theme::font (13.0f));
         search.setColour (juce::TextEditor::backgroundColourId, theme::bg);
         search.setColour (juce::TextEditor::textColourId, theme::text);
@@ -351,13 +351,13 @@ public:
         if (forTarget)
         {
             for (auto& t : lib.targets()) if (match (t)) rows.push_back ({ &t, {} });
-            rows.push_back ({ nullptr, "Like other headphones" });
+            rows.push_back ({ nullptr, TRANS ("Like other headphones") });
         }
         bool header = false;
         for (auto& e : lib.headphones())
             if (e.isUser() && match (e))
             {
-                if (! header) { rows.push_back ({ nullptr, "My headphones" }); header = true; }
+                if (! header) { rows.push_back ({ nullptr, TRANS ("My headphones") }); header = true; }
                 rows.push_back ({ &e, {} });
             }
         juce::String brand;
@@ -430,7 +430,7 @@ private:
         g.drawText (name, text, juce::Justification::centredLeft, true);
         g.setColour (theme::textFaint);
         g.setFont (theme::font (10.0f));
-        g.drawText (r.e->kind == "in-ear" ? r.e->source + " · IEM" : r.e->source, src, juce::Justification::centredRight, true);
+        g.drawText (r.e->kind == "in-ear" ? r.e->source + TRANS (" · IEM") : r.e->source, src, juce::Justification::centredRight, true);
     }
     void listBoxItemClicked (int row, const juce::MouseEvent& e) override
     {
@@ -454,21 +454,21 @@ class HeadphonePanel final : public juce::Component, private juce::Timer
 public:
     HeadphonePanel (UiContext& c, int channel, int instance)
         : ctx (c), ch (channel), k (instance), h (fxOf (c.engine, channel, instance)),
-          fromList ("Your headphones", false), toList ("Should sound like", true),
-          on (c, *h.on, "ON", theme::fxHeadphone), amount (c, *h.amount, "AMOUNT", theme::fxHeadphone),
-          gain (c, *h.gain, "GAIN", theme::fxHeadphone), autoGain (c, *h.autoGain, "AUTO MAKEUP", theme::fxHeadphone),
-          add ({ "Add headphones..." }, theme::fxHeadphone)
+          fromList (TRANS ("Your headphones"), false), toList (TRANS ("Should sound like"), true),
+          on (c, *h.on, TRANS ("ON"), theme::fxHeadphone), amount (c, *h.amount, TRANS ("AMOUNT"), theme::fxHeadphone),
+          gain (c, *h.gain, TRANS ("GAIN"), theme::fxHeadphone), autoGain (c, *h.autoGain, TRANS ("AUTO MAKEUP"), theme::fxHeadphone),
+          add ({ TRANS ("Add headphones...") }, theme::fxHeadphone)
     {
         amount.alwaysShowValue = true;
         gain.alwaysShowValue = true;
         for (juce::Component* x : std::initializer_list<juce::Component*> { &fromList, &toList, &on, &amount, &gain, &autoGain, &add })
             addAndMakeVisible (x);
-        on.setTooltip ("Headphone Correction on or off (zero latency)");
-        amount.setTooltip ("How much of the correction is applied: 100 % = fully like the target, 50 % = half way");
-        gain.setTooltip ("Output level on top of the preamp: the correction turns everything down so its boosts cannot clip, "
-                         "GAIN brings it back up");
-        autoGain.setTooltip ("Gives back the loudness the correction takes away (pink noise as loud as without it). "
-                             "Loud peaks can then clip: lower GAIN or use a limiter after it");
+        on.setTooltip (TRANS ("Headphone Correction on or off (zero latency)"));
+        amount.setTooltip (TRANS ("How much of the correction is applied: 100 % = fully like the target, 50 % = half way"));
+        gain.setTooltip (TRANS ("Output level on top of the preamp: the correction turns everything down so its boosts cannot clip, ") +
+                         TRANS ("GAIN brings it back up"));
+        autoGain.setTooltip (TRANS ("Gives back the loudness the correction takes away (pink noise as loud as without it). ") +
+                             TRANS ("Loud peaks can then clip: lower GAIN or use a limiter after it"));
         add.onClick = [this] { importFile (this, [this] (juce::String id) { fromList.rebuild(); toList.rebuild(); pick (false, id); }); };
         fromList.onPick = [this] (const juce::String& id) { pick (false, id); };
         toList.onPick = [this] (const juce::String& id) { pick (true, id); };
@@ -491,20 +491,20 @@ public:
             const auto out = h.output();
             double peak = -100.0;
             for (double f = 20.0; f <= 20000.0; f *= 1.02) peak = juce::jmax (peak, out.magnitudeDb (f));
-            text << (int) h.full.bands.size() << " filters (zero latency), deviation " << juce::String (h.rmsBeforeDb, 1) << " -> "
-                 << juce::String (h.rmsAfterDb, 1) << " dB. Loudness " << juce::String (hp::loudnessDb (out), 1) << " dB";
-            if (peak > 0.05) text << ", peaks up to +" << juce::String (peak, 1) << " dB: can clip";
+            text << (int) h.full.bands.size() << TRANS (" filters (zero latency), deviation ") << juce::String (h.rmsBeforeDb, 1) << " -> "
+                 << juce::String (h.rmsAfterDb, 1) << TRANS (" dB. Loudness ") << juce::String (hp::loudnessDb (out), 1) << " dB";
+            if (peak > 0.05) text << TRANS (", peaks up to +") << juce::String (peak, 1) << TRANS (" dB: can clip");
             text << ".";
         }
         else if (h.from.isNotEmpty())
-            text = "Headphones and target are the same: nothing to correct.";
+            text = TRANS ("Headphones and target are the same: nothing to correct.");
         else
             text = "Pick your headphones and what they should sound like. Missing yours? Add a measurement (squig.link, REW, AutoEq: .csv / .txt).";
         g.drawFittedText (text, r.removeFromTop (18), juce::Justification::centredLeft, 1);
         g.setColour (theme::textFaint);
         g.setFont (theme::font (10.5f));
-        g.drawFittedText ("Built-in measurements: AutoEq project (MIT license) by oratory1990, Rtings, Kuulokenurkka and others. "
-                          "Every pair of headphones sounds a little different on your head: use AMOUNT if it is too much.",
+        g.drawFittedText (TRANS ("Built-in measurements: AutoEq project (MIT license) by oratory1990, Rtings, Kuulokenurkka and others. ") +
+                          TRANS ("Every pair of headphones sounds a little different on your head: use AMOUNT if it is too much."),
                           r, juce::Justification::topLeft, 2);
     }
 
@@ -553,20 +553,20 @@ private:
         juce::PopupMenu m;
         m.addItem ("Rename...", [this, id]
         {
-            dialog::askText (this, "Rename headphones", "New name:", nameOf (id, false), "Rename", [this, id] (juce::String name)
+            dialog::askText (this, TRANS ("Rename headphones"), TRANS ("New name:"), nameOf (id, false), TRANS ("Rename"), [this, id] (juce::String name)
             {
                 hp::Library::get().rename (id, name);
                 fromList.rebuild(); toList.rebuild(); repaint();
             });
         });
-        m.addItem ("Show file", [id]
+        m.addItem (TRANS ("Show file"), [id]
         {
             hp::Library::userFolder().getChildFile (id.fromFirstOccurrenceOf (":", false, false) + ".hydrahp").revealToUser();
         });
-        m.addItem ("Delete", [this, id]
+        m.addItem (TRANS ("Delete"), [this, id]
         {
-            dialog::confirm (this, dialog::Kind::danger, "Delete " + nameOf (id, false) + "?",
-                             "The measurement goes to the recycle bin. Channels using it keep their correction.", "Delete", [this, id]
+            dialog::confirm (this, dialog::Kind::danger, TRANS ("Delete ") + nameOf (id, false) + "?",
+                             TRANS ("The measurement goes to the recycle bin. Channels using it keep their correction."), TRANS ("Delete"), [this, id]
             {
                 hp::Library::get().remove (id);
                 fromList.rebuild(); toList.rebuild(); repaint();

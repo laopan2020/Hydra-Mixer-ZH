@@ -386,8 +386,8 @@ class WindowButton final : public juce::Button
 {
 public:
     explicit WindowButton (int t)
-        : juce::Button (t == juce::DocumentWindow::closeButton ? "Close"
-                        : t == juce::DocumentWindow::minimiseButton ? "Minimise" : "Maximise"),
+        : juce::Button (t == juce::DocumentWindow::closeButton ? TRANS ("Close")
+                        : t == juce::DocumentWindow::minimiseButton ? TRANS ("Minimise") : TRANS ("Maximise")),
           type (t)
     {
         setWantsKeyboardFocus (false);

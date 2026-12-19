@@ -17,7 +17,7 @@ juce::String titleOf (const Engine& e, int ch)
     if (ch < kMaxInputs)
     {
         const auto& n = e.inputs[(size_t) ch].name;
-        const auto code = "IN " + juce::String (ch + 1);
+        const auto code = TRANS ("IN ") + juce::String (ch + 1);
         return n.isEmpty() || n == "Input " + juce::String (ch + 1) ? code : code + "  " + n;
     }
     const int b = ch - kMaxInputs;
@@ -55,15 +55,15 @@ class SyncDelayView::Row final : public juce::Component, public juce::SettableTo
 public:
     Row (UiContext& c, int channel)
         : ctx (c), ch (channel),
-          sync (c, syncParam (c.engine, channel), "Auto sync", theme::good),
+          sync (c, syncParam (c.engine, channel), TRANS ("Auto sync"), theme::good),
           manual (c, delayParam (c.engine, channel), colourOf (channel))
     {
         addAndMakeVisible (sync);
         addAndMakeVisible (manual);
-        sync.setTooltip ("Auto sync: delay this channel so it lines up with the slowest channel of its group that also has "
-                         "Auto sync on. Follows the live latency.");
-        manual.setTooltip ("Manual delay on top of the automatic one (e.g. for a microphone that is further away: "
-                           "about 3 ms per metre). Drag up / down, Shift = fine, click to type.");
+        sync.setTooltip (TRANS ("Auto sync: delay this channel so it lines up with the slowest channel of its group that also has ") +
+                         TRANS ("Auto sync on. Follows the live latency."));
+        manual.setTooltip (TRANS ("Manual delay on top of the automatic one (e.g. for a microphone that is further away: ") +
+                           TRANS ("about 3 ms per metre). Drag up / down, Shift = fine, click to type."));
     }
 
     const int ch;
@@ -110,7 +110,7 @@ public:
         info = n;
         if (changed)
         {
-            setTooltip (ioOf (e, ch).kind == IoTarget::Kind::None ? juce::String ("No device chosen for this channel.")
+            setTooltip (ioOf (e, ch).kind == IoTarget::Kind::None ? juce::String (TRANS ("No device chosen for this channel."))
                                                                   : explainIoLatency (e, ioOf (e, ch), ch < kMaxInputs));
             repaint();
         }
@@ -160,9 +160,9 @@ public:
         juce::String autoText;
         auto autoColour = theme::textDim;
         if (! info.syncOn)                 autoText = "-";
-        else if (info.offline)             autoText = "device offline";
-        else if (info.members < 2)         { autoText = "needs a 2nd channel"; autoColour = theme::warn; }
-        else if (info.reference)           { autoText = "slowest: sets the time"; autoColour = theme::good; }
+        else if (info.offline)             autoText = TRANS ("device offline");
+        else if (info.members < 2)         { autoText = TRANS ("needs a 2nd channel"); autoColour = theme::warn; }
+        else if (info.reference)           { autoText = TRANS ("slowest: sets the time"); autoColour = theme::good; }
         else                               { autoText = "+" + ms (label.autoMs); autoColour = theme::good; }
         g.setColour (autoColour);
         g.setFont (info.reference || info.members < 2 ? theme::font (11.5f, true) : theme::mono (12.5f));
@@ -250,10 +250,10 @@ public:
     explicit Content (UiContext& c) : ctx (c)
     {
         addAndMakeVisible (info);
-        info.setText ("Sync Delay\nDevices have different latencies, so e.g. two microphones on two interfaces reach the mix at "
-                      "slightly different times. Switch on Auto sync for the channels that belong together: Hydra delays the "
-                      "faster ones so all of them line up with the slowest, following the live latency.\n\n"
-                      "A manual delay is added on top. Hover a row to see where its latency comes from.");
+        info.setText (TRANS ("Sync Delay\nDevices have different latencies, so e.g. two microphones on two interfaces reach the mix at ") +
+                      TRANS ("slightly different times. Switch on Auto sync for the channels that belong together: Hydra delays the ") +
+                      TRANS ("faster ones so all of them line up with the slowest, following the live latency.\n\n") +
+                      TRANS ("A manual delay is added on top. Hover a row to see where its latency comes from."));
     }
 
     static constexpr const char* kIntroText = "Line up channels that belong together";
@@ -283,8 +283,8 @@ public:
                 s.rows.push_back (std::make_unique<Row> (ctx, ch));
                 addAndMakeVisible (*s.rows.back());
             }
-            s.allOn = std::make_unique<Chip> ("Sync all", theme::good);
-            s.allOff = std::make_unique<Chip> ("Sync none", theme::text);
+            s.allOn = std::make_unique<Chip> (TRANS ("Sync all"), theme::good);
+            s.allOff = std::make_unique<Chip> (TRANS ("Sync none"), theme::text);
             for (auto* chip : { s.allOn.get(), s.allOff.get() })
             {
                 chip->showArrow = false;
@@ -292,7 +292,7 @@ public:
                 addAndMakeVisible (chip);
             }
             s.allOn->setTooltip ("Auto sync on for every " + s.title.toLowerCase().trimCharactersAtEnd ("s") + " in use");
-            s.allOff->setTooltip ("Auto sync off for the whole group (manual delays stay)");
+            s.allOff->setTooltip (TRANS ("Auto sync off for the whole group (manual delays stay)"));
             auto setAll = [this, channels] (bool on)
             {
                 for (int ch : channels) syncParam (ctx.engine, ch).set (on ? 1.0f : 0.0f);
@@ -305,9 +305,9 @@ public:
         for (int i = 0; i < kMaxInputs; ++i) if (e.isInputActive (i)) ins.push_back (i);
         for (int b = 0; b < kMaxBuses; ++b)
             if (e.isBusActive (b)) (isHwBus (b) ? hw : virt).push_back (Engine::busChannel (b));
-        add ("Inputs", theme::accentIn, Engine::Group::inputs, ins);
-        add ("Hardware Outputs", theme::accentHw, Engine::Group::hwBuses, hw);
-        add ("Virtual Outputs", theme::accentVirt, Engine::Group::virtBuses, virt);
+        add (TRANS ("Inputs"), theme::accentIn, Engine::Group::inputs, ins);
+        add (TRANS ("Hardware Outputs"), theme::accentHw, Engine::Group::hwBuses, hw);
+        add (TRANS ("Virtual Outputs"), theme::accentVirt, Engine::Group::virtBuses, virt);
     }
 
     static constexpr int kIntroH = 40;
@@ -351,8 +351,8 @@ public:
                     ++members;
                     synced = juce::jmax (synced, r->resultMs());
                 }
-            juce::String summary = members >= 2 ? juce::String (members) + " channels in sync at " + ms (synced)
-                                 : members == 1 ? juce::String ("Turn on Auto sync for one more channel to align them")
+            juce::String summary = members >= 2 ? juce::String (members) + TRANS (" channels in sync at ") + ms (synced)
+                                 : members == 1 ? juce::String (TRANS ("Turn on Auto sync for one more channel to align them"))
                                                 : juce::String();
             if (summary != s.summary)
             {
@@ -367,7 +367,7 @@ public:
         auto intro = juce::Rectangle<int> (kPad, 6, getWidth() - 2 * kPad, kIntroH - 14);
         g.setColour (theme::textDim);
         g.setFont (theme::font (12.5f));
-        g.drawText (kIntroText, intro, juce::Justification::centredLeft, true);
+        g.drawText (TRANS (kIntroText), intro, juce::Justification::centredLeft, true);
 
         for (auto& s : sections)
         {
@@ -390,28 +390,28 @@ public:
                 g.drawText (text, cols.removeFromLeft (w), j);
                 cols.removeFromLeft (kColGap);
             };
-            col (kColChannel - 12, "CHANNEL");
-            col (kColDevice, "DEVICE");
-            col (kColLatency, "LATENCY", juce::Justification::centredRight);
-            col (kColSync, "AUTO SYNC");
-            col (kColAuto, "AUTO DELAY");
-            col (kColManual, "MANUAL DELAY", juce::Justification::centred);
-            col (kColResult, "RESULT", juce::Justification::centredRight);
+            col (kColChannel - 12, TRANS ("CHANNEL"));
+            col (kColDevice, TRANS ("DEVICE"));
+            col (kColLatency, TRANS ("LATENCY"), juce::Justification::centredRight);
+            col (kColSync, TRANS ("AUTO SYNC"));
+            col (kColAuto, TRANS ("AUTO DELAY"));
+            col (kColManual, TRANS ("MANUAL DELAY"), juce::Justification::centred);
+            col (kColResult, TRANS ("RESULT"), juce::Justification::centredRight);
             cols.removeFromLeft (4);
-            g.drawText ("OWN LATENCY + DELAY", cols, juce::Justification::centredLeft);
+            g.drawText (TRANS ("OWN LATENCY + DELAY"), cols, juce::Justification::centredLeft);
 
             if (s.rows.empty())
             {
                 g.setColour (theme::textFaint);
                 g.setFont (theme::font (12.0f));
-                g.drawText ("No channel in use.", s.head.getX() + 12, s.head.getBottom(), 300, kRowH, juce::Justification::centredLeft);
+                g.drawText (TRANS ("No channel in use."), s.head.getX() + 12, s.head.getBottom(), 300, kRowH, juce::Justification::centredLeft);
             }
         }
     }
 
     void resized() override
     {
-        info.setBounds (kPad + juce::GlyphArrangement::getStringWidthInt (theme::font (12.5f), kIntroText) + 8,
+        info.setBounds (kPad + juce::GlyphArrangement::getStringWidthInt (theme::font (12.5f), TRANS (kIntroText)) + 8,
                         6 + (kIntroH - 14 - InfoButton::kSize) / 2, InfoButton::kSize, InfoButton::kSize);
         int y = kIntroH;
         for (auto& s : sections)
@@ -479,7 +479,7 @@ void SyncDelayView::paint (juce::Graphics& g)
     g.fillAll (theme::bg);
     g.setColour (theme::text);
     g.setFont (theme::font (15.0f, true));
-    g.drawText ("Sync Delay", getLocalBounds().reduced (kPad, 0).removeFromTop (40).withTrimmedTop (8), juce::Justification::centredLeft);
+    g.drawText (TRANS ("Sync Delay"), getLocalBounds().reduced (kPad, 0).removeFromTop (40).withTrimmedTop (8), juce::Justification::centredLeft);
 }
 
 void SyncDelayView::resized()

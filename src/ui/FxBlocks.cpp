@@ -12,10 +12,10 @@ void showEqMenu (UiContext& ctx, int channel, int k, juce::Component& target)
     auto* e = &ctx.engine;
     juce::Component::SafePointer<juce::Component> near (&target);
     juce::PopupMenu m;
-    m.addSectionHeader ("EQ" + (k > 0 ? " " + juce::String (k + 1) : juce::String()) + " of " + channelCode (channel));
+    m.addSectionHeader (TRANS ("EQ") + (k > 0 ? " " + juce::String (k + 1) : juce::String()) + " of " + channelCode (channel));
     static std::unique_ptr<juce::FileChooser> chooser;
     const auto dir = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory);
-    m.addItem ("Export EQ...", [e, channel, k, dir]
+    m.addItem (TRANS ("Export EQ..."), [e, channel, k, dir]
     {
         const auto name = e->channelName (channel);
         chooser = std::make_unique<juce::FileChooser> ("Export EQ", dir.getChildFile (juce::File::createLegalFileName (name + " EQ") + clip::kEqExtension),
@@ -27,21 +27,21 @@ void showEqMenu (UiContext& ctx, int channel, int k, juce::Component& target)
             if (auto xml = clip::copyBuiltin (*e, channel, Fx::eq, k)) xml->writeTo (f.withFileExtension (clip::kEqExtension));
         });
     });
-    m.addItem ("Import EQ...", [e, channel, k, dir, near]
+    m.addItem (TRANS ("Import EQ..."), [e, channel, k, dir, near]
     {
-        chooser = std::make_unique<juce::FileChooser> ("Import EQ", dir, juce::String ("*") + clip::kEqExtension);
+        chooser = std::make_unique<juce::FileChooser> (TRANS ("Import EQ"), dir, juce::String ("*") + clip::kEqExtension);
         chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [e, channel, k, near] (const juce::FileChooser& fc)
         {
             const auto f = fc.getResult();
             if (f == juce::File()) return;
             auto xml = clip::parse (f.loadFileAsString());
             if (xml == nullptr || ! clip::pasteBuiltinSettings (*e, channel, Fx::eq, k, *xml))
-                dialog::message (near.getComponent(), dialog::Kind::warning, "EQ could not be imported",
+                dialog::message (near.getComponent(), dialog::Kind::warning, TRANS ("EQ could not be imported"),
                                  f.getFileName() + " is not an EQ exported from Hydra Mixer.");
         });
     });
     m.addSeparator();
-    m.addItem ("Remove all bands", [&ctx, channel, k]
+    m.addItem (TRANS ("Remove all bands"), [&ctx, channel, k]
     {
         auto* eq = &ctx.engine.fxOf (channel).eqs[(size_t) k];
         for (int b = 0; b < ParamEq::kBands; ++b)
@@ -60,7 +60,7 @@ class EqSection final : public juce::Component, private ParamPoller::Client
 {
 public:
     EqSection (UiContext& c, ParamEq& e, juce::Colour col, int selectIndex, int instance, const juce::String& title)
-        : ctx (c), eq (e), colour (col), section (title, theme::fxEq), onToggle (c, *e.on, "ON", theme::fxEq), graph (c, e, col)
+        : ctx (c), eq (e), colour (col), section (title, theme::fxEq), onToggle (c, *e.on, TRANS ("ON"), theme::fxEq), graph (c, e, col)
     {
         addAndMakeVisible (section);
         section.addAndMakeVisible (onToggle);
@@ -68,17 +68,17 @@ public:
         section.addAndMakeVisible (expand);
         section.addAndMakeVisible (menu);
         section.headerExtra = 62;   // expand + menu in front of the ON toggle
-        onToggle.setTooltip ("Switch the whole EQ on or off");
-        expand.setTooltip ("Open the EQ in a large window");
+        onToggle.setTooltip (TRANS ("Switch the whole EQ on or off"));
+        expand.setTooltip (TRANS ("Open the EQ in a large window"));
         expand.onClick = [this, selectIndex, instance] { if (ctx.openEqWindow) ctx.openEqWindow (selectIndex, instance); };
         menu.showArrow = false;
         menu.centred = true;
-        menu.setTooltip ("Import or export this EQ, remove all bands");
+        menu.setTooltip (TRANS ("Import or export this EQ, remove all bands"));
         menu.onClick = [this, selectIndex, instance] { showEqMenu (ctx, selectIndex, instance, menu); };
         graph.onBandSelected = [this] (int b) { bindBand (b); };
-        smoothKnob.setTooltip ("Match: how much the difference is smoothed (0 = every detail)");
-        amountKnob.setTooltip ("Match: how far this channel is moved toward the reference");
-        matchToggle.setTooltip ("Switch the match on / off. Open the large window to capture or to turn it into bands");
+        smoothKnob.setTooltip (TRANS ("Match: how much the difference is smoothed (0 = every detail)"));
+        amountKnob.setTooltip (TRANS ("Match: how far this channel is moved toward the reference"));
+        matchToggle.setTooltip (TRANS ("Switch the match on / off. Open the large window to capture or to turn it into bands"));
         for (juce::Component* c : std::initializer_list<juce::Component*> { &smoothKnob, &amountKnob, &matchToggle })
             section.addChildComponent (c);
         bindBand (0);
@@ -127,7 +127,7 @@ public:
         if (shownMatch || eq.bandOn[(size_t) graph.getSelectedBand()]->isOn()) return;
         g.setColour (theme::textFaint);
         g.setFont (theme::font (11.5f));
-        g.drawFittedText ("No band", section.subCard, juce::Justification::centred, 1);
+        g.drawFittedText (TRANS ("No band"), section.subCard, juce::Justification::centred, 1);
     }
 
 private:
@@ -137,17 +137,17 @@ private:
         const auto bc = theme::bandColour (b);
         section.subCardColour = bc.withAlpha (0.35f);
         typeBar = std::make_unique<EqTypeBar> (ctx, *eq.type[k], bc);
-        bandToggle = std::make_unique<Toggle> (ctx, *eq.enabled[k], "BAND " + juce::String (b + 1) + " ON", bc);
-        bandToggle->setTooltip ("Switch this band on or off (off keeps its settings). Click an empty spot in the curve to add a band.");
-        bandRemove.setTooltip ("Remove this band");
+        bandToggle = std::make_unique<Toggle> (ctx, *eq.enabled[k], TRANS ("BAND ") + juce::String (b + 1) + TRANS (" ON"), bc);
+        bandToggle->setTooltip (TRANS ("Switch this band on or off (off keeps its settings). Click an empty spot in the curve to add a band."));
+        bandRemove.setTooltip (TRANS ("Remove this band"));
         bandRemove.onClick = [this, b]
         {
             juce::Component::SafePointer<EqSection> safe (this);
             juce::MessageManager::callAsync ([safe, b] { if (safe != nullptr) safe->graph.removeBand (b); });
         };
         section.addAndMakeVisible (bandRemove);
-        gainKnob = std::make_unique<Knob> (ctx, *eq.gain[k], "GAIN", bc);
-        freqKnob = std::make_unique<Knob> (ctx, *eq.freq[k], "FREQ", bc);
+        gainKnob = std::make_unique<Knob> (ctx, *eq.gain[k], TRANS ("GAIN"), bc);
+        freqKnob = std::make_unique<Knob> (ctx, *eq.freq[k], TRANS ("FREQ"), bc);
         qKnob = std::make_unique<Knob> (ctx, *eq.q[k], "Q", bc);
         for (juce::Component* c : std::initializer_list<juce::Component*> { typeBar.get(), (juce::Component*) bandToggle.get(),
                                     (juce::Component*) gainKnob.get(), (juce::Component*) freqKnob.get(), (juce::Component*) qKnob.get() })
@@ -174,8 +174,8 @@ private:
             juce::StringArray tags;
             if (eq.modeIndex() == ParamEq::leftRight) tags.add ("L/R");
             if (eq.modeIndex() == ParamEq::midSide) tags.add ("M/S");
-            if (matching) tags.add ("MATCH");
-            if (eq.delta->isOn()) tags.add ("DELTA");
+            if (matching) tags.add (TRANS ("MATCH"));
+            if (eq.delta->isOn()) tags.add (TRANS ("DELTA"));
             const auto tag = tags.joinIntoString ("  ");
             if (tag != section.tag)
             {
@@ -209,8 +209,8 @@ private:
     std::unique_ptr<Toggle> bandToggle;
     TrashButton bandRemove;
     std::unique_ptr<Knob> gainKnob, freqKnob, qKnob;
-    Knob smoothKnob { ctx, *eq.matchSmooth, "SMOOTH", theme::fxMatch }, amountKnob { ctx, *eq.matchAmount, "AMOUNT", theme::fxMatch };
-    Toggle matchToggle { ctx, *eq.matchOn, "MATCH ON", theme::fxMatch };
+    Knob smoothKnob { ctx, *eq.matchSmooth, TRANS ("SMOOTH"), theme::fxMatch }, amountKnob { ctx, *eq.matchAmount, TRANS ("AMOUNT"), theme::fxMatch };
+    Toggle matchToggle { ctx, *eq.matchOn, TRANS ("MATCH ON"), theme::fxMatch };
     uint32_t typeVersion = 0;
     int shownUsed = -1;
     bool shownMatch = false;
@@ -222,26 +222,26 @@ class GatePanel final : public AdvancedPanel
 public:
     GatePanel (UiContext& c, ChannelFx& s, GateFx& g)
         : strip (s), fx (g),
-          thr (c, *g.thr, "THRESHOLD", theme::fxGate), range (c, *g.range, "RANGE", theme::fxGate),
-          attack (c, *g.attack, "ATTACK", theme::fxGate), hold (c, *g.hold, "HOLD", theme::fxGate),
-          release (c, *g.release, "RELEASE", theme::fxGate),
-          sc (c, *g.scOn, "ON", theme::fxGate), scFreq (c, *g.scFreq, "FREQUENCY", theme::fxGate),
-          on (c, *g.on, "ON", theme::fxGate),
-          voice (c, *g.voice, "ON", theme::fxGate), voiceThr (c, *g.voiceThr, "VOICE THR", theme::fxGate),
-          state ([&g] { return g.on->isOn() ? juce::jmap (gainToDb (g.dsp.shownGain.load()), -80.0f, 0.0f, 0.0f, 1.0f) : 0.0f; }, theme::fxGate, "OPEN"),
-          vad ([&s] { return juce::jmax (0.0f, s.voiceProbability()); }, theme::fxGate, "VOICE")
+          thr (c, *g.thr, TRANS ("THRESHOLD"), theme::fxGate), range (c, *g.range, TRANS ("RANGE"), theme::fxGate),
+          attack (c, *g.attack, TRANS ("ATTACK"), theme::fxGate), hold (c, *g.hold, TRANS ("HOLD"), theme::fxGate),
+          release (c, *g.release, TRANS ("RELEASE"), theme::fxGate),
+          sc (c, *g.scOn, TRANS ("ON"), theme::fxGate), scFreq (c, *g.scFreq, TRANS ("FREQUENCY"), theme::fxGate),
+          on (c, *g.on, TRANS ("ON"), theme::fxGate),
+          voice (c, *g.voice, TRANS ("ON"), theme::fxGate), voiceThr (c, *g.voiceThr, TRANS ("VOICE THR"), theme::fxGate),
+          state ([&g] { return g.on->isOn() ? juce::jmap (gainToDb (g.dsp.shownGain.load()), -80.0f, 0.0f, 0.0f, 1.0f) : 0.0f; }, theme::fxGate, TRANS ("OPEN")),
+          vad ([&s] { return juce::jmax (0.0f, s.voiceProbability()); }, theme::fxGate, TRANS ("VOICE"))
     {
         vad.setBallistics (kVoiceRise, kVoiceFall);
         showValues ({ &thr, &range, &attack, &hold, &release, &scFreq, &voiceThr });
         for (juce::Component* k : std::initializer_list<juce::Component*> { &thr, &range, &attack, &hold, &release, &sc, &scFreq,
                                                                            &on, &voice, &voiceThr, &state, &vad, &info })
             addAndMakeVisible (k);
-        on.setTooltip ("Switch the gate on or off");
-        sc.setTooltip ("The gate listens only to this frequency region (e.g. to ignore rumble)");
-        voice.setTooltip ("Voice Key: the gate only opens while the denoiser detects speech (needs the denoiser on)");
-        info.setText ("Gate\nSidechain filter: the gate listens only to this frequency region (e.g. ignore rumble).\n\n"
-                      "Voice Key: it only opens while the denoiser detects speech, so keyboard and background noise stay out. "
-                      "Needs the denoiser in the chain and switched on.");
+        on.setTooltip (TRANS ("Switch the gate on or off"));
+        sc.setTooltip (TRANS ("The gate listens only to this frequency region (e.g. to ignore rumble)"));
+        voice.setTooltip (TRANS ("Voice Key: the gate only opens while the denoiser detects speech (needs the denoiser on)"));
+        info.setText (TRANS ("Gate\nSidechain filter: the gate listens only to this frequency region (e.g. ignore rumble).\n\n") +
+                      TRANS ("Voice Key: it only opens while the denoiser detects speech, so keyboard and background noise stay out. ") +
+                      TRANS ("Needs the denoiser in the chain and switched on."));
         setSize (660, 2 * kPad + 2 * kCardHeight + kGap);
     }
 
@@ -250,22 +250,22 @@ public:
         cards.clear();
         auto r = getLocalBounds().reduced (kPad);
         const auto top = r.removeFromTop (kCardHeight);
-        rowLayout (card (top, "Gate"), { &thr, &range, &attack, &hold, &release });
+        rowLayout (card (top, TRANS ("Gate")), { &thr, &range, &attack, &hold, &release });
         on.setBounds (captionSlot (top, 44));
         info.setBounds (captionSlot (top, 20, 52).withSizeKeepingCentre (InfoButton::kSize, InfoButton::kSize));
         r.removeFromTop (kGap);
 
         const auto filter = r.removeFromLeft (160);
-        scFreq.setBounds (card (filter, "Sidechain filter").withSizeKeepingCentre (84, kKnobs));
+        scFreq.setBounds (card (filter, TRANS ("Sidechain filter")).withSizeKeepingCentre (84, kKnobs));
         sc.setBounds (captionSlot (filter, 44));
         r.removeFromLeft (kGap);
 
         const auto key = r.removeFromLeft (160);
-        voiceThr.setBounds (card (key, "Voice Key").withSizeKeepingCentre (84, kKnobs));
+        voiceThr.setBounds (card (key, TRANS ("Voice Key")).withSizeKeepingCentre (84, kKnobs));
         voice.setBounds (captionSlot (key, 44));
         r.removeFromLeft (kGap);
 
-        auto live = card (r, "Now");
+        auto live = card (r, TRANS ("Now"));
         auto barsArea = live.removeFromTop (46).withTrimmedTop (4);
         state.setBounds (barsArea.removeFromTop (14));
         barsArea.removeFromTop (10);
@@ -279,7 +279,7 @@ public:
         if (! needsDenoiser()) return;
         g.setColour (theme::warn);
         g.setFont (theme::font (11.0f));
-        g.drawFittedText ("Voice Key needs a denoiser", hint, juce::Justification::centredLeft, 2, 1.0f);
+        g.drawFittedText (TRANS ("Voice Key needs a denoiser"), hint, juce::Justification::centredLeft, 2, 1.0f);
     }
 
 private:
@@ -310,20 +310,20 @@ class DenoiserPanel final : public AdvancedPanel
 public:
     DenoiserPanel (UiContext& c, DenoiserFx& d)
         : fx (d),
-          mode (c, *d.mode, theme::good), amount (c, *d.amount, "AMOUNT", theme::good),
-          on (c, *d.on, "ON", theme::good),
-          vad ([&d] { auto* x = d.live.load(); return x != nullptr && d.on->isOn() ? x->getVad() : 0.0f; }, theme::good, "VOICE")
+          mode (c, *d.mode, theme::good), amount (c, *d.amount, TRANS ("AMOUNT"), theme::good),
+          on (c, *d.on, TRANS ("ON"), theme::good),
+          vad ([&d] { auto* x = d.live.load(); return x != nullptr && d.on->isOn() ? x->getVad() : 0.0f; }, theme::good, TRANS ("VOICE"))
     {
         vad.setBallistics (kVoiceRise, kVoiceFall);
         showValues ({ &amount });
         for (juce::Component* k : std::initializer_list<juce::Component*> { &mode, &amount, &on, &vad, &info })
             addAndMakeVisible (k);
-        on.setTooltip ("Switch the denoiser on or off");
-        info.setText ("Latency modes\nUltra Low / Low / Aligned apply RNNoise's band gains with a zero-latency filterbank: "
-                      "less latency = the gains react a little later at word onsets. Native HQ = original RNNoise synthesis (30 ms).\n\n"
-                      "RNNoise itself works at 48 kHz. At other sample rates it listens to a resampled copy: the first three modes "
-                      "keep their latency, Native HQ takes a few ms more.\n\n"
-                      "To mute between words, use the Gate with \"Voice Key\".");
+        on.setTooltip (TRANS ("Switch the denoiser on or off"));
+        info.setText (TRANS ("Latency modes\nUltra Low / Low / Aligned apply RNNoise's band gains with a zero-latency filterbank: ") +
+                      TRANS ("less latency = the gains react a little later at word onsets. Native HQ = original RNNoise synthesis (30 ms).\n\n") +
+                      TRANS ("RNNoise itself works at 48 kHz. At other sample rates it listens to a resampled copy: the first three modes ") +
+                      TRANS ("keep their latency, Native HQ takes a few ms more.\n\n") +
+                      TRANS ("To mute between words, use the Gate with \"Voice Key\"."));
         setSize (620, 2 * kPad + kModeCard + kGap + kCardHeight);
     }
 
@@ -332,7 +332,7 @@ public:
         cards.clear();
         auto r = getLocalBounds().reduced (kPad);
         const auto top = r.removeFromTop (kModeCard);
-        auto modeArea = card (top, "Latency mode");
+        auto modeArea = card (top, TRANS ("Latency mode"));
         on.setBounds (captionSlot (top, 44));
         info.setBounds (captionSlot (top, 20, 52).withSizeKeepingCentre (InfoButton::kSize, InfoButton::kSize));
         mode.setBounds (modeArea.removeFromTop (30));
@@ -340,9 +340,9 @@ public:
         r.removeFromTop (kGap);
 
         const auto mix = r.removeFromLeft (160);
-        amount.setBounds (card (mix, "Mix").withSizeKeepingCentre (84, kKnobs));
+        amount.setBounds (card (mix, TRANS ("Mix")).withSizeKeepingCentre (84, kKnobs));
         r.removeFromLeft (kGap);
-        auto live = card (r, "Voice detection");
+        auto live = card (r, TRANS ("Voice detection"));
         vad.setBounds (live.withSizeKeepingCentre (live.getWidth(), 14));
     }
 
@@ -353,7 +353,7 @@ public:
         const double ms = d != nullptr ? d->latencyMsForMode (m) : dsp::Denoiser::latencyForMode (m) / 48.0;
         g.setColour (theme::textDim);
         g.setFont (theme::font (11.5f));
-        g.drawText ("Latency while on: " + juce::String (ms, ms == std::floor (ms) ? 0 : 1) + " ms", latency, juce::Justification::centredLeft);
+        g.drawText (TRANS ("Latency while on: ") + juce::String (ms, ms == std::floor (ms) ? 0 : 1) + " ms", latency, juce::Justification::centredLeft);
     }
 
 private:
@@ -466,7 +466,7 @@ public:
 
         g.setColour (theme::text);
         g.setFont (theme::font (11.0f, true));
-        g.drawText ("GR " + juce::String (juce::jmax (0.0f, shownGr), 1) + " dB", r.reduced (8.0f, 6.0f), juce::Justification::topLeft);
+        g.drawText (TRANS ("GR ") + juce::String (juce::jmax (0.0f, shownGr), 1) + " dB", r.reduced (8.0f, 6.0f), juce::Justification::topLeft);
     }
 
 private:
@@ -492,8 +492,8 @@ public:
         fx.views.fetch_add (1);
         startTimerHz (30);
         setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
-        setTooltip ("Grey: the signal (after INPUT). Coloured: what the compressor takes away (before MAKEUP). "
-                    "Dashed: THRESHOLD (drag it, double-click = default). Top: the reduction");
+        setTooltip (TRANS ("Grey: the signal (after INPUT). Coloured: what the compressor takes away (before MAKEUP). ") +
+                    TRANS ("Dashed: THRESHOLD (drag it, double-click = default). Top: the reduction"));
     }
     ~CompWave() override { fx.views.fetch_sub (1); }
 
@@ -574,11 +574,11 @@ public:
         g.setColour (dragging || hover ? theme::text : theme::text.withAlpha (0.75f));
         g.fillPath (dashed);
         g.setFont (theme::font (10.0f, true));
-        g.drawText ("THRESHOLD " + juce::String (fx.thr->get(), 1) + " dB", juce::Rectangle<float> (plot.getX() + 4.0f, ty - 15.0f, 160.0f, 13.0f),
+        g.drawText (TRANS ("THRESHOLD ") + juce::String (fx.thr->get(), 1) + " dB", juce::Rectangle<float> (plot.getX() + 4.0f, ty - 15.0f, 160.0f, 13.0f),
                     juce::Justification::centredLeft);
         const float now = fx.gr.load();
         g.setColour (now > 0.05f ? col : theme::textDim);
-        g.drawText (now > 0.05f ? "GR -" + juce::String (now, 1) + " dB" : juce::String ("GR 0 dB"), juce::Rectangle<float> (plot.getRight() - 84.0f, plot.getY() + 2.0f, 80.0f, 13.0f),
+        g.drawText (now > 0.05f ? TRANS ("GR -") + juce::String (now, 1) + " dB" : juce::String (TRANS ("GR 0 dB")), juce::Rectangle<float> (plot.getRight() - 84.0f, plot.getY() + 2.0f, 80.0f, 13.0f),
                     juce::Justification::centredRight);
     }
 
@@ -623,16 +623,16 @@ class CompPanel final : public AdvancedPanel
 {
 public:
     CompPanel (UiContext& c, CompFx& s)
-        : input (c, *s.input, "INPUT", theme::fxComp), thr (c, *s.thr, "THRESHOLD", theme::fxComp),
-          ratio (c, *s.ratio, "RATIO", theme::fxComp), knee (c, *s.knee, "KNEE", theme::fxComp),
-          attack (c, *s.attack, "ATTACK", theme::fxComp), release (c, *s.release, "RELEASE", theme::fxComp),
-          makeup (c, *s.makeup, "MAKEUP", theme::fxComp), autoMakeup (c, *s.autoGain, "AUTO GAIN", theme::fxComp),
-          on (c, *s.on, "ON", theme::fxComp), curve (s),
-          gr ([&s] { return s.gr.load() / 24.0f; }, theme::fxComp, "GR"),
-          fx (s), character (c, *s.character, theme::fxComp, { "CLEAN", "OPTO" }),
-          valve (c, *s.valve, theme::fxComp, { "OFF", "WARM", "FOCUS", "BODY", "EDGE" }),
-          color (c, *s.color, "COLOR", theme::fxComp), mix (c, *s.mix, "MIX", theme::fxComp),
-          scOn (c, *s.scOn, "HP", theme::fxComp), scFreq (c, *s.scFreq, "FREQ", theme::fxComp), wave (s)
+        : input (c, *s.input, TRANS ("INPUT"), theme::fxComp), thr (c, *s.thr, TRANS ("THRESHOLD"), theme::fxComp),
+          ratio (c, *s.ratio, TRANS ("RATIO"), theme::fxComp), knee (c, *s.knee, TRANS ("KNEE"), theme::fxComp),
+          attack (c, *s.attack, TRANS ("ATTACK"), theme::fxComp), release (c, *s.release, TRANS ("RELEASE"), theme::fxComp),
+          makeup (c, *s.makeup, TRANS ("MAKEUP"), theme::fxComp), autoMakeup (c, *s.autoGain, TRANS ("AUTO GAIN"), theme::fxComp),
+          on (c, *s.on, TRANS ("ON"), theme::fxComp), curve (s),
+          gr ([&s] { return s.gr.load() / 24.0f; }, theme::fxComp, TRANS ("GR")),
+          fx (s), character (c, *s.character, theme::fxComp, { TRANS ("CLEAN"), TRANS ("OPTO") }),
+          valve (c, *s.valve, theme::fxComp, { TRANS ("OFF"), TRANS ("WARM"), TRANS ("FOCUS"), TRANS ("BODY"), TRANS ("EDGE") }),
+          color (c, *s.color, TRANS ("COLOR"), theme::fxComp), mix (c, *s.mix, TRANS ("MIX"), theme::fxComp),
+          scOn (c, *s.scOn, TRANS ("HP"), theme::fxComp), scFreq (c, *s.scFreq, TRANS ("FREQ"), theme::fxComp), wave (s)
     {
         showValues ({ &input, &thr, &ratio, &knee, &attack, &release, &makeup, &mix, &color, &scFreq });
         for (juce::Component* k : std::initializer_list<juce::Component*> { &input, &thr, &ratio, &knee, &attack, &release, &makeup, &autoMakeup, &on, &curve, &gr,
@@ -641,20 +641,20 @@ public:
         valveInfo.setFont (theme::font (11.0f));
         valveInfo.setJustificationType (juce::Justification::centredLeft);
         valveInfo.setInterceptsMouseClicks (false, false);
-        on.setTooltip ("Switch the compressor on or off");
-        autoMakeup.setTooltip ("Makes up for the reduction at 0 dBFS automatically");
-        character.setTooltip ("CLEAN: exact attack and release. OPTO: like an optical compressor (Tube-Tech CL 1B, LA-2A): the first half "
-                              "of the reduction comes back with RELEASE, the rest slowly, and longer compression recovers more slowly");
-        valve.setTooltip ("Tube colour after the compressor: adds harmonics and a little tone, not distortion (the level stays the same).\n"
-                          "WARM: even harmonics from lows and mids, slightly softer highs.\n"
-                          "FOCUS: harmonics from the upper mids, a little presence: brings a voice forward.\n"
-                          "BODY: the low end saturates and gets fuller.\n"
-                          "EDGE: odd harmonics from the mids: bite and density.\n"
-                          "Zero latency, little CPU");
-        color.setTooltip ("How much valve colour: 0 % = clean, 100 % = as designed, 200 % = twice as much. "
-                          "Only the amount changes, not the character (it is not a drive)");
-        mix.setTooltip ("Parallel compression: blends the uncompressed signal back in (100 % = only compressed)");
-        scOn.setTooltip ("High pass in the detector only: bass no longer pumps the compressor, the sound keeps its low end");
+        on.setTooltip (TRANS ("Switch the compressor on or off"));
+        autoMakeup.setTooltip (TRANS ("Makes up for the reduction at 0 dBFS automatically"));
+        character.setTooltip (TRANS ("CLEAN: exact attack and release. OPTO: like an optical compressor (Tube-Tech CL 1B, LA-2A): the first half ") +
+                              TRANS ("of the reduction comes back with RELEASE, the rest slowly, and longer compression recovers more slowly"));
+        valve.setTooltip (TRANS ("Tube colour after the compressor: adds harmonics and a little tone, not distortion (the level stays the same).\n") +
+                          TRANS ("WARM: even harmonics from lows and mids, slightly softer highs.\n") +
+                          TRANS ("FOCUS: harmonics from the upper mids, a little presence: brings a voice forward.\n") +
+                          TRANS ("BODY: the low end saturates and gets fuller.\n") +
+                          TRANS ("EDGE: odd harmonics from the mids: bite and density.\n") +
+                          TRANS ("Zero latency, little CPU"));
+        color.setTooltip (TRANS ("How much valve colour: 0 % = clean, 100 % = as designed, 200 % = twice as much. ") +
+                          TRANS ("Only the amount changes, not the character (it is not a drive)"));
+        mix.setTooltip (TRANS ("Parallel compression: blends the uncompressed signal back in (100 % = only compressed)"));
+        scOn.setTooltip (TRANS ("High pass in the detector only: bass no longer pumps the compressor, the sound keeps its low end"));
         setSize (660, 2 * kPad + kWaveHeight + 3 * kCardHeight + 3 * kGap);
     }
 
@@ -662,10 +662,10 @@ public:
     {
         cards.clear();
         auto r = getLocalBounds().reduced (kPad);
-        wave.setBounds (card (r.removeFromTop (kWaveHeight), "Waveform").reduced (0, 2));
+        wave.setBounds (card (r.removeFromTop (kWaveHeight), TRANS ("Waveform")).reduced (0, 2));
         r.removeFromTop (kGap);
         {
-            auto c = card (r.removeFromRight (210), "Curve");
+            auto c = card (r.removeFromRight (210), TRANS ("Curve"));
             gr.setBounds (c.removeFromBottom (12));
             c.removeFromBottom (6);
             curve.setBounds (c);
@@ -673,13 +673,13 @@ public:
         r.removeFromRight (kGap);
 
         const auto top = r.removeFromTop (kCardHeight);
-        rowLayout (card (top, "Compressor"), { &input, &thr, &ratio, &knee });
+        rowLayout (card (top, TRANS ("Compressor")), { &input, &thr, &ratio, &knee });
         on.setBounds (captionSlot (top, 44));
         character.setBounds (captionSlot (top, 104, 52));
         r.removeFromTop (kGap);
 
         const auto middle = r.removeFromTop (kCardHeight);
-        rowLayout (card (middle, "Timing and output"), { &attack, &release, &makeup, &mix });
+        rowLayout (card (middle, TRANS ("Timing and output")), { &attack, &release, &makeup, &mix });
         autoMakeup.setBounds (captionSlot (middle, 84));
         r.removeFromTop (kGap);
 
@@ -687,14 +687,14 @@ public:
         const auto side = bottom.removeFromRight (120);
         bottom.removeFromRight (kGap);
         {
-            auto v = card (bottom, "Valve");
+            auto v = card (bottom, TRANS ("Valve"));
             valve.setBounds (v.removeFromTop (24));
             v.removeFromTop (2);
             color.setBounds (v.removeFromRight (84));
             v.removeFromRight (8);
             valveInfo.setBounds (v.reduced (0, 4));
         }
-        scFreq.setBounds (card (side, "Sidechain").withSizeKeepingCentre (84, kKnobs));
+        scFreq.setBounds (card (side, TRANS ("Sidechain")).withSizeKeepingCentre (84, kKnobs));
         scOn.setBounds (captionSlot (side, 36));
     }
 
@@ -743,18 +743,18 @@ class CorrectionSection final : public juce::Component, public juce::SettableToo
 public:
     CorrectionSection (UiContext& c, int channel, int instance, const juce::String& title, juce::Colour col)
         : ctx (c), index (channel), k (instance), corr (*c.engine.correctionFor (channel, instance)), colour (col),
-          section (title, theme::fxCorrection), onToggle (c, *corr.on, "ON", theme::fxCorrection)
+          section (title, theme::fxCorrection), onToggle (c, *corr.on, TRANS ("ON"), theme::fxCorrection)
     {
         addAndMakeVisible (section);
         section.addAndMakeVisible (onToggle);
         section.addAndMakeVisible (expand);
         section.headerExtra = 32;
-        expand.setTooltip ("Open the correction in a large window (measure, import, level, bands)");
+        expand.setTooltip (TRANS ("Open the correction in a large window (measure, import, level, bands)"));
         expand.onClick = [this] { open(); };
-        onToggle.setTooltip ("Speaker correction on or off (zero latency, before the EQ)");
+        onToggle.setTooltip (TRANS ("Speaker correction on or off (zero latency, before the EQ)"));
         section.setInterceptsMouseClicks (false, true);
-        setTooltip ("Speaker Correction: corrects the speakers in your room. Click to open it: calibrate the speakers step by step "
-                    "or import an Equalizer APO file.");
+        setTooltip (TRANS ("Speaker Correction: corrects the speakers in your room. Click to open it: calibrate the speakers step by step ") +
+                    TRANS ("or import an Equalizer APO file."));
         startTimerHz (5);
     }
 
@@ -780,10 +780,10 @@ public:
         auto text = r.removeFromBottom (30);
         g.setFont (theme::font (11.5f, true));
         g.setColour (p.isEmpty() ? theme::textFaint : theme::text);
-        g.drawText (p.isEmpty() ? juce::String ("No profile") : p.name, text.removeFromTop (15), juce::Justification::centredLeft, true);
+        g.drawText (p.isEmpty() ? juce::String (TRANS ("No profile")) : p.name, text.removeFromTop (15), juce::Justification::centredLeft, true);
         g.setFont (theme::font (10.5f));
         g.setColour (theme::textDim);
-        g.drawText (p.isEmpty() ? juce::String (measurable() ? "Click to measure or import" : "Click to use a saved correction") : p.describe(),
+        g.drawText (p.isEmpty() ? juce::String (measurable() ? TRANS ("Click to measure or import") : TRANS ("Click to use a saved correction")) : p.describe(),
                     text, juce::Justification::centredLeft, true);
 
         auto plot = r.reduced (0, 2).toFloat();
@@ -826,7 +826,7 @@ private:
         if (measurable()) { if (ctx.openCorrectionWindow) ctx.openCorrectionWindow (index); return; }
         // Not a hardware output (or a further correction of one): no measuring here, but any saved correction (pool) can be used.
         juce::PopupMenu m;
-        m.addSectionHeader ("Saved corrections");
+        m.addSectionHeader (TRANS ("Saved corrections"));
         const auto entries = pool::list();
         for (auto& en : entries)
             m.addItem (en.profile.name + "   (" + en.profile.describe() + ")", true, en.id == corr.getProfile().poolId, [this, p = en.profile]
@@ -834,9 +834,9 @@ private:
                 ctx.engine.setCorrection (index, p, k);
                 corr.on->set (1.0f);
             });
-        if (entries.empty()) m.addItem ("(none yet: calibrate a hardware output first)", false, false, nullptr);
+        if (entries.empty()) m.addItem (TRANS ("(none yet: calibrate a hardware output first)"), false, false, nullptr);
         m.addSeparator();
-        m.addItem ("No correction", ! corr.getProfile().isEmpty(), false, [this] { ctx.engine.setCorrection (index, {}, k); });
+        m.addItem (TRANS ("No correction"), ! corr.getProfile().isEmpty(), false, [this] { ctx.engine.setCorrection (index, {}, k); });
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this));
     }
 
@@ -867,19 +867,19 @@ class HeadphoneSection final : public juce::Component, public ShownTimer
 public:
     HeadphoneSection (UiContext& c, int channel, int instance, const juce::String& title)
         : ctx (c), index (channel), k (instance), h (c.engine.fxOf (channel).headphones[(size_t) instance]), section (title, theme::fxHeadphone),
-          onToggle (c, *h.on, "ON", theme::fxHeadphone), amount (c, *h.amount, "AMOUNT", theme::fxHeadphone),
-          gain (c, *h.gain, "GAIN", theme::fxHeadphone), autoGain (c, *h.autoGain, "AUTO", theme::fxHeadphone)
+          onToggle (c, *h.on, TRANS ("ON"), theme::fxHeadphone), amount (c, *h.amount, TRANS ("AMOUNT"), theme::fxHeadphone),
+          gain (c, *h.gain, TRANS ("GAIN"), theme::fxHeadphone), autoGain (c, *h.autoGain, TRANS ("AUTO"), theme::fxHeadphone)
     {
         addAndMakeVisible (section);
         for (juce::Component* x : std::initializer_list<juce::Component*> { &onToggle, &fromChip, &toChip, &amount, &gain, &autoGain })
             section.addAndMakeVisible (x);
         section.enableGear ([this] { open(); });
-        onToggle.setTooltip ("Headphone correction on or off (zero latency)");
-        fromChip.setTooltip ("Your headphones (click to choose; missing ones can be added from a measurement file)");
-        toChip.setTooltip ("What they should sound like: neutral (Harman target), another sound or other headphones");
-        amount.setTooltip ("How much of the correction is applied");
-        gain.setTooltip ("Output level: the correction turns everything down so its boosts cannot clip, this brings it back up");
-        autoGain.setTooltip ("Auto makeup: gives back the loudness the correction takes away (loud peaks can then clip)");
+        onToggle.setTooltip (TRANS ("Headphone correction on or off (zero latency)"));
+        fromChip.setTooltip (TRANS ("Your headphones (click to choose; missing ones can be added from a measurement file)"));
+        toChip.setTooltip (TRANS ("What they should sound like: neutral (Harman target), another sound or other headphones"));
+        amount.setTooltip (TRANS ("How much of the correction is applied"));
+        gain.setTooltip (TRANS ("Output level: the correction turns everything down so its boosts cannot clip, this brings it back up"));
+        autoGain.setTooltip (TRANS ("Auto makeup: gives back the loudness the correction takes away (loud peaks can then clip)"));
         fromChip.onClick = [this] { hpui::showMenu (ctx, index, k, false, &fromChip, [this] { refresh(); }); };
         toChip.onClick = [this] { hpui::showMenu (ctx, index, k, true, &toChip, [this] { refresh(); }); };
         section.setInterceptsMouseClicks (false, true);
@@ -922,7 +922,7 @@ public:
         {
             g.setColour (theme::textDim);
             g.setFont (theme::font (10.5f));
-            g.drawFittedText ("No headphones", plot.reduced (6), juce::Justification::centred, 1);
+            g.drawFittedText (TRANS ("No headphones"), plot.reduced (6), juce::Justification::centred, 1);
         }
     }
 
@@ -932,7 +932,7 @@ private:
     void refresh()
     {
         const auto from = hpui::nameOf (h.from, false);
-        fromChip.text = from.isEmpty() ? juce::String ("Choose headphones") : from;
+        fromChip.text = from.isEmpty() ? juce::String (TRANS ("Choose headphones")) : from;
         fromChip.colour = from.isEmpty() ? theme::textDim : theme::text;
         toChip.text = "Like: " + hpui::nameOf (h.to, true);
         fromChip.repaint();
@@ -965,8 +965,8 @@ class GateUnit final : public juce::Component
 public:
     GateUnit (UiContext& c, ChannelFx& s, int k, const juce::String& title)
         : ctx (c), strip (s), fx (s.gates[(size_t) k]), section (title, theme::fxGate),
-          on (c, *fx.on, "ON", theme::fxGate), thr (c, *fx.thr, "THRESH", theme::fxGate),
-          state ([this] { return fx.on->isOn() ? juce::jmap (gainToDb (fx.dsp.shownGain.load()), -80.0f, 0.0f, 0.0f, 1.0f) : 0.0f; }, theme::fxGate, "OPEN")
+          on (c, *fx.on, TRANS ("ON"), theme::fxGate), thr (c, *fx.thr, TRANS ("THRESH"), theme::fxGate),
+          state ([this] { return fx.on->isOn() ? juce::jmap (gainToDb (fx.dsp.shownGain.load()), -80.0f, 0.0f, 0.0f, 1.0f) : 0.0f; }, theme::fxGate, TRANS ("OPEN"))
     {
         addAndMakeVisible (section);
         for (juce::Component* k2 : std::initializer_list<juce::Component*> { &on, &thr, &state }) section.addAndMakeVisible (k2);
@@ -995,12 +995,12 @@ class DenoiserUnit final : public juce::Component
 public:
     DenoiserUnit (UiContext& c, ChannelFx& s, int k, const juce::String& title)
         : ctx (c), strip (s), fx (s.denoisers[(size_t) k]), section (title, theme::good),
-          on (c, *fx.on, "ON", theme::good), amount (c, *fx.amount, "AMOUNT", theme::good)
+          on (c, *fx.on, TRANS ("ON"), theme::good), amount (c, *fx.amount, TRANS ("AMOUNT"), theme::good)
     {
         addAndMakeVisible (section);
         section.addAndMakeVisible (on);
         section.addAndMakeVisible (amount);
-        section.enableGear ([this, title] { ctx.openPanel (std::make_unique<DenoiserPanel> (ctx, fx), title + " (RNNoise)  -  " + nameOf (ctx.engine, strip)); });
+        section.enableGear ([this, title] { ctx.openPanel (std::make_unique<DenoiserPanel> (ctx, fx), title + TRANS (" (RNNoise)  -  ") + nameOf (ctx.engine, strip)); });
     }
     void resized() override
     {
@@ -1034,9 +1034,9 @@ public:
     /** channelName: the input's or output's name (it can be renamed), for the settings window's title. */
     CompUnit (UiContext& c, CompFx& f, std::function<juce::String()> channelName, const juce::String& title)
         : ctx (c), fx (f), section (title, theme::fxComp),
-          on (c, *fx.on, "ON", theme::fxComp), thr (c, *fx.thr, "THRESH", theme::fxComp),
-          ratio (c, *fx.ratio, "RATIO", theme::fxComp),
-          gr ([this] { return fx.gr.load() / 24.0f; }, theme::fxComp, "GR")
+          on (c, *fx.on, TRANS ("ON"), theme::fxComp), thr (c, *fx.thr, TRANS ("THRESH"), theme::fxComp),
+          ratio (c, *fx.ratio, TRANS ("RATIO"), theme::fxComp),
+          gr ([this] { return fx.gr.load() / 24.0f; }, theme::fxComp, TRANS ("GR"))
     {
         addAndMakeVisible (section);
         for (juce::Component* k2 : std::initializer_list<juce::Component*> { &on, &thr, &ratio, &gr }) section.addAndMakeVisible (k2);
@@ -1063,7 +1063,7 @@ class LimiterUnit final : public juce::Component
 {
 public:
     LimiterUnit (UiContext& c, LimiterFx& l, const juce::String& title)
-        : section (title, theme::fxLimiter), on (c, *l.on, "ON", theme::fxLimiter), ceiling (c, *l.ceiling, "CEILING", theme::fxLimiter)
+        : section (title, theme::fxLimiter), on (c, *l.on, TRANS ("ON"), theme::fxLimiter), ceiling (c, *l.ceiling, TRANS ("CEILING"), theme::fxLimiter)
     {
         addAndMakeVisible (section);
         section.addAndMakeVisible (on);
@@ -1090,25 +1090,25 @@ public:
     UtilityPanel (UiContext& c, UtilityFx& u)
         : phase (c, *u.phase, {}, theme::fxUtility, Toggle::Icon::phase),
           channel (c, *u.channel, theme::fxUtility),
-          width (c, *u.width, "WIDTH", theme::fxUtility), mono (c, *u.mono, "MONO", theme::fxUtility),
-          bassFreq (c, *u.bassFreq, "FREQUENCY", theme::fxUtility), bass (c, *u.bass, "ON", theme::fxUtility),
-          balance (c, *u.balance, "BALANCE", theme::fxUtility), gain (c, *u.gain, "GAIN", theme::fxUtility),
-          dc (c, *u.dc, "DC", theme::fxUtility), on (c, *u.on, "ON", theme::fxUtility)
+          width (c, *u.width, TRANS ("WIDTH"), theme::fxUtility), mono (c, *u.mono, TRANS ("MONO"), theme::fxUtility),
+          bassFreq (c, *u.bassFreq, TRANS ("FREQUENCY"), theme::fxUtility), bass (c, *u.bass, TRANS ("ON"), theme::fxUtility),
+          balance (c, *u.balance, TRANS ("BALANCE"), theme::fxUtility), gain (c, *u.gain, TRANS ("GAIN"), theme::fxUtility),
+          dc (c, *u.dc, TRANS ("DC"), theme::fxUtility), on (c, *u.on, TRANS ("ON"), theme::fxUtility)
     {
         showValues ({ &width, &bassFreq, &balance, &gain });
         for (juce::Component* k : std::initializer_list<juce::Component*> { &phase, &channel, &width, &mono, &bassFreq, &bass,
                                                                            &balance, &gain, &dc, &on, &info })
             addAndMakeVisible (k);
-        phase.setTooltip (kPhaseTip);
-        channel.setTooltip ("Left / Right: only that channel, on both sides. Swap: left and right change places");
-        mono.setTooltip ("Both channels summed to mono (width 0 %)");
-        bass.setTooltip ("Bass Mono: everything below the frequency is mono, the highs keep their width");
-        dc.setTooltip ("Removes DC offset (a high pass at 5 Hz)");
-        on.setTooltip ("Switch the whole Utility on or off");
-        info.setText ("Utility\nPhase, channel, width and level of the channel, like Ableton's Utility. No latency, "
-                      "and every change is smoothed (no clicks).\n\n"
-                      "Width works on mid (what both sides share) and side (the difference): 0 % = mono, 100 % = unchanged, "
-                      "up to 400 % = wider. Bass Mono keeps the low end in the middle (e.g. for vinyl or club playback).");
+        phase.setTooltip (TRANS (kPhaseTip));
+        channel.setTooltip (TRANS ("Left / Right: only that channel, on both sides. Swap: left and right change places"));
+        mono.setTooltip (TRANS ("Both channels summed to mono (width 0 %)"));
+        bass.setTooltip (TRANS ("Bass Mono: everything below the frequency is mono, the highs keep their width"));
+        dc.setTooltip (TRANS ("Removes DC offset (a high pass at 5 Hz)"));
+        on.setTooltip (TRANS ("Switch the whole Utility on or off"));
+        info.setText (TRANS ("Utility\nPhase, channel, width and level of the channel, like Ableton's Utility. No latency, ") +
+                      TRANS ("and every change is smoothed (no clicks).\n\n") +
+                      TRANS ("Width works on mid (what both sides share) and side (the difference): 0 % = mono, 100 % = unchanged, ") +
+                      TRANS ("up to 400 % = wider. Bass Mono keeps the low end in the middle (e.g. for vinyl or club playback)."));
         setSize (700, 2 * kPad + 2 * kCardHeight + kGap);
     }
 
@@ -1119,13 +1119,13 @@ public:
         auto top = r.removeFromTop (kCardHeight);
         const auto pc = top.removeFromLeft (390);
         {
-            auto a = card (pc, "Phase and channel").withSizeKeepingCentre (pc.getWidth() - 20, 30);
+            auto a = card (pc, TRANS ("Phase and channel")).withSizeKeepingCentre (pc.getWidth() - 20, 30);
             phase.setBounds (a.removeFromLeft (56));
             a.removeFromLeft (10);
             channel.setBounds (a);
         }
         top.removeFromLeft (kGap);
-        width.setBounds (card (top, "Width").withSizeKeepingCentre (84, kKnobs));
+        width.setBounds (card (top, TRANS ("Width")).withSizeKeepingCentre (84, kKnobs));
         // Top right corner: the switch of the whole effect, the info left of it.
         on.setBounds (captionSlot (top, 44));
         info.setBounds (captionSlot (top, 20, 52).withSizeKeepingCentre (InfoButton::kSize, InfoButton::kSize));
@@ -1133,11 +1133,11 @@ public:
         r.removeFromTop (kGap);
 
         const auto bm = r.removeFromLeft (200);
-        bassFreq.setBounds (card (bm, "Bass Mono").withSizeKeepingCentre (84, kKnobs));
+        bassFreq.setBounds (card (bm, TRANS ("Bass Mono")).withSizeKeepingCentre (84, kKnobs));
         bass.setBounds (captionSlot (bm, 44));
         r.removeFromLeft (kGap);
         const auto out = r;
-        rowLayout (card (out, "Output").withSizeKeepingCentre (200, kKnobs), { &balance, &gain });
+        rowLayout (card (out, TRANS ("Output")).withSizeKeepingCentre (200, kKnobs), { &balance, &gain });
         dc.setBounds (captionSlot (out, 44));
     }
 
@@ -1158,17 +1158,17 @@ class UtilityUnit final : public juce::Component
 {
 public:
     UtilityUnit (UiContext& c, UtilityFx& u, std::function<juce::String()> channelName, const juce::String& title)
-        : ctx (c), fx (u), section (title, theme::fxUtility), on (c, *u.on, "ON", theme::fxUtility),
-          phase (c, *u.phase, {}, theme::fxUtility, Toggle::Icon::phase), mono (c, *u.mono, "MONO", theme::fxUtility),
-          channel (c, *u.channel, theme::fxUtility, { "L", "ST", "R", "SWAP" }),
-          width (c, *u.width, "WIDTH", theme::fxUtility), gain (c, *u.gain, "GAIN", theme::fxUtility)
+        : ctx (c), fx (u), section (title, theme::fxUtility), on (c, *u.on, TRANS ("ON"), theme::fxUtility),
+          phase (c, *u.phase, {}, theme::fxUtility, Toggle::Icon::phase), mono (c, *u.mono, TRANS ("MONO"), theme::fxUtility),
+          channel (c, *u.channel, theme::fxUtility, { "L", TRANS ("ST"), "R", TRANS ("SWAP") }),
+          width (c, *u.width, TRANS ("WIDTH"), theme::fxUtility), gain (c, *u.gain, TRANS ("GAIN"), theme::fxUtility)
     {
         addAndMakeVisible (section);
         for (juce::Component* k : std::initializer_list<juce::Component*> { &on, &phase, &mono, &channel, &width, &gain })
             section.addAndMakeVisible (k);
-        phase.setTooltip (kPhaseTip);
-        mono.setTooltip ("Sum to mono");
-        channel.setTooltip ("Left only / stereo / right only / left and right swapped (L and R: that channel on both sides)");
+        phase.setTooltip (TRANS (kPhaseTip));
+        mono.setTooltip (TRANS ("Sum to mono"));
+        channel.setTooltip (TRANS ("Left only / stereo / right only / left and right swapped (L and R: that channel on both sides)"));
         section.enableGear ([this, title, channelName] { ctx.openPanel (std::make_unique<UtilityPanel> (ctx, fx), title + "  -  " + channelName()); });
     }
     Section& getSection() noexcept { return section; }
@@ -1278,7 +1278,7 @@ private:
 class LearnGate final : public juce::Component
 {
 public:
-    LearnGate() : noiseButton ("1  NOISE FLOOR", theme::fxVoice), voiceButton ("2  VOICE", theme::fxVoice)
+    LearnGate() : noiseButton (TRANS ("1  NOISE FLOOR"), theme::fxVoice), voiceButton (TRANS ("2  VOICE"), theme::fxVoice)
     {
         addAndMakeVisible (noiseButton);
         addAndMakeVisible (voiceButton);
@@ -1294,7 +1294,7 @@ public:
         g.fillRoundedRectangle (getLocalBounds().toFloat(), 6.0f);
         g.setColour (theme::text);
         g.setFont (theme::font (12.5f, true));
-        g.drawFittedText ("Set it up for your mic", title, juce::Justification::centred, 1, 0.8f);
+        g.drawFittedText (TRANS ("Set it up for your mic"), title, juce::Justification::centred, 1, 0.8f);
         g.setFont (theme::font (11.5f));
         g.setColour (noiseDone ? theme::fxVoice : theme::textDim);
         g.drawFittedText (noiseText, noiseInfo, juce::Justification::centredLeft, 3, 0.85f);
@@ -1327,43 +1327,43 @@ class VoiceUnit final : public juce::Component, public ShownTimer
 public:
     VoiceUnit (UiContext& c, int channel, int instance, const juce::String& title)
         : ctx (c), engine (c.engine), ch (channel), fx (c.engine.fxOf (channel).voices[(size_t) instance]), section (title, theme::fxVoice),
-          on (c, *fx.on, "ON", theme::fxVoice), amount (c, *fx.amount, "AMOUNT", theme::fxVoice),
-          profile (c, *fx.profile, theme::fxVoice, { "PODCAST", "RADIO", "STREAM", "SINGING" }),
-          reset ("RESET TWEAKS", theme::fxVoice), split ("SPLIT", theme::fxVoice),
-          showFx (c, *fx.showFx, "EFFECTS", theme::fxVoice)
+          on (c, *fx.on, TRANS ("ON"), theme::fxVoice), amount (c, *fx.amount, TRANS ("AMOUNT"), theme::fxVoice),
+          profile (c, *fx.profile, theme::fxVoice, { TRANS ("PODCAST"), TRANS ("RADIO"), TRANS ("STREAM"), TRANS ("SINGING") }),
+          reset (TRANS ("RESET TWEAKS"), theme::fxVoice), split (TRANS ("SPLIT"), theme::fxVoice),
+          showFx (c, *fx.showFx, TRANS ("EFFECTS"), theme::fxVoice)
     {
         addAndMakeVisible (section);
         for (juce::Component* x : std::initializer_list<juce::Component*> { &on, &amount, &profile, &reset, &split, &showFx, &mic })
             section.addAndMakeVisible (x);
         section.addChildComponent (gate);
         section.headerExtra = 30;
-        showFx.setTooltip ("Show the effects Studio Voice runs (EQ, gate, compressor, saturation, limiter) as the blocks of its "
-                           "rack: they move live with AMOUNT. What you change on them stays on top of what Studio Voice chooses "
-                           "(double-click a knob: back to Studio Voice's value). Click again to fold the rack (your changes stay)");
-        reset.setTooltip ("Take back everything you changed on its effects: every knob goes where Studio Voice puts it for this AMOUNT");
+        showFx.setTooltip (TRANS ("Show the effects Studio Voice runs (EQ, gate, compressor, saturation, limiter) as the blocks of its ") +
+                           TRANS ("rack: they move live with AMOUNT. What you change on them stays on top of what Studio Voice chooses ") +
+                           TRANS ("(double-click a knob: back to Studio Voice's value). Click again to fold the rack (your changes stay)"));
+        reset.setTooltip (TRANS ("Take back everything you changed on its effects: every knob goes where Studio Voice puts it for this AMOUNT"));
         reset.onClick = [this] { engine.resetVoiceOffsets (ch); timerCallback(); };
-        mic.setTooltip (kMicTip);
+        mic.setTooltip (TRANS (kMicTip));
         mic.onClick = [this] { learnMenu(); };
         mic.onMenu = [this] { learnMenu(); };
-        gate.noiseButton.setTooltip ("Say nothing for 3 seconds: the noise of your room and mic, the gate is set above it");
-        gate.voiceButton.setTooltip ("Talk normally for about 10 seconds: how your mic and voice sound, every effect is set for them");
+        gate.noiseButton.setTooltip (TRANS ("Say nothing for 3 seconds: the noise of your room and mic, the gate is set above it"));
+        gate.voiceButton.setTooltip (TRANS ("Talk normally for about 10 seconds: how your mic and voice sound, every effect is set for them"));
         gate.noiseButton.onClick = [this] { learn (true); };
         gate.voiceButton.onClick = [this] { learn (false); };
         amount.alwaysShowValue = true;
-        amount.setTooltip (kAmountTip);
-        juce::String tip = "The kind of sound:";
+        amount.setTooltip (TRANS (kAmountTip));
+        juce::String tip = TRANS ("The kind of sound:");
         for (int p = 0; p < dsp::StudioVoice::numProfiles; ++p)
             tip << "\n" << dsp::StudioVoice::profileNames()[p] << ": " << dsp::StudioVoice::profileHint (p);
         profile.setTooltip (tip);
-        split.setTooltip ("Keep its effects as they are now, without Studio Voice (they stop following AMOUNT and the leveling is "
-                          "frozen at its current value)");
+        split.setTooltip (TRANS ("Keep its effects as they are now, without Studio Voice (they stop following AMOUNT and the leveling is ") +
+                          TRANS ("frozen at its current value)"));
         split.onClick = [&e = c.engine, ch = channel, k = instance, safe = juce::Component::SafePointer<VoiceUnit> (this)]
         {
             juce::MessageManager::callAsync ([&e, ch, k, safe]
             {
                 const auto err = e.convertVoice (ch, k);
                 if (err.isNotEmpty())
-                    dialog::message (safe != nullptr ? safe->getTopLevelComponent() : nullptr, dialog::Kind::info, "Studio Voice not split", err);
+                    dialog::message (safe != nullptr ? safe->getTopLevelComponent() : nullptr, dialog::Kind::info, TRANS ("Studio Voice not split"), err);
             });
         };
         startTimerHz (12);
@@ -1442,11 +1442,11 @@ private:
     void learnMenu()
     {
         juce::PopupMenu m;
-        if (busy()) m.addItem ("Stop", [this] { engine.cancelVoiceLearn (ch); timerCallback(); });
-        m.addItem ("1  Measure the noise floor again (3 s of silence)", ! busy(), false, [this] { learn (true); });
-        m.addItem ("2  Learn the voice again (about 10 s of speech)", ! busy(), false, [this] { learn (false); });
+        if (busy()) m.addItem (TRANS ("Stop"), [this] { engine.cancelVoiceLearn (ch); timerCallback(); });
+        m.addItem (TRANS ("1  Measure the noise floor again (3 s of silence)"), ! busy(), false, [this] { learn (true); });
+        m.addItem (TRANS ("2  Learn the voice again (about 10 s of speech)"), ! busy(), false, [this] { learn (false); });
         m.addSeparator();
-        m.addItem ("Forget the learned mic", fx.learned->isOn() || fx.noisePeak->get() > -120.0f, false,
+        m.addItem (TRANS ("Forget the learned mic"), fx.learned->isOn() || fx.noisePeak->get() > -120.0f, false,
                    [this] { engine.forgetVoiceLearn (ch); timerCallback(); });
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&mic));
     }
@@ -1483,24 +1483,24 @@ private:
             const bool noiseDone = fx.noisePeak->get() > -120.0f;
             const bool talking = fx.learnState == VoiceFx::Learn::listening;
             auto pct = [] (float p) { return juce::String (juce::roundToInt (p * 100.0f)) + " %"; };
-            gate.noiseButton.setText (quiet ? "QUIET ... " + pct (progress) : noiseDone ? "1  AGAIN" : "1  NOISE FLOOR");
+            gate.noiseButton.setText (quiet ? TRANS ("QUIET ... ") + pct (progress) : noiseDone ? TRANS ("1  AGAIN") : TRANS ("1  NOISE FLOOR"));
             gate.noiseButton.setProgress (quiet ? progress : -1.0f);
             gate.noiseButton.setLit (! noiseDone && ! quiet);
-            gate.voiceButton.setText (talking ? "TALK ... " + pct (progress) : "2  VOICE");
+            gate.voiceButton.setText (talking ? TRANS ("TALK ... ") + pct (progress) : TRANS ("2  VOICE"));
             gate.voiceButton.setProgress (talking ? progress : -1.0f);
             gate.voiceButton.setLit (noiseDone && ! talking);
             gate.voiceButton.setAlpha (noiseDone || talking ? 1.0f : 0.45f);
             // Short: what to do is in the buttons' tooltips (wish of the user 30.11.: tooltips instead of small texts).
-            const auto noiseText = quiet ? juce::String ("Stay quiet ...")
-                                 : noiseDone ? "Noise " + juce::String (juce::roundToInt (fx.noise->get())) + " dB"
-                                 : juce::String ("3 s silence");
+            const auto noiseText = quiet ? juce::String (TRANS ("Stay quiet ..."))
+                                 : noiseDone ? TRANS ("Noise ") + juce::String (juce::roundToInt (fx.noise->get())) + " dB"
+                                 : juce::String (TRANS ("3 s silence"));
             if (noiseDone)
-                gate.noiseButton.setTooltip ("Noise floor " + juce::String (juce::roundToInt (fx.noise->get())) + " dB, peaks "
-                                             + juce::String (juce::roundToInt (fx.noisePeak->get())) + " dB: the gate opens above them. Click: measure again");
+                gate.noiseButton.setTooltip (TRANS ("Noise floor ") + juce::String (juce::roundToInt (fx.noise->get())) + TRANS (" dB, peaks ")
+                                             + juce::String (juce::roundToInt (fx.noisePeak->get())) + TRANS (" dB: the gate opens above them. Click: measure again"));
             const bool failed = fx.learnState == VoiceFx::Learn::failed;
-            const auto voiceText = talking ? juce::String ("Talk normally ...")
+            const auto voiceText = talking ? juce::String (TRANS ("Talk normally ..."))
                                  : failed ? fx.learnMessage
-                                 : juce::String ("10 s speech");
+                                 : juce::String (TRANS ("10 s speech"));
             if (noiseText != gate.noiseText || voiceText != gate.voiceText || noiseDone != gate.noiseDone || failed != gate.warnVoice)
             {
                 gate.noiseText = noiseText; gate.voiceText = voiceText; gate.noiseDone = noiseDone; gate.warnVoice = failed;
@@ -1515,19 +1515,19 @@ private:
             fx.suggestDenoiser = false;
             const float noise = fx.noise->get(), gap = fx.speech->get() - noise;
             juce::Component::SafePointer<VoiceUnit> safe (this);
-            dialog::show (getTopLevelComponent(), dialog::Kind::question, "Noise on this mic",
-                          "There is steady noise at " + juce::String (juce::roundToInt (noise)) + " dB"
-                              + (fx.learned->isOn() ? ", only " + juce::String (juce::roundToInt (gap)) + " dB below your voice" : juce::String())
-                              + " (fan, hum, hiss or the room).\n\n"
-                              "Add a Denoiser in front of Studio Voice? It takes the noise out between and under the words, so the gate "
-                              "can stay gentle. Costs about 1.5 % of a CPU core and 10 ms latency (Low mode).",
-                          { { "Add Denoiser", dialog::Button::Role::primary }, { "No thanks", dialog::Button::Role::cancel } },
+            dialog::show (getTopLevelComponent(), dialog::Kind::question, TRANS ("Noise on this mic"),
+                          TRANS ("There is steady noise at ") + juce::String (juce::roundToInt (noise)) + " dB"
+                              + (fx.learned->isOn() ? TRANS (", only ") + juce::String (juce::roundToInt (gap)) + TRANS (" dB below your voice") : juce::String())
+                              + TRANS (" (fan, hum, hiss or the room).\n\n") +
+                              TRANS ("Add a Denoiser in front of Studio Voice? It takes the noise out between and under the words, so the gate ") +
+                              TRANS ("can stay gentle. Costs about 1.5 % of a CPU core and 10 ms latency (Low mode)."),
+                          { { TRANS ("Add Denoiser"), dialog::Button::Role::primary }, { TRANS ("No thanks"), dialog::Button::Role::cancel } },
                           [safe, ch = ch, &e = engine] (int r)
                           {
                               if (r != 0) return;
                               if (! e.addVoiceDenoiser (ch) && safe != nullptr)
-                                  dialog::message (safe->getTopLevelComponent(), dialog::Kind::info, "No denoiser added",
-                                                   "This channel has no free denoiser (it can have " + juce::String (e.maxInstances (Fx::denoiser)) + ").");
+                                  dialog::message (safe->getTopLevelComponent(), dialog::Kind::info, TRANS ("No denoiser added"),
+                                                   TRANS ("This channel has no free denoiser (it can have ") + juce::String (e.maxInstances (Fx::denoiser)) + ").");
                           });
         }
         // Shown / folded or learned: the buttons change.
@@ -1546,7 +1546,7 @@ private:
         if (fx.learnMessage.isNotEmpty() && fx.learnMessage != micTipMessage)
         {
             micTipMessage = fx.learnMessage;
-            mic.setTooltip (kMicTip + juce::String ("\n\nLast: ") + micTipMessage);
+            mic.setTooltip (TRANS (kMicTip) + juce::String ("\n\nLast: ") + micTipMessage);
         }
         if (! listening && fx.on->isOn() && fx.amount->get() > 0.0f)
         {
@@ -1556,8 +1556,8 @@ private:
             if (++ticks >= 12)
             {
                 auto db = [] (float v) { return (v >= 0.05f ? "+" : v <= -0.05f ? "-" : "") + juce::String (std::abs (v), 1) + " dB"; };
-                amount.setTooltip (kAmountTip + juce::String ("\n\nNow: leveling ") + db (sumLevel / (float) ticks)
-                                   + ", compression " + db (-sumGr / (float) ticks));
+                amount.setTooltip (TRANS (kAmountTip) + juce::String (TRANS ("\n\nNow: leveling ")) + db (sumLevel / (float) ticks)
+                                   + TRANS (", compression ") + db (-sumGr / (float) ticks));
                 sumLevel = sumGr = 0.0f; ticks = 0;
             }
         }

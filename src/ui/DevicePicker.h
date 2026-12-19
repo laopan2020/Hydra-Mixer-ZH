@@ -72,8 +72,8 @@ private:
     std::unique_ptr<List> catList, devList, optList;
     juce::Viewport catView, devView, optView;
     InfoButton hint;   // what the chosen kind of connection means (latency, exclusivity)
-    juce::TextButton refresh { "Refresh" }, done { "Done" };
-    juce::ToggleButton showAll { "Show all devices" };   // lifts the filters (prefs.pickerShowAll)
+    juce::TextButton refresh { TRANS ("Refresh") }, done { TRANS ("Done") };
+    juce::ToggleButton showAll { TRANS ("Show all devices") };   // lifts the filters (prefs.pickerShowAll)
     juce::Rectangle<int> headerArea, columnTitles[3];
 };
 } // namespace hydra

@@ -162,8 +162,8 @@ void ShareChart::mouseMove (const juce::MouseEvent& e)
     {
         tip << p->label;
         if (p->detail.isNotEmpty()) tip << "\n" << p->detail;
-        tip << "\n" << format (p->value) << "  (" << juce::roundToInt (100.0 * p->value / juce::jmax (1.0e-9, total)) << " % of the total)";
-        if (p->selectIndex >= 0) tip << "\nclick: show it in the mixer";
+        tip << "\n" << format (p->value) << "  (" << juce::roundToInt (100.0 * p->value / juce::jmax (1.0e-9, total)) << TRANS (" % of the total)");
+        if (p->selectIndex >= 0) tip << TRANS ("\nclick: show it in the mixer");
     }
     setTooltip (tip);
     setMouseCursor (p != nullptr && p->selectIndex >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);

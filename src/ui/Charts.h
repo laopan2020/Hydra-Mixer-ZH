@@ -95,7 +95,7 @@ public:
 
     explicit ShareChart (UiContext& c) : ctx (c) {}
 
-    juce::String caption, subtitle, centreCaption = "total", emptyText = "Nothing to show.";
+    juce::String caption, subtitle, centreCaption = "total", emptyText = TRANS ("Nothing to show.");
     bool donut = true, showShare = true, steady = false;
     std::function<juce::String (double)> format = [] (double v) { return juce::String (v, 2); };
 

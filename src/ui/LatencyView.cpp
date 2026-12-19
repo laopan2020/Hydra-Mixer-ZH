@@ -18,10 +18,10 @@ void addPlugins (const Engine& e, std::vector<LatencyView::Node>& nodes, const P
     int k = 0;
     for (int i = 0; i < chain.size(); ++i)
         if (auto* s = chain.getSlot (i); s != nullptr && s->isPlugin() && ! s->bypassed)
-            nodes.push_back ({ s->instance->getName(), "VST3 plugin", samplesToMs (e, s->instance->getLatencySamples()),
+            nodes.push_back ({ s->instance->getName(), TRANS ("VST3 plugin"), samplesToMs (e, s->instance->getLatencySamples()),
                                kPlugin.interpolatedWith (theme::solo, 0.3f * (float) (k++ % 3)), sel,
-                               "VST3 plugin: the latency it reports itself (look-ahead, linear phase, ...).\n"
-                               "A zero-latency / live mode of the plugin or bypassing it removes it." });
+                               TRANS ("VST3 plugin: the latency it reports itself (look-ahead, linear phase, ...).\n") +
+                               TRANS ("A zero-latency / live mode of the plugin or bypassing it removes it.") });
 }
 
 double sum (const std::vector<LatencyView::Node>& nodes)
@@ -41,7 +41,7 @@ juce::String titled (const juce::String& code, const juce::String& name)
 {
     return name.isEmpty() || name == code ? code : code + "  " + name;
 }
-juce::String inputTitle (const Engine& e, int i) { return titled ("IN " + juce::String (i + 1), e.inputs[(size_t) i].name); }
+juce::String inputTitle (const Engine& e, int i) { return titled (TRANS ("IN ") + juce::String (i + 1), e.inputs[(size_t) i].name); }
 juce::String busTitle (const Engine& e, int b)   { return titled (busLabel (b), e.buses[(size_t) b].name); }
 juce::String channelTitle (const Engine& e, int ch) { return ch < kMaxInputs ? inputTitle (e, ch) : busTitle (e, ch - kMaxInputs); }
 
@@ -59,17 +59,17 @@ void addSyncDelay (const Engine& e, std::vector<LatencyView::Node>& nodes, int c
     juce::String detail, why;
     if (st.autoMs > 0.0)
     {
-        detail = manual > 0.005 ? "auto + manual" : "auto";
-        why << "Added on purpose (Tools > Sync Delay): this channel is faster than " << ref
-            << ", so it waits " << ms (st.autoMs) << " to line up with it (Auto sync).";
-        if (manual > 0.005) why << "\nManual delay on top: " << ms (manual) << ".";
+        detail = manual > 0.005 ? TRANS ("auto + manual") : "auto";
+        why << TRANS ("Added on purpose (Tools > Sync Delay): this channel is faster than ") << ref
+            << TRANS (", so it waits ") << ms (st.autoMs) << TRANS (" to line up with it (Auto sync).");
+        if (manual > 0.005) why << TRANS ("\nManual delay on top: ") << ms (manual) << ".";
     }
     else
     {
         detail = "manual";
-        why << "Added on purpose (Tools > Sync Delay): manual delay of this channel.";
+        why << TRANS ("Added on purpose (Tools > Sync Delay): manual delay of this channel.");
     }
-    nodes.push_back ({ "Sync delay", detail, total, kSync, sel, why });
+    nodes.push_back ({ TRANS ("Sync delay"), detail, total, kSync, sel, why });
 }
 } // namespace
 
@@ -77,47 +77,47 @@ juce::String explainIoLatency (const Engine& e, const IoTarget& t, bool input)
 {
     const auto l = e.getIoLatency (t, input);
     juce::String s;
-    s << (input ? "Input device: " : "Output device: ") << t.describe();
-    if (! l.online) return s << "\nOffline - no latency to show.";
+    s << (input ? TRANS ("Input device: ") : TRANS ("Output device: ")) << t.describe();
+    if (! l.online) return s << TRANS ("\nOffline - no latency to show.");
     auto frames = [&l] (double msValue) { return juce::String (juce::roundToInt (msValue * l.deviceRate / 1000.0)) + " samples"; };
     if (l.masterClock)
     {
-        s << "\nMaster device: it runs the engine's clock, so no clock sync is needed."
-          << "\n   Buffer:  " << ms (l.bufferMs) << "  (" << l.bufferFrames << " samples at " << (int) l.deviceRate << " Hz)"
-          << "\n   Driver / converters:  " << ms (l.driverMs) << "  (" << frames (l.driverMs) << ", as the driver reports it)"
-          << "\nSmaller buffer = less latency (Settings > Audio Engine), but more CPU and a higher risk of dropouts.";
+        s << TRANS ("\nMaster device: it runs the engine's clock, so no clock sync is needed.")
+          << "\n   Buffer:  " << ms (l.bufferMs) << "  (" << l.bufferFrames << TRANS (" samples at ") << (int) l.deviceRate << " Hz)"
+          << TRANS ("\n   Driver / converters:  ") << ms (l.driverMs) << "  (" << frames (l.driverMs) << TRANS (", as the driver reports it)")
+          << TRANS ("\nSmaller buffer = less latency (Settings > Audio Engine), but more CPU and a higher risk of dropouts.");
     }
     else if (t.kind == IoTarget::Kind::Network)
     {
         s << "\n" << l.transport << ".";
         if (input)
-            s << "\nAudio from Hydra on another computer: its clock is bound to the master by a resampler with drift control."
-              << "\n   Packets (+ codec):  " << ms (l.driverMs) << "  (the sender cuts its audio into packets of this length)"
-              << "\n   Network buffer:  " << ms (l.clockSyncMs) << "  (covers the network's jitter and the two clocks; moves a little)"
-              << "\nPlus the network itself (local network: well under 1 ms, internet: the ping time / 2)."
-              << "\nUncompressed (PCM) in the local network is the fastest; Opus adds a few ms.";
+            s << TRANS ("\nAudio from Hydra on another computer: its clock is bound to the master by a resampler with drift control.")
+              << TRANS ("\n   Packets (+ codec):  ") << ms (l.driverMs) << TRANS ("  (the sender cuts its audio into packets of this length)")
+              << TRANS ("\n   Network buffer:  ") << ms (l.clockSyncMs) << TRANS ("  (covers the network's jitter and the two clocks; moves a little)")
+              << TRANS ("\nPlus the network itself (local network: well under 1 ms, internet: the ping time / 2).")
+              << TRANS ("\nUncompressed (PCM) in the local network is the fastest; Opus adds a few ms.");
         else
-            s << "\nSent to Hydra on another computer: here only the packet length counts, "
-              << ms (l.driverMs) << ". The receiving Hydra adds its network buffer.";
+            s << TRANS ("\nSent to Hydra on another computer: here only the packet length counts, ")
+              << ms (l.driverMs) << TRANS (". The receiving Hydra adds its network buffer.");
     }
     else if (l.steeredClock)
     {
-        s << "\nVirtual Audio Cable, connected directly (" << l.transport << "):"
-          << "\nHydra reads / writes the cable's driver buffer itself, past Windows, and steers the cable's clock to the"
-          << "\nmaster, so nothing is resampled."
-          << "\n   Cable period:  " << ms (l.driverMs) << "  (" << l.bufferFrames << " samples; Cable Manager > Timing)"
-          << "\n   Sync buffer:  " << ms (l.clockSyncMs) << "  (keeps the cable and the master from running dry; moves a little)";
+        s << TRANS ("\nVirtual Audio Cable, connected directly (") << l.transport << "):"
+          << TRANS ("\nHydra reads / writes the cable's driver buffer itself, past Windows, and steers the cable's clock to the")
+          << TRANS ("\nmaster, so nothing is resampled.")
+          << TRANS ("\n   Cable period:  ") << ms (l.driverMs) << "  (" << l.bufferFrames << TRANS (" samples; Cable Manager > Timing)")
+          << TRANS ("\n   Sync buffer:  ") << ms (l.clockSyncMs) << TRANS ("  (keeps the cable and the master from running dry; moves a little)");
     }
     else
     {
         const bool asio = t.kind == IoTarget::Kind::Device && t.typeName == kAsioTypeName;
-        s << "\nSecondary device: it has its own clock, bound to the master clock by a resampler"
-          << "\nwith drift control (" << (asio ? "ASIO clock sync" : "clock sync") << ")."
-          << "\n   Device buffer + driver:  " << ms (l.driverMs) << "  (period " << l.bufferFrames << " samples at "
+        s << TRANS ("\nSecondary device: it has its own clock, bound to the master clock by a resampler")
+          << TRANS ("\nwith drift control (") << (asio ? TRANS ("ASIO clock sync") : TRANS ("clock sync")) << ")."
+          << TRANS ("\n   Device buffer + driver:  ") << ms (l.driverMs) << "  (period " << l.bufferFrames << TRANS (" samples at ")
           << (int) l.deviceRate << " Hz)"
-          << "\n   Clock sync buffer:  " << ms (l.clockSyncMs) << "  (keeps the two clocks from running dry; moves a little)"
-          << "\n" << (asio ? "A smaller buffer in the driver's control panel reduces both."
-                           : "The device's ASIO driver, Exclusive or Low Latency mode reduce it.");
+          << TRANS ("\n   Clock sync buffer:  ") << ms (l.clockSyncMs) << TRANS ("  (keeps the two clocks from running dry; moves a little)")
+          << "\n" << (asio ? TRANS ("A smaller buffer in the driver's control panel reduces both.")
+                           : TRANS ("The device's ASIO driver, Exclusive or Low Latency mode reduce it."));
     }
     return s;
 }
@@ -172,7 +172,7 @@ public:
         {
             g.setColour (theme::textDim);
             g.setFont (theme::font (12.5f));
-            g.drawText ("No input in use.", cellRect (0, -1).withWidth (300), juce::Justification::centredLeft);
+            g.drawText (TRANS ("No input in use."), cellRect (0, -1).withWidth (300), juce::Justification::centredLeft);
         }
         for (size_t row = 0; row < inputs.size(); ++row)
         {
@@ -200,8 +200,8 @@ public:
         {
             const auto& cell = cells[(size_t) row][(size_t) col];
             const auto bus = busLabel (buses[(size_t) col]);
-            if (! cell.routed) tip = inTitles[(size_t) row] + " is not routed to " + bus;
-            else tip = inTitles[(size_t) row] + "  ->  " + bus + ":  " + label (cell.ms) + "\nclick: show this path below";
+            if (! cell.routed) tip = inTitles[(size_t) row] + TRANS (" is not routed to ") + bus;
+            else tip = inTitles[(size_t) row] + "  ->  " + bus + ":  " + label (cell.ms) + TRANS ("\nclick: show this path below");
         }
         setTooltip (tip);
         setMouseCursor (row >= 0 && col >= 0 && cells[(size_t) row][(size_t) col].routed ? juce::MouseCursor::PointingHandCursor
@@ -219,7 +219,7 @@ public:
 private:
     static juce::String label (double v)
     {
-        if (v <= -2.0) return "no output";
+        if (v <= -2.0) return TRANS ("no output");
         if (v < 0.0)   return "offline";
         return ms (v);
     }
@@ -376,7 +376,7 @@ public:
         if (focused != nullptr) for (auto& n : focused->nodes) offline |= n.ms < 0.0;
         g.setColour (theme::textDim);
         g.setFont (theme::font (11.5f));
-        g.drawText (focused != nullptr ? "total" : "output side", totalArea.removeFromTop (20), juce::Justification::bottomLeft);
+        g.drawText (focused != nullptr ? "total" : TRANS ("output side"), totalArea.removeFromTop (20), juce::Justification::bottomLeft);
         g.setColour (offline ? theme::mute : focusTotal >= 20.0 ? theme::warn : theme::text);
         g.setFont (theme::mono (18.0f));
         g.drawText (offline ? juce::String ("offline") : ms (focusTotal), totalArea, juce::Justification::topLeft);
@@ -401,11 +401,11 @@ public:
             }
             if (node != nullptr)
             {
-                tip << node->label << "  -  adds " << ms (node->ms) << "  (" << percent (node->ms, total) << " of this path)\n";
+                tip << node->label << TRANS ("  -  adds ") << ms (node->ms) << "  (" << percent (node->ms, total) << TRANS (" of this path)\n");
                 tip << (node->why.isNotEmpty() ? node->why : node->detail);
             }
             else if (hit.lane >= 0)
-                tip << flow.lanes[(size_t) hit.lane].title << ": click to show this path in the chart below";
+                tip << flow.lanes[(size_t) hit.lane].title << TRANS (": click to show this path in the chart below");
         }
         setTooltip (tip);
         setMouseCursor (tip.isNotEmpty() ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
@@ -520,7 +520,7 @@ private:
         g.drawFittedText (flow.busTitle, a.removeFromTop (22), juce::Justification::centredLeft, 1, 0.75f);
         g.setColour (theme::textDim);
         g.setFont (theme::font (11.0f));
-        g.drawFittedText (flow.lanes.size() > 1 ? juce::String ((int) flow.lanes.size()) + " inputs mixed, +0 ms" : juce::String ("mix, +0 ms"),
+        g.drawFittedText (flow.lanes.size() > 1 ? juce::String ((int) flow.lanes.size()) + TRANS (" inputs mixed, +0 ms") : juce::String (TRANS ("mix, +0 ms")),
                           a, juce::Justification::centredLeft, 1, 0.8f);
     }
 
@@ -534,8 +534,8 @@ LatencyView::LatencyView (UiContext& c) : ctx (c)
     matrix = std::make_unique<Matrix> (c);
     flowView = std::make_unique<FlowView> (c);
     breakdown = std::make_unique<ShareChart> (c);
-    breakdown->caption = "Latency share";
-    breakdown->emptyText = "No latency on this path.";
+    breakdown->caption = TRANS ("Latency share");
+    breakdown->emptyText = TRANS ("No latency on this path.");
     breakdown->format = [] (double v) { return ms (v); };
     matrix->onPick = [this] (int input, int b)
     {
@@ -630,7 +630,7 @@ LatencyView::Flow LatencyView::build (int b) const
     auto& e = ctx.engine;
     Flow f;
     f.bus = b;
-    if (b < 0) { f.problem = "No path: route an input to an output with a device."; return f; }
+    if (b < 0) { f.problem = TRANS ("No path: route an input to an output with a device."); return f; }
     const auto& bus = e.buses[(size_t) b];
     f.busTitle = busTitle (e, b);
 
@@ -640,7 +640,7 @@ LatencyView::Flow LatencyView::build (int b) const
     if (f.hasOutput)
     {
         const auto it = outDevMs.find (b);
-        f.busNodes.push_back ({ "Output device", bus.output.describe(), it != outDevMs.end() ? it->second : -1.0,
+        f.busNodes.push_back ({ TRANS ("Output device"), bus.output.describe(), it != outDevMs.end() ? it->second : -1.0,
                                 theme::busColour (b), busSelectIndex (b), explainIoLatency (e, bus.output, false) });
     }
     f.busMs = sum (f.busNodes);
@@ -655,39 +655,39 @@ LatencyView::Flow LatencyView::build (int b) const
         lane.input = i;
         lane.title = inputTitle (e, i);
         const auto it = inDevMs.find (i);
-        lane.nodes.push_back ({ "Input device", s.source.describe(), it != inDevMs.end() ? it->second : -1.0, kDeviceIn, i,
+        lane.nodes.push_back ({ TRANS ("Input device"), s.source.describe(), it != inDevMs.end() ? it->second : -1.0, kDeviceIn, i,
                                 explainIoLatency (e, s.source, true) });
         if (s.denoiserActive())
         {
             const int mode = juce::roundToInt (s.dnMode->get());
-            lane.nodes.push_back ({ "Denoiser", "RNNoise, " + s.dnMode->choices[mode] + " mode",
+            lane.nodes.push_back ({ TRANS ("Denoiser"), "RNNoise, " + s.dnMode->choices[mode] + " mode",
                                     samplesToMs (e, s.dspLatency.load()), kDenoiser, i,
-                                    "RNNoise, " + s.dnMode->choices[mode] + " mode. It analyses the sound in 10 ms frames;\n"
-                                    "the latency mode sets how far it looks ahead (Ultra Low 0 ms ... Native HQ 30 ms):\n"
-                                    "more look-ahead = cleaner result." });
+                                    "RNNoise, " + s.dnMode->choices[mode] + TRANS (" mode. It analyses the sound in 10 ms frames;\n") +
+                                    TRANS ("the latency mode sets how far it looks ahead (Ultra Low 0 ms ... Native HQ 30 ms):\n") +
+                                    TRANS ("more look-ahead = cleaner result.") });
         }
         if (const int stemsLat = s.stemsLatency.load(); stemsLat > 0)
         {
             const int mode = juce::roundToInt (s.stems.mode->get());
-            lane.nodes.push_back ({ "Stem Separator", "Source separation, " + s.stems.mode->choices[mode] + " mode",
+            lane.nodes.push_back ({ TRANS ("Stem Separator"), TRANS ("Source separation, ") + s.stems.mode->choices[mode] + " mode",
                                     samplesToMs (e, stemsLat), kDenoiser, i,
-                                    "The Stem Separator splits the channel in pieces of a few seconds on the GPU. It plays the channel\n"
-                                    "late so the model can hear what comes next (Live ~1.3 s, Fast ~2.2 s, Balanced ~2.8 s,\n"
-                                    "Best ~3.6 s): meant for playback you play along to, not for live sources." });
+                                    TRANS ("The Stem Separator splits the channel in pieces of a few seconds on the GPU. It plays the channel\n") +
+                                    TRANS ("late so the model can hear what comes next (Live ~1.3 s, Fast ~2.2 s, Balanced ~2.8 s,\n") +
+                                    TRANS ("Best ~3.6 s): meant for playback you play along to, not for live sources.") });
         }
         if (const int tpLat = s.transposeLatency.load(); tpLat > 0)
-            lane.nodes.push_back ({ "Transpose", "Pitch shift, " + s.transpose.quality->toText() + " quality",
+            lane.nodes.push_back ({ TRANS ("Transpose"), TRANS ("Pitch shift, ") + s.transpose.quality->toText() + " quality",
                                     samplesToMs (e, tpLat), kDenoiser, i,
-                                    "Transpose works on short overlapping pieces of the sound (FFT): it needs one piece\n"
-                                    "of look-ahead (more for Normal / High), only while it shifts (0 st / 0 ct adds nothing)." });
+                                    TRANS ("Transpose works on short overlapping pieces of the sound (FFT): it needs one piece\n") +
+                                    TRANS ("of look-ahead (more for Normal / High), only while it shifts (0 st / 0 ct adds nothing).") });
         addPlugins (e, lane.nodes, s.plugins, *s.fxBypass, i);
         addSyncDelay (e, lane.nodes, i, i);
         lane.ms = sum (lane.nodes);
         f.lanes.push_back (std::move (lane));
     }
 
-    if (! f.hasOutput)          f.problem = busLabel (b) + " has no output device - choose one in the mixer.";
-    else if (f.lanes.empty())   f.problem = "No input is routed to " + busLabel (b) + ".";
+    if (! f.hasOutput)          f.problem = busLabel (b) + TRANS (" has no output device - choose one in the mixer.");
+    else if (f.lanes.empty())   f.problem = TRANS ("No input is routed to ") + busLabel (b) + ".";
     return f;
 }
 
@@ -742,10 +742,10 @@ void LatencyView::refresh()
     auto flow = build (bus);
     juce::String text;
     if (auto* d = e.getMasterDevice())
-        text << "Master: " << d->getName() << "  ·  " << (int) e.getSampleRate() << " Hz  ·  " << d->getCurrentBufferSizeSamples()
-             << " samples  ·  I/O " << ms (e.getMasterLatencyMs()) << "   (input + output buffers and converter latency)";
+        text << "Master: " << d->getName() << "  ·  " << (int) e.getSampleRate() << TRANS (" Hz  ·  ") << d->getCurrentBufferSizeSamples()
+             << TRANS (" samples  ·  I/O ") << ms (e.getMasterLatencyMs()) << TRANS ("   (input + output buffers and converter latency)");
     else
-        text = "Audio engine stopped - open Settings > Audio Engine.";
+        text = TRANS ("Audio engine stopped - open Settings > Audio Engine.");
 
     // Repaint only when something visible changed (values as shown).
     juce::String sig = flow.signature() + text;
@@ -768,7 +768,7 @@ void LatencyView::refresh()
         breakdown->subtitle = lane.title + "   ->   " + flow.busTitle;
     }
     else
-        breakdown->subtitle = flow.bus >= 0 ? flow.busTitle + "  (output side only)" : juce::String();
+        breakdown->subtitle = flow.bus >= 0 ? flow.busTitle + TRANS ("  (output side only)") : juce::String();
     for (auto& n : flow.busNodes) path.push_back (n);
     std::vector<ShareChart::Part> parts;
     for (size_t k = 0; k < path.size(); ++k)
@@ -789,7 +789,7 @@ void LatencyView::paint (juce::Graphics& g)
     auto head = getLocalBounds().reduced (18, 0).removeFromTop (64);
     g.setColour (theme::text);
     g.setFont (theme::font (15.0f, true));
-    g.drawText ("Latency Finder", head.removeFromTop (36).withTrimmedTop (8), juce::Justification::centredLeft);
+    g.drawText (TRANS ("Latency Finder"), head.removeFromTop (36).withTrimmedTop (8), juce::Justification::centredLeft);
     g.setColour (theme::textDim);
     g.setFont (theme::font (12.0f));
     g.drawFittedText (summary, head.removeFromTop (20), juce::Justification::centredLeft, 1, 0.8f);
@@ -797,15 +797,15 @@ void LatencyView::paint (juce::Graphics& g)
     // Captions above the matrix and the path, separator above the chart
     g.setColour (theme::textDim);
     g.setFont (theme::font (11.5f, true));
-    g.drawText ("TOTAL LATENCY PER INPUT AND OUTPUT  (click a cell)", matrixView.getBounds().translated (0, -20).withHeight (18),
+    g.drawText (TRANS ("TOTAL LATENCY PER INPUT AND OUTPUT  (click a cell)"), matrixView.getBounds().translated (0, -20).withHeight (18),
                 juce::Justification::centredLeft);
-    g.drawText ("PATH", viewport.getBounds().translated (0, -20).withHeight (18), juce::Justification::centredLeft);
+    g.drawText (TRANS ("PATH"), viewport.getBounds().translated (0, -20).withHeight (18), juce::Justification::centredLeft);
     g.setColour (theme::outline.withAlpha (0.7f));
     g.fillRect (breakdown->getBounds().getX(), breakdown->getY() - 8, breakdown->getWidth(), 1);
 
     drawLegend (g, getLocalBounds().reduced (18, 0).removeFromTop (36).withTrimmedTop (8),
-                   { { "Input device", kDeviceIn }, { "Denoiser", kDenoiser }, { "Plugin", kPlugin }, { "Sync delay", kSync },
-                     { "Output device", theme::busColour (juce::jmax (0, bus)) } });
+                   { { TRANS ("Input device"), kDeviceIn }, { TRANS ("Denoiser"), kDenoiser }, { TRANS ("Plugin"), kPlugin }, { TRANS ("Sync delay"), kSync },
+                     { TRANS ("Output device"), theme::busColour (juce::jmax (0, bus)) } });
 }
 
 void LatencyView::resized()

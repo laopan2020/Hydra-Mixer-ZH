@@ -133,14 +133,14 @@ private:
     juce::ComboBox micBox, micChannelBox, calBox, levelBox;
     std::vector<room::Calibration> calList;
     int shownCal = 1;
-    juce::TextButton backButton { "Back" }, nextButton { "Next" }, deviceButton { "Change device..." },
-                     checkButton { "Stop test noise" }, measureButton { "Measure" }, redoButton { "Repeat last position" },
-                     analysisButton { "Detailed analysis..." }, fineTuneButton { "Fine-tune..." },
-                     showCorrButton { "Show correction" }, restartButton { "Start over" },
-                     keepButton { "Keep it as it is" },
+    juce::TextButton backButton { TRANS ("Back") }, nextButton { TRANS ("Next") }, deviceButton { TRANS ("Change device...") },
+                     checkButton { TRANS ("Stop test noise") }, measureButton { TRANS ("Measure") }, redoButton { TRANS ("Repeat last position") },
+                     analysisButton { TRANS ("Detailed analysis...") }, fineTuneButton { "Fine-tune..." },
+                     showCorrButton { TRANS ("Show correction") }, restartButton { TRANS ("Start over") },
+                     keepButton { TRANS ("Keep it as it is") },
                      abButton;
-    juce::ToggleButton delayToggle { "Wait 5 seconds before each position (time to step back)" },
-                       boostToggle { "Allow small boosts (up to +3 dB)" };
+    juce::ToggleButton delayToggle { TRANS ("Wait 5 seconds before each position (time to step back)") },
+                       boostToggle { TRANS ("Allow small boosts (up to +3 dB)") };
     struct Backdrop final : juce::Component
     {
         std::function<void()> onClick;
@@ -179,7 +179,7 @@ private:
     std::unique_ptr<RoomMeasurement> results[2];
     room::AutoEqResult eqs[2];
     int eqGeneration = 0, eqPending = 0, viewSide = 0;
-    Chip sideChips[2] { Chip ("Left speaker"), Chip ("Right speaker") };
+    Chip sideChips[2] { Chip (TRANS ("Left speaker")), Chip (TRANS ("Right speaker")) };
     std::unique_ptr<ResultChart> chart;
 
     // Near field
@@ -191,7 +191,7 @@ private:
     room::ImpulseResponse nearIr[2];
     bool nearDone[2] {};
     juce::String nearMeasuredKey;
-    juce::TextButton nearButtons[2] { juce::TextButton ("Measure left speaker"), juce::TextButton ("Measure right speaker") };
+    juce::TextButton nearButtons[2] { juce::TextButton (TRANS ("Measure left speaker")), juce::TextButton (TRANS ("Measure right speaker")) };
     // Arrival times: near field, cross, every listening position (live: each sweep is evaluated right away).
     room::Geometry geometry;
     int posGeneration = 0;                 // a new series: evaluations still running are dropped

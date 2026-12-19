@@ -62,9 +62,9 @@ public:
             shownRecording = recording;
             shownPx = px;
             shownFile = rec.getLoadedFile();
-            setTooltip (lanes > 0 ? "Click: jump to that position.  Double-click or the expand button: edit the tracks in the full view."
-                                  : "Click / drag: jump to that position.  Drag the handles at the edges to trim the start / end.\n"
-                                    "Double-click or the expand button: the full view (several tracks, editing, export).");
+            setTooltip (lanes > 0 ? TRANS ("Click: jump to that position.  Double-click or the expand button: edit the tracks in the full view.")
+                                  : TRANS ("Click / drag: jump to that position.  Drag the handles at the edges to trim the start / end.\n") +
+                                    TRANS ("Double-click or the expand button: the full view (several tracks, editing, export)."));
             repaint();
         }
     }
@@ -106,8 +106,8 @@ public:
         {
             g.setColour (theme::textFaint);
             g.setFont (theme::font (12.0f));
-            g.drawText (recording ? "Recording..." : rec.getLoadedFile() == juce::File() ? "Record something or open a file - its waveform appears here"
-                                                                                          : "Reading the file...",
+            g.drawText (recording ? "Recording..." : rec.getLoadedFile() == juce::File() ? TRANS ("Record something or open a file - its waveform appears here")
+                                                                                          : TRANS ("Reading the file..."),
                         plot, juce::Justification::centred);
             return;
         }
@@ -309,14 +309,14 @@ class RecorderDetail final : public juce::Component
 public:
     explicit RecorderDetail (UiContext& c)
         : ctx (c), rec (c.engine.recorder),
-          sourceSec ("Record Source", theme::accentVirt), takeSec ("Recording", theme::mute), outSec ("Play To", theme::accentHw),
-          recBtn (c, *rec.record, "REC", theme::mute, Toggle::Icon::record),
-          playBtn (c, *rec.play, "PLAY", theme::good, Toggle::Icon::playPause),
-          stopBtn (c, *rec.stop, "STOP", theme::text, Toggle::Icon::stop),
-          loopBtn (c, *rec.loop, "LOOP", theme::good, Toggle::Icon::loop),
-          modeSeg (c, *rec.mode, theme::mute, { "V bus", "Inputs" }),
-          tapSeg (c, *rec.tap, theme::accentIn, { "Pre effects", "Post effects" }),
-          level (c, *rec.level, "LEVEL", theme::good),
+          sourceSec (TRANS ("Record Source"), theme::accentVirt), takeSec (TRANS ("Recording"), theme::mute), outSec (TRANS ("Play To"), theme::accentHw),
+          recBtn (c, *rec.record, TRANS ("REC"), theme::mute, Toggle::Icon::record),
+          playBtn (c, *rec.play, TRANS ("PLAY"), theme::good, Toggle::Icon::playPause),
+          stopBtn (c, *rec.stop, TRANS ("STOP"), theme::text, Toggle::Icon::stop),
+          loopBtn (c, *rec.loop, TRANS ("LOOP"), theme::good, Toggle::Icon::loop),
+          modeSeg (c, *rec.mode, theme::mute, { TRANS ("V bus"), TRANS ("Inputs") }),
+          tapSeg (c, *rec.tap, theme::accentIn, { TRANS ("Pre effects"), TRANS ("Post effects") }),
+          level (c, *rec.level, TRANS ("LEVEL"), theme::good),
           wave (rec, c.engine)
     {
         for (juce::Component* s : std::initializer_list<juce::Component*> { &sourceSec, &takeSec, &outSec }) addAndMakeVisible (s);
@@ -341,37 +341,37 @@ public:
 
         // The same recorder in its full view: several tracks, editing, export (the recorder window).
         takeSec.enableGear ([this] { openFull(); });
-        takeSec.gear.setTooltip ("Full view: record several inputs as tracks, edit them like in a DAW, export stems (double-click the waveform)");
+        takeSec.gear.setTooltip (TRANS ("Full view: record several inputs as tracks, edit them like in a DAW, export stems (double-click the waveform)"));
         wave.onOpenFull = [this] { openFull(); };
-        modeSeg.setTooltip ("What REC records: a V bus (one stereo file), or the inputs armed below (one track per input)");
-        tapSeg.setTooltip ("Pre effects: the inputs as they come in (after the Gain knob); their effect chains are copied onto the "
-                           "tracks, so you can still change them afterwards.\nPost effects: with the effects of the inputs recorded in.");
-        closeChip.setTooltip ("Close the multitrack recording (it stays in its folder)");
+        modeSeg.setTooltip (TRANS ("What REC records: a V bus (one stereo file), or the inputs armed below (one track per input)"));
+        tapSeg.setTooltip (TRANS ("Pre effects: the inputs as they come in (after the Gain knob); their effect chains are copied onto the ") +
+                           TRANS ("tracks, so you can still change them afterwards.\nPost effects: with the effects of the inputs recorded in."));
+        closeChip.setTooltip (TRANS ("Close the multitrack recording (it stays in its folder)"));
         closeChip.onClick = [this] { rec.closeProject(); refreshTexts(); };
 
-        recBtn.setTooltip ("Record (V bus: one WAV file; inputs: every armed input its own track). Stop with a second click");
-        playBtn.setTooltip ("Play / pause the loaded file on the buses selected under Play To (starts at the marker in the waveform)");
-        stopBtn.setTooltip ("Stop recording / playback and go back to the start");
-        loopBtn.setTooltip ("Repeat the file");
-        deleteBtn.setTooltip ("Delete this recording: unloads it and moves the file to the Recycle Bin");
+        recBtn.setTooltip (TRANS ("Record (V bus: one WAV file; inputs: every armed input its own track). Stop with a second click"));
+        playBtn.setTooltip (TRANS ("Play / pause the loaded file on the buses selected under Play To (starts at the marker in the waveform)"));
+        stopBtn.setTooltip (TRANS ("Stop recording / playback and go back to the start"));
+        loopBtn.setTooltip (TRANS ("Repeat the file"));
+        deleteBtn.setTooltip (TRANS ("Delete this recording: unloads it and moves the file to the Recycle Bin"));
         deleteBtn.onClick = [this] { confirmDelete(); };
-        cutChip.setTooltip ("Cut the file to the part between the trim handles (the original goes to the Recycle Bin)");
-        resetTrimChip.setTooltip ("Move the trim handles back to the start and end");
+        cutChip.setTooltip (TRANS ("Cut the file to the part between the trim handles (the original goes to the Recycle Bin)"));
+        resetTrimChip.setTooltip (TRANS ("Move the trim handles back to the start and end"));
         cutChip.onClick = [this] { confirmCut(); };
-        saveCopyChip.setTooltip ("Save the part between the trim handles as a new file next to it (the original stays as it is)");
+        saveCopyChip.setTooltip (TRANS ("Save the part between the trim handles as a new file next to it (the original stays as it is)"));
         saveCopyChip.onClick = [this]
         {
             juce::String err;
             const auto f = rec.saveTrimmedCopy (err);
-            if (f == juce::File()) dialog::message (this, dialog::Kind::warning, "Recorder", err);
+            if (f == juce::File()) dialog::message (this, dialog::Kind::warning, TRANS ("Recorder"), err);
             else dialog::message (this, dialog::Kind::info, "Recorder", "Saved as " + f.getFileName() + " in " + f.getParentDirectory().getFullPathName());
         };
         resetTrimChip.onClick = [this] { rec.resetTrim(); };
-        folderChip.setTooltip ("Folder for new recordings");
-        openChip.setTooltip ("Load an audio file for playback (WAV, AIFF, FLAC, Ogg, MP3)");
-        lastChip.setTooltip ("Load the most recent recording");
-        showChip.setTooltip ("Show the loaded file in Explorer");
-        level.setTooltip ("Playback level");
+        folderChip.setTooltip (TRANS ("Folder for new recordings"));
+        openChip.setTooltip (TRANS ("Load an audio file for playback (WAV, AIFF, FLAC, Ogg, MP3)"));
+        lastChip.setTooltip (TRANS ("Load the most recent recording"));
+        showChip.setTooltip (TRANS ("Show the loaded file in Explorer"));
+        level.setTooltip (TRANS ("Playback level"));
 
         folderChip.onClick = [this] { chooseFolder(); };
         formatChip.onClick = [this] { chooseFormat(); };
@@ -529,8 +529,8 @@ public:
         g.drawFittedText (sourceText, sourceInfo, juce::Justification::topLeft, 2, 0.85f);
 
         g.setFont (theme::font (10.5f, true));
-        if (! hwLabel.isEmpty())   { g.setColour (theme::accentHw.withAlpha (0.8f));   g.drawText ("HARDWARE (H)", hwLabel, juce::Justification::centredLeft); }
-        if (! virtLabel.isEmpty()) { g.setColour (theme::accentVirt.withAlpha (0.8f)); g.drawText ("VIRTUAL (V)", virtLabel, juce::Justification::centredLeft); }
+        if (! hwLabel.isEmpty())   { g.setColour (theme::accentHw.withAlpha (0.8f));   g.drawText (TRANS ("HARDWARE (H)"), hwLabel, juce::Justification::centredLeft); }
+        if (! virtLabel.isEmpty()) { g.setColour (theme::accentVirt.withAlpha (0.8f)); g.drawText (TRANS ("VIRTUAL (V)"), virtLabel, juce::Justification::centredLeft); }
 
         auto f = fileArea;
         g.setColour (rec.getLoadedFile() != juce::File() ? theme::text : theme::textFaint);
@@ -591,15 +591,15 @@ private:
                 if (! ctx.engine.isBusActive (b)) continue;
                 sources.push_back (std::make_unique<Toggle> (ctx, *rec.source, busLabel (b), theme::busColour (b)));
                 sources.back()->choiceValue = k;
-                sources.back()->setTooltip ("Record " + busLabel (b) + " (" + ctx.engine.buses[(size_t) b].name + ")");
+                sources.back()->setTooltip (TRANS ("Record ") + busLabel (b) + " (" + ctx.engine.buses[(size_t) b].name + ")");
                 sourceSec.addAndMakeVisible (*sources.back());
             }
         else
             for (int i = 0; i < kMaxInputs; ++i)
             {
                 if (! ctx.engine.isInputActive (i)) continue;
-                arms.push_back (std::make_unique<Toggle> (ctx, *rec.arm[(size_t) i], "IN" + juce::String (i + 1), theme::mute));
-                arms.back()->setTooltip ("Arm " + ctx.engine.inputs[(size_t) i].name + ": REC records it as its own track");
+                arms.push_back (std::make_unique<Toggle> (ctx, *rec.arm[(size_t) i], TRANS ("IN") + juce::String (i + 1), theme::mute));
+                arms.back()->setTooltip (TRANS ("Arm ") + ctx.engine.inputs[(size_t) i].name + TRANS (": REC records it as its own track"));
                 sourceSec.addAndMakeVisible (*arms.back());
             }
         tapSeg.setVisible (inputs);
@@ -610,16 +610,16 @@ private:
         const bool recording = rec.isRecording(), playing = rec.isPlaying();
         if (recording && rec.recordsInputs()) stateText = "Recording inputs  ->  " + rec.getRecordingFile().getFileName();
         else if (recording) stateText = "Recording " + busLabel (rec.getRecordSourceBus()) + "  ->  " + rec.getRecordingFile().getFileName();
-        else if (playing) stateText = "Playing";
+        else if (playing) stateText = TRANS ("Playing");
         else if (rec.getLastError().isNotEmpty()) stateText = rec.getLastError();
-        else              stateText = "Stopped";
+        else              stateText = TRANS ("Stopped");
 
-        sourceText = rec.recordsInputs() ? juce::String ("No input in use.")
-                   : sources.empty() ? juce::String ("No virtual output (V bus) in use - add one to record.")
-                                     : "Records " + busLabel (rec.getRecordSourceBus()) + " after its fader and limiter into  "
+        sourceText = rec.recordsInputs() ? juce::String (TRANS ("No input in use."))
+                   : sources.empty() ? juce::String (TRANS ("No virtual output (V bus) in use - add one to record."))
+                                     : TRANS ("Records ") + busLabel (rec.getRecordSourceBus()) + TRANS (" after its fader and limiter into  ")
                                            + rec.getFolder().getFileName();
         folderChip.text = "Folder...";
-        formatChip.text = rec.bitDepth >= 32 ? "WAV 32f" : "WAV " + juce::String (rec.bitDepth);
+        formatChip.text = rec.bitDepth >= 32 ? TRANS ("WAV 32f") : TRANS ("WAV ") + juce::String (rec.bitDepth);
 
         const auto file = rec.getLoadedFile();
         deleteBtn.setEnabled (file != juce::File() && ! recording);
@@ -635,11 +635,11 @@ private:
         if (rec.hasProject())
         {
             fileTitle = rec.getProjectFolder().getFileName();
-            fileInfo = juce::String (rec.getNumTracks()) + " tracks  -  edit and export them in the full view";
+            fileInfo = juce::String (rec.getNumTracks()) + TRANS (" tracks  -  edit and export them in the full view");
         }
         if (rec.isTrimmed())
             fileInfo = "keeps " + formatTime (rec.getTrimIn()) + " - " + formatTime (rec.getTrimOut()) + "  ("
-                     + formatTime (rec.getTrimOut() - rec.getTrimIn()) + ")  -  Cut writes it";
+                     + formatTime (rec.getTrimOut() - rec.getTrimIn()) + TRANS (")  -  Cut writes it");
         for (auto* chip : { &folderChip, &formatChip }) chip->repaint();
         repaint();
     }
@@ -649,14 +649,14 @@ private:
         const auto file = rec.getLoadedFile();
         if (file == juce::File() || rec.isRecording()) return;
         juce::Component::SafePointer<RecorderDetail> safe (this);
-        dialog::confirm (this, dialog::Kind::danger, "Delete this recording?",
+        dialog::confirm (this, dialog::Kind::danger, TRANS ("Delete this recording?"),
                          file.getFileName() + "\n\nThe track is removed from the recorder and the file is moved to the Recycle Bin.",
-                         "Delete", [safe, file]
+                         TRANS ("Delete"), [safe, file]
                          {
                              if (safe == nullptr || safe->rec.getLoadedFile() != file) return;
                              juce::String err;
                              if (! safe->rec.deleteLoadedFile (err))
-                                 dialog::message (safe.getComponent(), dialog::Kind::warning, "Recorder", err);
+                                 dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Recorder"), err);
                              safe->refreshTexts();
                          });
     }
@@ -667,22 +667,22 @@ private:
         if (file == juce::File() || ! rec.isTrimmed()) return;
         const bool wav = file.hasFileExtension ("wav");
         juce::Component::SafePointer<RecorderDetail> safe (this);
-        dialog::confirm (this, dialog::Kind::question, "Cut the recording?",
+        dialog::confirm (this, dialog::Kind::question, TRANS ("Cut the recording?"),
                          file.getFileName() + "\n\nKeeps " + formatTime (rec.getTrimIn()) + " - " + formatTime (rec.getTrimOut()) + ". "
-                             + (wav ? "The original file goes to the Recycle Bin." : "The result is saved as a new WAV file next to it."),
-                         "Cut", [safe, file]
+                             + (wav ? TRANS ("The original file goes to the Recycle Bin.") : TRANS ("The result is saved as a new WAV file next to it.")),
+                         TRANS ("Cut"), [safe, file]
                          {
                              if (safe == nullptr || safe->rec.getLoadedFile() != file) return;
                              juce::String err;
                              if (! safe->rec.applyTrim (err))
-                                 dialog::message (safe.getComponent(), dialog::Kind::warning, "Recorder", err);
+                                 dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Recorder"), err);
                              safe->refreshTexts();
                          });
     }
 
     void chooseFolder()
     {
-        chooser = std::make_unique<juce::FileChooser> ("Folder for recordings", rec.getFolder());
+        chooser = std::make_unique<juce::FileChooser> (TRANS ("Folder for recordings"), rec.getFolder());
         juce::Component::SafePointer<RecorderDetail> safe (this);
         chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
                               [safe] (const juce::FileChooser& fc)
@@ -697,7 +697,7 @@ private:
     {
         juce::PopupMenu m;
         for (int bits : { 16, 24, 32 })
-            m.addItem (bits == 32 ? "WAV 32-bit float" : "WAV " + juce::String (bits) + "-bit", true, rec.bitDepth == bits,
+            m.addItem (bits == 32 ? TRANS ("WAV 32-bit float") : TRANS ("WAV ") + juce::String (bits) + "-bit", true, rec.bitDepth == bits,
                        [this, bits] { rec.bitDepth = bits; rec.stateVersion.fetch_add (1); });
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&formatChip));
     }
@@ -713,7 +713,7 @@ private:
                                   if (safe == nullptr || ! fc.getResult().existsAsFile()) return;
                                   juce::String err;
                                   if (! safe->rec.loadFile (fc.getResult(), err))
-                                      dialog::message (safe.getComponent(), dialog::Kind::warning, "Recorder", err);
+                                      dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Recorder"), err);
                               });
     }
 
@@ -725,10 +725,10 @@ private:
     TrashButton deleteBtn;
     Knob level;
     WaveformView wave;
-    Chip folderChip { "Folder...", theme::text }, formatChip { "WAV 24", theme::text };
-    Chip openChip { "Open File...", theme::text }, lastChip { "Last Take", theme::text }, showChip { "Show", theme::text };
-    Chip cutChip { "Cut", theme::solo }, saveCopyChip { "Save copy", theme::text }, resetTrimChip { "Reset", theme::text };
-    Chip closeChip { "Close", theme::text };
+    Chip folderChip { "Folder...", theme::text }, formatChip { TRANS ("WAV 24"), theme::text };
+    Chip openChip { TRANS ("Open File..."), theme::text }, lastChip { TRANS ("Last Take"), theme::text }, showChip { TRANS ("Show"), theme::text };
+    Chip cutChip { TRANS ("Cut"), theme::solo }, saveCopyChip { TRANS ("Save copy"), theme::text }, resetTrimChip { TRANS ("Reset"), theme::text };
+    Chip closeChip { TRANS ("Close"), theme::text };
     std::vector<std::unique_ptr<Toggle>> sources, arms, hwOuts, virtOuts;
     uint32_t shownLayout = 0;
     bool shownMulti = false;

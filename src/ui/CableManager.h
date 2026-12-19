@@ -48,7 +48,7 @@ private:
     juce::Viewport view;
     juce::Component rowHolder;
     InfoButton help;
-    juce::TextButton addIn { "+ Input cable" }, addOut { "+ Output cable" }, reset { "Reset counters" }, apply { "Apply (restart driver)" }, done { "Done" };
+    juce::TextButton addIn { TRANS ("+ Input cable") }, addOut { TRANS ("+ Output cable") }, reset { TRANS ("Reset counters") }, apply { TRANS ("Apply (restart driver)") }, done { TRANS ("Done") };
     juce::String message;
     juce::Rectangle<int> headerArea, columnArea, footerText;
     int tick = 0;

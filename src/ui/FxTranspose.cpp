@@ -22,14 +22,14 @@ TransposeStatus transposeStatus (const TransposeFx& t, bool longText)
     if (st == S::listening)
     {
         const int pct = juce::roundToInt (t.getProgress() * 100.0f);
-        const juce::String what = t.autoTune->isOn() ? "Auto Tune: listening " : t.isAddingPart() ? "Adding a part: listening " : "Listening ";
+        const juce::String what = t.autoTune->isOn() ? TRANS ("Auto Tune: listening ") : t.isAddingPart() ? TRANS ("Adding a part: listening ") : TRANS ("Listening ");
         return { what + juce::String (pct) + " %", theme::fxTranspose, true };
     }
     if (st == S::analysing) return { "Analysing...", theme::fxTranspose, true };
     if (st == S::noSignal)
-        return { longText ? "Heard too little music: play the song and try again" : "No music heard", theme::warn, false };
+        return { longText ? TRANS ("Heard too little music: play the song and try again") : TRANS ("No music heard"), theme::warn, false };
     const int key = juce::roundToInt (t.key->get()) - 1;
-    if (key < 0) return { longText ? "Key not detected yet: press Find Key while the song plays" : "Key: -", theme::textFaint, false };
+    if (key < 0) return { longText ? TRANS ("Key not detected yet: press Find Key while the song plays") : TRANS ("Key: -"), theme::textFaint, false };
     const int semi = juce::roundToInt (t.semi->get());
     const float found = t.cents->get();
     auto text = "Key: " + dsp::keyName (key, semi) + "  " + juce::String (juce::roundToInt (t.prob->get() * 100.0f)) + " %";
@@ -46,7 +46,7 @@ class KeyDisplay final : public juce::Component, public juce::SettableTooltipCli
 public:
     explicit KeyDisplay (TransposeFx& t) : fx (t)
     {
-        setTooltip ("Play the song and press Find Key: the key, how sure it is, a second choice and how far the song is off A = 440 Hz show here");
+        setTooltip (TRANS ("Play the song and press Find Key: the key, how sure it is, a second choice and how far the song is off A = 440 Hz show here"));
     }
 
     /** Called ~30 Hz by the window. */
@@ -86,7 +86,7 @@ public:
             g.drawText (known ? juce::String (noteName ((key % 12) + semi)) : juce::String ("?"), k.removeFromTop (k.getHeight() * 0.52f), juce::Justification::centredBottom);
             g.setColour (known ? accent : theme::textFaint);
             g.setFont (theme::font (12.0f, true));
-            g.drawText (known ? (key >= 12 ? "MINOR" : "MAJOR") : "KEY", k.removeFromTop (17.0f), juce::Justification::centred);
+            g.drawText (known ? (key >= 12 ? TRANS ("MINOR") : TRANS ("MAJOR")) : TRANS ("KEY"), k.removeFromTop (17.0f), juce::Justification::centred);
             if (known)
             {
                 g.setColour (theme::text);
@@ -117,7 +117,7 @@ public:
                         o.removeFromTop (o.getHeight() * 0.55f), juce::Justification::centredBottom);
             g.setColour (tuned ? theme::good : theme::textFaint);
             g.setFont (theme::font (11.0f, tuned));
-            g.drawText (tuned ? "ct, TUNED" : known ? (std::abs (c) < 0.5f ? "ct, in tune" : c > 0.0f ? "ct sharp" : "ct flat") : "ct",
+            g.drawText (tuned ? TRANS ("ct, TUNED") : known ? (std::abs (c) < 0.5f ? TRANS ("ct, in tune") : c > 0.0f ? TRANS ("ct sharp") : TRANS ("ct flat")) : "ct",
                         o.removeFromTop (16.0f), juce::Justification::centred);
         }
         r.removeFromLeft (14.0f);
@@ -142,9 +142,9 @@ public:
         for (int pc = 0; pc < 12; ++pc)
             if (! inKey[pc] && fx.heard[(size_t) pc]->get() >= kHeardMin) outside.add (noteName (pc + semi));
         const int parts = juce::roundToInt (fx.parts->get());
-        juce::String line = "Filled = heard";
-        if (outside.size() > 0) line << "   Â·   also heard: " << outside.joinIntoString (", ");
-        if (parts > 0) line << "   Â·   " << parts << (parts == 1 ? " part of the song" : " parts of the song");
+        juce::String line = TRANS ("Filled = heard");
+        if (outside.size() > 0) line << TRANS ("   Â·   also heard: ") << outside.joinIntoString (", ");
+        if (parts > 0) line << "   Â·   " << parts << (parts == 1 ? TRANS (" part of the song") : TRANS (" parts of the song"));
         g.setColour (theme::textFaint);
         g.setFont (theme::font (11.0f));
         g.drawFittedText (line, r.toNearestInt(), juce::Justification::centredLeft, 1, 0.8f);
@@ -208,31 +208,31 @@ class TransposePanel final : public AdvancedPanel
 {
 public:
     TransposePanel (UiContext& c, TransposeFx& t)
-        : fx (t), rate (c.engine.getSampleRate()), semi (c, *t.semi, "SEMITONES", theme::fxTranspose), fine (c, *t.fine, "FINE", theme::fxTranspose),
-          on (c, *t.on, "ON", theme::fxTranspose),
-          findKey (c, *t.findKey, "FIND KEY", theme::fxTranspose), addPart (c, *t.addPart, "ADD PART", theme::fxTranspose),
-          autoTune (c, *t.autoTune, "AUTO FINETUNE", theme::fxTranspose),
-          quality (c, *t.quality, theme::fxTranspose), timbre (c, *t.timbre, "KEEP TIMBRE", theme::fxTranspose), keys (t)
+        : fx (t), rate (c.engine.getSampleRate()), semi (c, *t.semi, TRANS ("SEMITONES"), theme::fxTranspose), fine (c, *t.fine, TRANS ("FINE"), theme::fxTranspose),
+          on (c, *t.on, TRANS ("ON"), theme::fxTranspose),
+          findKey (c, *t.findKey, TRANS ("FIND KEY"), theme::fxTranspose), addPart (c, *t.addPart, TRANS ("ADD PART"), theme::fxTranspose),
+          autoTune (c, *t.autoTune, TRANS ("AUTO FINETUNE"), theme::fxTranspose),
+          quality (c, *t.quality, theme::fxTranspose), timbre (c, *t.timbre, TRANS ("KEEP TIMBRE"), theme::fxTranspose), keys (t)
     {
         showValues ({ &semi, &fine });
         for (juce::Component* k : std::initializer_list<juce::Component*> { &semi, &fine, &on, &findKey, &addPart, &quality, &timbre, &keys, &autoTune, &info })
             addAndMakeVisible (k);   // the Auto Finetune button lies on the key display
-        on.setTooltip ("Switch Transpose on or off");
-        findKey.setTooltip ("Listens to the song for about 10 s: its key, a second choice, how sure it is and how far it is off A = 440 Hz. Fine stays as it is");
-        addPart.setTooltip ("Listens to another part of the song (e.g. the chorus) and combines it with what was heard: a more reliable key");
-        autoTune.setTooltip ("Sets Fine so the song is in tune with A = 440 Hz (uses what Find Key / Add Part heard)");
+        on.setTooltip (TRANS ("Switch Transpose on or off"));
+        findKey.setTooltip (TRANS ("Listens to the song for about 10 s: its key, a second choice, how sure it is and how far it is off A = 440 Hz. Fine stays as it is"));
+        addPart.setTooltip (TRANS ("Listens to another part of the song (e.g. the chorus) and combines it with what was heard: a more reliable key"));
+        autoTune.setTooltip (TRANS ("Sets Fine so the song is in tune with A = 440 Hz (uses what Find Key / Add Part heard)"));
         updateButtons();
-        quality.setTooltip ("Shorter = less latency, longer = cleaner for chords and full mixes (the latency of each is shown below). "
-                            "Latency only while shifting");
-        timbre.setTooltip ("Keeps the tone colour of the original (its spectral envelope) while the pitch moves: up no longer sounds thin, "
-                           "down no longer muffled. Works best with Normal and High (Fast: only for small shifts). A little more CPU");
-        info.setText ("Transpose\nShifts the pitch in semitones (+-24) and cents (+-50) without changing the tempo. "
-                      "Voices sound a little brighter / darker, like on a sampler; Keep timbre keeps the tone colour of the original.\n\n"
-                      "Pitch shifting by Signalsmith Stretch (MIT licence, Signalsmith Audio).\n\n"
-                      "At 0 st and 0 ct the sound passes straight through: no latency. While it shifts, the latency of the quality applies.\n\n"
-                      "Find Key listens once (about 10 s of music, pauses do not count) and then stops. Add Part listens to another part "
-                      "and combines both. The percentages say how sure it is, based on the notes heard. Auto Tune uses the key found. "
-                      "The keys shown already include the semitone shift.");
+        quality.setTooltip (TRANS ("Shorter = less latency, longer = cleaner for chords and full mixes (the latency of each is shown below). ") +
+                            TRANS ("Latency only while shifting"));
+        timbre.setTooltip (TRANS ("Keeps the tone colour of the original (its spectral envelope) while the pitch moves: up no longer sounds thin, ") +
+                           TRANS ("down no longer muffled. Works best with Normal and High (Fast: only for small shifts). A little more CPU"));
+        info.setText (TRANS ("Transpose\nShifts the pitch in semitones (+-24) and cents (+-50) without changing the tempo. ") +
+                      TRANS ("Voices sound a little brighter / darker, like on a sampler; Keep timbre keeps the tone colour of the original.\n\n") +
+                      TRANS ("Pitch shifting by Signalsmith Stretch (MIT licence, Signalsmith Audio).\n\n") +
+                      TRANS ("At 0 st and 0 ct the sound passes straight through: no latency. While it shifts, the latency of the quality applies.\n\n") +
+                      TRANS ("Find Key listens once (about 10 s of music, pauses do not count) and then stops. Add Part listens to another part ") +
+                      TRANS ("and combines both. The percentages say how sure it is, based on the notes heard. Auto Tune uses the key found. ") +
+                      TRANS ("The keys shown already include the semitone shift."));
         setSize (720, 2 * kPad + kCardHeight + kGap + kKeyCard);
     }
 
@@ -242,9 +242,9 @@ public:
         auto r = getLocalBounds().reduced (kPad);
         auto top = r.removeFromTop (kCardHeight);
         const auto pitch = top.removeFromLeft (230);
-        rowLayout (card (pitch, "Pitch").withSizeKeepingCentre (200, kKnobs), { &semi, &fine });
+        rowLayout (card (pitch, TRANS ("Pitch")).withSizeKeepingCentre (200, kKnobs), { &semi, &fine });
         top.removeFromLeft (kGap);
-        auto q = card (top, "Quality");
+        auto q = card (top, TRANS ("Quality"));
         on.setBounds (captionSlot (top, 44));   // top right corner: the whole effect
         info.setBounds (captionSlot (top, 20, 52).withSizeKeepingCentre (InfoButton::kSize, InfoButton::kSize));
         quality.setBounds (q.removeFromTop (30));
@@ -253,7 +253,7 @@ public:
         latencyArea = q;
         r.removeFromTop (kGap);
 
-        auto k = card (r, "Key");
+        auto k = card (r, TRANS ("Key"));
         auto buttons = k.removeFromLeft (130);
         auto pair = buttons.withSizeKeepingCentre (buttons.getWidth(), 2 * 28 + 8);   // vertically centred
         statusArea = buttons.withTop (pair.getBottom() + 4);                          // "Listening 40 %" below them
@@ -273,8 +273,8 @@ public:
         const auto* ps = fx.live.load();
         const int samples = ps != nullptr ? ps->latencyFor (qn) : dsp::PitchShifter::latencyAt (rate, qn);
         const bool shifting = fx.on->isOn() && fx.ratio() != 1.0;
-        g.drawFittedText ("Latency " + juce::String (juce::roundToInt (1000.0 * samples / rate)) + " ms"
-                              + (shifting ? juce::String() : " (0 ms now)"),
+        g.drawFittedText (TRANS ("Latency ") + juce::String (juce::roundToInt (1000.0 * samples / rate)) + " ms"
+                              + (shifting ? juce::String() : TRANS (" (0 ms now)")),
                           latencyArea, juce::Justification::centredLeft, 2, 1.0f);
         const auto st = transposeStatus (fx, false);
         if (st.busy || fx.getState() == TransposeFx::State::noSignal)
@@ -294,7 +294,7 @@ private:
         const bool known = juce::roundToInt (fx.key->get()) > 0;
         for (auto* b : { &addPart, &autoTune })
             if (b->isEnabled() != known) { b->setEnabled (known); b->setAlpha (known ? 1.0f : 0.35f); }
-        const juce::String label = known ? "FIND NEW KEY" : "FIND KEY";
+        const juce::String label = known ? TRANS ("FIND NEW KEY") : TRANS ("FIND KEY");
         if (findKey.text != label) { findKey.text = label; findKey.repaint(); }
     }
 
@@ -324,16 +324,16 @@ class TransposeUnit final : public juce::Component
 {
 public:
     TransposeUnit (UiContext& c, ChannelFx& s, const juce::String& title)
-        : ctx (c), strip (s), fx (s.transpose), section (title, theme::fxTranspose), on (c, *fx.on, "ON", theme::fxTranspose),
-          semi (c, *fx.semi, "SEMI", theme::fxTranspose), fine (c, *fx.fine, "FINE", theme::fxTranspose),
-          autoTune (c, *fx.autoTune, "AUTO TUNE", theme::fxTranspose), findKey (c, *fx.findKey, "FIND KEY", theme::fxTranspose)
+        : ctx (c), strip (s), fx (s.transpose), section (title, theme::fxTranspose), on (c, *fx.on, TRANS ("ON"), theme::fxTranspose),
+          semi (c, *fx.semi, TRANS ("SEMI"), theme::fxTranspose), fine (c, *fx.fine, TRANS ("FINE"), theme::fxTranspose),
+          autoTune (c, *fx.autoTune, TRANS ("AUTO TUNE"), theme::fxTranspose), findKey (c, *fx.findKey, TRANS ("FIND KEY"), theme::fxTranspose)
     {
         addAndMakeVisible (section);
         for (juce::Component* k : std::initializer_list<juce::Component*> { &on, &semi, &fine, &autoTune, &findKey })
             section.addAndMakeVisible (k);
         semi.alwaysShowValue = fine.alwaysShowValue = true;
-        autoTune.setTooltip ("Sets Fine so the song is in tune (needs a key found with Find Key)");
-        findKey.setTooltip ("Listens once (~10 s) and shows the key and tuning (Fine stays)");
+        autoTune.setTooltip (TRANS ("Sets Fine so the song is in tune (needs a key found with Find Key)"));
+        findKey.setTooltip (TRANS ("Listens once (~10 s) and shows the key and tuning (Fine stays)"));
         section.enableGear ([this, title] { ctx.openPanel (std::make_unique<TransposePanel> (ctx, fx), title + "  -  " + nameOf (ctx.engine, strip)); });
     }
     Section& getSection() noexcept { return section; }
@@ -367,7 +367,7 @@ public:
         if (++ticks % 6 != 0) return;
         const bool known = juce::roundToInt (fx.key->get()) > 0;
         if (autoTune.isEnabled() != known) { autoTune.setEnabled (known); autoTune.setAlpha (known ? 1.0f : 0.35f); }
-        if (const juce::String label = known ? "NEW KEY" : "FIND KEY"; findKey.text != label) { findKey.text = label; findKey.repaint(); }
+        if (const juce::String label = known ? TRANS ("NEW KEY") : TRANS ("FIND KEY"); findKey.text != label) { findKey.text = label; findKey.repaint(); }
         const auto st = transposeStatus (fx, false);
         if (st.text != shown) { shown = st.text; repaint (statusArea); }
     }

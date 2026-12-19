@@ -41,7 +41,7 @@ private:
     Page page = Page::correction;
     juce::ComboBox outputBox;
     std::unique_ptr<Toggle> onToggle;
-    Chip tabs[4] { Chip ("Correction"), Chip ("Calibrate"), Chip ("Analysis"), Chip ("Edit") };
+    Chip tabs[4] { Chip (TRANS ("Correction")), Chip (TRANS ("Calibrate")), Chip (TRANS ("Analysis")), Chip (TRANS ("Edit")) };
     RoomLibrary library;
     std::unique_ptr<BusCorrectionTarget> target;   // the shown output
     std::unique_ptr<CorrectionPage> correction;

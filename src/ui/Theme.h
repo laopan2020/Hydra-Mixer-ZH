@@ -111,12 +111,12 @@ inline float fontScale = 1.0f;
 
 inline juce::Font font (float size, bool bold = false)
 {
-    return juce::Font (juce::FontOptions ("Segoe UI", size * fontScale, bold ? juce::Font::bold : juce::Font::plain));
+    return juce::Font (juce::FontOptions (TRANS ("Segoe UI"), size * fontScale, bold ? juce::Font::bold : juce::Font::plain));
 }
 
 inline juce::Font mono (float size)
 {
-    return juce::Font (juce::FontOptions ("Cascadia Mono", size * fontScale, juce::Font::plain));
+    return juce::Font (juce::FontOptions (TRANS ("Cascadia Mono"), size * fontScale, juce::Font::plain));
 }
 
 /** The Hydra logo (three gradient bars) drawn into area; also used for the tray icon. */

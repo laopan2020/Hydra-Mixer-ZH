@@ -18,7 +18,7 @@ bool UiContext::handleUndoKey (const juce::KeyPress& key, juce::String* message)
     const auto what = isUndo ? undo->undo() : undo->redo();
     if (message != nullptr)
         *message = what.isNotEmpty() ? (isUndo ? "Undo:  " : "Redo:  ") + what
-                                     : juce::String (isUndo ? "Nothing to undo" : "Nothing to redo");
+                                     : juce::String (isUndo ? TRANS ("Nothing to undo") : TRANS ("Nothing to redo"));
     return true;
 }
 
@@ -269,7 +269,7 @@ void ParamControl::showMenu()
 {
     juce::PopupMenu m;
     m.addSectionHeader (param.name + "  =  " + param.toText());
-    m.addItem (1, armed ? "Cancel MIDI Learn" : "MIDI Learn");
+    m.addItem (1, armed ? TRANS ("Cancel MIDI Learn") : TRANS ("MIDI Learn"));
 
     const auto maps = ctx.midi.getMappingsFor (&param);
     bool hasContinuous = false;
@@ -279,7 +279,7 @@ void ParamControl::showMenu()
                        + (mp.isSwitch() ? juce::String() : "   range " + mp.rangeText()), false);
         hasContinuous |= ! mp.isSwitch();
     }
-    m.addItem (2, "Clear MIDI Mapping", ! maps.empty());
+    m.addItem (2, TRANS ("Clear MIDI Mapping"), ! maps.empty());
     bool hasSwitch = false;
     for (auto& mp : maps) hasSwitch |= mp.isSwitch();
     if (hasSwitch && param.type == ParamType::Toggle)
@@ -287,10 +287,10 @@ void ParamControl::showMenu()
         // How a MIDI button switches it (2.12.): pick it here instead of in the MIDI map.
         const auto cur = maps.front().mode;
         juce::PopupMenu modes;
-        modes.addItem (30, "Toggle  (each press switches)", true, cur == MidiMapping::Mode::Toggle);
-        modes.addItem (31, "Momentary  (on while held)", true, cur == MidiMapping::Mode::Momentary);
-        modes.addItem (32, "Toggle + Momentary  (tap switches, hold switches back on release)", true, cur == MidiMapping::Mode::ToggleHold);
-        m.addSubMenu ("MIDI Button Mode", modes);
+        modes.addItem (30, TRANS ("Toggle  (each press switches)"), true, cur == MidiMapping::Mode::Toggle);
+        modes.addItem (31, TRANS ("Momentary  (on while held)"), true, cur == MidiMapping::Mode::Momentary);
+        modes.addItem (32, TRANS ("Toggle + Momentary  (tap switches, hold switches back on release)"), true, cur == MidiMapping::Mode::ToggleHold);
+        m.addSubMenu (TRANS ("MIDI Button Mode"), modes);
     }
 
     if (Hotkeys::canAssign (param))
@@ -299,29 +299,29 @@ void ParamControl::showMenu()
         const auto key = ctx.hotkeys.getKeyFor (&param);
         if (key.isValid())
             m.addItem (-1, "   Shortcut:  " + Hotkeys::describe (key)
-                           + (Hotkeys::wantsGlobal (key) ? "  (global)" : "  (while Hydra has focus)"), false);
-        m.addItem (20, key.isValid() ? "Change Keyboard Shortcut..." : "Assign Keyboard Shortcut...");
-        m.addItem (21, "Remove Keyboard Shortcut", key.isValid());
+                           + (Hotkeys::wantsGlobal (key) ? "  (global)" : TRANS ("  (while Hydra has focus)")), false);
+        m.addItem (20, key.isValid() ? TRANS ("Change Keyboard Shortcut...") : TRANS ("Assign Keyboard Shortcut..."));
+        m.addItem (21, TRANS ("Remove Keyboard Shortcut"), key.isValid());
     }
 
     if (hasContinuous && param.type == ParamType::Continuous)
     {
         juce::PopupMenu range;
-        range.addItem (10, "Set MIDI maximum to current value  (" + param.toText() + ")");
-        range.addItem (11, "Set MIDI minimum to current value  (" + param.toText() + ")");
+        range.addItem (10, TRANS ("Set MIDI maximum to current value  (") + param.toText() + ")");
+        range.addItem (11, TRANS ("Set MIDI minimum to current value  (") + param.toText() + ")");
         if (param.unit == " dB" && param.range.end > 0.0f && param.range.start <= -60.0f)
         {
             range.addSeparator();
-            range.addItem (12, "Fader: -inf .. 0 dB");
-            range.addItem (13, "Fader: -inf .. +6 dB");
+            range.addItem (12, TRANS ("Fader: -inf .. 0 dB"));
+            range.addItem (13, TRANS ("Fader: -inf .. +6 dB"));
         }
         range.addSeparator();
-        range.addItem (14, "Full range");
-        m.addSubMenu ("MIDI Range (calibrate)", range);
+        range.addItem (14, TRANS ("Full range"));
+        m.addSubMenu (TRANS ("MIDI Range (calibrate)"), range);
     }
     m.addSeparator();
-    if (param.driven) m.addItem (3, "Back to Studio Voice's value");
-    else m.addItem (3, "Reset to Default", param.get() != param.defaultValue);
+    if (param.driven) m.addItem (3, TRANS ("Back to Studio Voice's value"));
+    else m.addItem (3, TRANS ("Reset to Default"), param.get() != param.defaultValue);
     if (ctx.paramMenu) ctx.paramMenu (param, m);
     if (extraMenu) { m.addSeparator(); extraMenu (m); }
 
@@ -806,7 +806,7 @@ void Toggle::paint (juce::Graphics& g)
     auto r = getLocalBounds().toFloat().reduced (1.0f);
     const bool on = isLit();
     const float pos = shown >= 0.0f ? shown : (on ? 1.0f : 0.0f);
-    if (theme::deep() && icon == Icon::none && text == "ON")
+    if (theme::deep() && icon == Icon::none && text == TRANS ("ON"))
     {
         // On/off of a block: toggle switch, at the right end of its slot
         const float h = juce::jmin (18.0f, r.getHeight());

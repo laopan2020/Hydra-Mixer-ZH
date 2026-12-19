@@ -92,7 +92,7 @@ private:
 class BrowserTab final : public juce::Component, public juce::SettableTooltipClient
 {
 public:
-    BrowserTab() { setTooltip ("Effect browser: drag effects and presets onto channels (Ctrl+Alt+B)"); setMouseCursor (juce::MouseCursor::PointingHandCursor); }
+    BrowserTab() { setTooltip (TRANS ("Effect browser: drag effects and presets onto channels (Ctrl+Alt+B)")); setMouseCursor (juce::MouseCursor::PointingHandCursor); }
     BrowserTab (const juce::String& text, bool atRightEdge, juce::Colour c, const juce::String& tip)
         : label (text), right (atRightEdge), colour (c)
     { setTooltip (tip); setMouseCursor (juce::MouseCursor::PointingHandCursor); }
@@ -107,7 +107,7 @@ public:
 
 private:
     bool hover = false, open = false;
-    juce::String label { "EFFECTS" };
+    juce::String label { TRANS ("EFFECTS") };
     bool right = false;                     // panel at the right edge: the arrows point the other way
     juce::Colour colour;                    // marker while open (transparent = theme::fx)
 };

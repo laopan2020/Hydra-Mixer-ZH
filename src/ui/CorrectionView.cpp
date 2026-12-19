@@ -13,7 +13,7 @@ constexpr int kPad = 16;
 CorrectionView::CorrectionView (UiContext& c) : ctx (c), list (library), wizard (c), analysis (library), edit (library)
 {
     addAndMakeVisible (outputBox);
-    outputBox.setTooltip ("The hardware output whose correction is shown, measured and edited.");
+    outputBox.setTooltip (TRANS ("The hardware output whose correction is shown, measured and edited."));
     outputBox.onChange = [this] { showOutput (outputBox.getSelectedId() - 1); };
     const Page pages[] = { Page::correction, Page::wizard, Page::analysis, Page::edit };
     const char* tips[] = { "The output's correction profile (curve, level, bands), the saved corrections and the saved measurements.",
@@ -26,7 +26,7 @@ CorrectionView::CorrectionView (UiContext& c) : ctx (c), list (library), wizard 
         t.showArrow = false;
         t.centred = true;
         t.colour = theme::text;
-        t.setTooltip (tips[i]);
+        t.setTooltip (TRANS (tips[i]));
         t.onClick = [this, p = pages[i]] { showPage (p); };
         addAndMakeVisible (t);
     }
@@ -82,8 +82,8 @@ void CorrectionView::loadSelected()
     const auto& old = corr->getProfile();
     if (old.isEmpty() || library.findByFile (old.source) != nullptr) return edit.load (m);
     juce::Component::SafePointer<CorrectionView> safe (this);
-    dialog::confirm (this, dialog::Kind::question, "Replace the profile of " + channelCode (output) + "?",
-                     "\"" + old.name + "\" (" + old.describe() + ") is replaced by the correction of \"" + m->name + "\".", "Load", [safe, m]
+    dialog::confirm (this, dialog::Kind::question, TRANS ("Replace the profile of ") + channelCode (output) + "?",
+                     "\"" + old.name + "\" (" + old.describe() + TRANS (") is replaced by the correction of \"") + m->name + "\".", TRANS ("Load"), [safe, m]
     {
         if (safe != nullptr && safe->library.indexOf (m) >= 0) safe->edit.load (m);
     });
@@ -129,8 +129,8 @@ void CorrectionView::showOutput (int selectIndex)
     {
         output = selectIndex;
         const auto colour = theme::busColour (selectIndex - kMaxInputs);
-        onToggle = std::make_unique<Toggle> (ctx, *ctx.engine.correctionFor (selectIndex)->on, "ON", theme::fxCorrection);
-        onToggle->setTooltip ("Correction on or off (zero latency, first in the output's chain, before the EQ)");
+        onToggle = std::make_unique<Toggle> (ctx, *ctx.engine.correctionFor (selectIndex)->on, TRANS ("ON"), theme::fxCorrection);
+        onToggle->setTooltip (TRANS ("Correction on or off (zero latency, first in the output's chain, before the EQ)"));
         addAndMakeVisible (*onToggle);
         auto t = std::make_unique<BusCorrectionTarget> (ctx.engine, selectIndex);
         correction = std::make_unique<CorrectionPage> (*t);
@@ -182,7 +182,7 @@ void CorrectionView::paint (juce::Graphics& g)
     g.drawHorizontalLine (barArea.getBottom() - 1, (float) barArea.getX(), (float) barArea.getRight());
     g.setColour (theme::textDim);
     g.setFont (theme::font (12.0f));
-    g.drawText ("Output", outputBox.getBounds().withX (barArea.getX() + kPad).withRight (outputBox.getX() - 8), juce::Justification::centredRight);
+    g.drawText (TRANS ("Output"), outputBox.getBounds().withX (barArea.getX() + kPad).withRight (outputBox.getX() - 8), juce::Justification::centredRight);
     if (output >= 0)
     {
         g.setColour (theme::busColour (output - kMaxInputs));

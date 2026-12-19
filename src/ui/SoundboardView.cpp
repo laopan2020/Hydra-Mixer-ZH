@@ -93,9 +93,9 @@ juce::String SoundboardView::midiText (const MidiMapping& m, bool shortForm)
     switch (m.source)
     {
         case MidiMapping::Source::Note:      s = shortForm ? juce::MidiMessage::getMidiNoteName (m.number, true, true, 4)
-                                                           : "Note " + juce::MidiMessage::getMidiNoteName (m.number, true, true, 4); break;
-        case MidiMapping::Source::CC:        s = "CC " + juce::String (m.number); break;
-        case MidiMapping::Source::PitchBend: s = shortForm ? "PB" : "Pitch bend"; break;
+                                                           : TRANS ("Note ") + juce::MidiMessage::getMidiNoteName (m.number, true, true, 4); break;
+        case MidiMapping::Source::CC:        s = TRANS ("CC ") + juce::String (m.number); break;
+        case MidiMapping::Source::PitchBend: s = shortForm ? TRANS ("PB") : TRANS ("Pitch bend"); break;
     }
     if (! shortForm && m.channel > 0) s << juce::String::fromUTF8 (" \xc2\xb7 Ch ") << m.channel;
     return s;
@@ -176,7 +176,7 @@ public:
         tooltipText = [this]
         {
             const auto& p = view.ctx.engine.soundboard.pads[(size_t) pad];
-            if (p.isEmpty()) return juce::String ("Empty pad: click to choose a sound, or drop audio files here.");
+            if (p.isEmpty()) return juce::String (TRANS ("Empty pad: click to choose a sound, or drop audio files here."));
             return p.name.isNotEmpty() ? p.name : p.file.getFileName();
         };
         extraMenu = [this] (juce::PopupMenu& m) { view.padMenu (pad, m); };
@@ -426,8 +426,8 @@ class SoundboardView::TrimWave final : public juce::Component, public juce::Sett
 public:
     TrimWave (SoundboardView& v, int index) : view (v), pad (index)
     {
-        setTooltip ("Drag the handles to cut the start or the end. Silence before and after the sound is cut "
-                    "automatically; double-click a handle to go back to that.");
+        setTooltip (TRANS ("Drag the handles to cut the start or the end. Silence before and after the sound is cut ") +
+                    TRANS ("automatically; double-click a handle to go back to that."));
         update();
     }
 
@@ -464,7 +464,7 @@ public:
         {
             g.setColour (p.error.isNotEmpty() ? theme::warn : theme::textFaint);
             g.setFont (theme::font (12.0f));
-            g.drawText (p.loading ? juce::String ("Loading...") : p.error.isNotEmpty() ? p.error : juce::String ("No sound"),
+            g.drawText (p.loading ? juce::String ("Loading...") : p.error.isNotEmpty() ? p.error : juce::String (TRANS ("No sound")),
                         getLocalBounds(), juce::Justification::centred);
             return;
         }
@@ -516,8 +516,8 @@ public:
         {
             juce::PopupMenu m;
             auto& sb = view.ctx.engine.soundboard;
-            m.addItem ("Cut silence automatically", [this, &sb] { sb.setTrim (pad, -1.0, -1.0); view.select (pad); });
-            m.addItem ("Whole file", [this, &sb] { sb.setTrim (pad, 0.0, sb.pads[(size_t) pad].info.seconds); view.select (pad); });
+            m.addItem (TRANS ("Cut silence automatically"), [this, &sb] { sb.setTrim (pad, -1.0, -1.0); view.select (pad); });
+            m.addItem (TRANS ("Whole file"), [this, &sb] { sb.setTrim (pad, 0.0, sb.pads[(size_t) pad].info.seconds); view.select (pad); });
             m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this));
             return;
         }
@@ -584,8 +584,8 @@ public:
     TriggerRow (SoundboardView& v, int index, bool isMidi) : view (v), pad (index), midi (isMidi)
     {
         setMouseCursor (juce::MouseCursor::PointingHandCursor);
-        setTooltip (midi ? "Click, then press a pad / key / button on your MIDI controller."
-                         : "Click, then press the key. With Ctrl, Alt or an F key it also works while another app (a game) has the focus.");
+        setTooltip (midi ? TRANS ("Click, then press a pad / key / button on your MIDI controller.")
+                         : TRANS ("Click, then press the key. With Ctrl, Alt or an F key it also works while another app (a game) has the focus."));
     }
 
     Param& param() const { return *view.ctx.engine.soundboard.play[(size_t) pad]; }
@@ -613,20 +613,20 @@ public:
         r.removeFromLeft (8.0f);
         g.setColour (theme::textDim);
         g.setFont (theme::font (12.5f));
-        g.drawText (midi ? "MIDI" : "Shortcut", r.removeFromLeft (64.0f), juce::Justification::centredLeft);
+        g.drawText (midi ? TRANS ("MIDI") : TRANS ("Shortcut"), r.removeFromLeft (64.0f), juce::Justification::centredLeft);
 
         chip = r.reduced (0.0f, 3.0f);
         const auto v = value();
         if (waiting())
         {
             const float pulse = 0.55f + 0.45f * std::sin ((float) juce::Time::getMillisecondCounter() * 0.008f);
-            drawChip (g, chip, midi ? "Waiting for MIDI..." : "Press a key...", theme::learn.withAlpha (0.12f * pulse + 0.05f),
+            drawChip (g, chip, midi ? TRANS ("Waiting for MIDI...") : TRANS ("Press a key..."), theme::learn.withAlpha (0.12f * pulse + 0.05f),
                       theme::learn.withAlpha (pulse), theme::learn, 12.0f);
             return;
         }
         if (v.isEmpty())
         {
-            drawChip (g, chip, midi ? "Learn" : "Set", hover ? theme::raised : juce::Colours::transparentBlack,
+            drawChip (g, chip, midi ? TRANS ("Learn") : TRANS ("Set"), hover ? theme::raised : juce::Colours::transparentBlack,
                       theme::outline, theme::textDim, 12.0f);
             return;
         }
@@ -716,28 +716,28 @@ public:
 
         picture = makeButton ("Picture...", [this] { choosePicture(); });
         addAndMakeVisible (*picture);
-        chooseSound = makeButton ("Choose sound...", [this] { view.chooseFile (pad); });
+        chooseSound = makeButton (TRANS ("Choose sound..."), [this] { view.chooseFile (pad); });
         addAndMakeVisible (*chooseSound);
         trim = std::make_unique<TrimWave> (view, pad);
         trim->onChanged = [this] { repaintPad(); };
         addAndMakeVisible (*trim);
 
-        autoLvl = std::make_unique<Toggle> (ctx, *sb.autoLevel[(size_t) pad], "AUTO", theme::accentIn);
+        autoLvl = std::make_unique<Toggle> (ctx, *sb.autoLevel[(size_t) pad], TRANS ("AUTO"), theme::accentIn);
         autoLvl->tooltipText = [this]
         {
             auto& sbd = view.ctx.engine.soundboard;
             const auto& pd = sbd.pads[(size_t) pad];
-            juce::String t = "Auto: every sound equally loud (" + juce::String ((int) sb::kTargetLufs) + " LUFS), its peaks no higher than "
-                             + juce::String ((int) sb::kCeilingDb) + " dB. Off: the knob sets the level.";
+            juce::String t = TRANS ("Auto: every sound equally loud (") + juce::String ((int) sb::kTargetLufs) + TRANS (" LUFS), its peaks no higher than ")
+                             + juce::String ((int) sb::kCeilingDb) + TRANS (" dB. Off: the knob sets the level.");
             if (! pd.isEmpty() && pd.info.seconds > 0.0 && pd.info.lufs > -70.0f)
-                t << "\n\nThis sound: " << juce::String (pd.info.lufs, 1) << " LUFS, peak " << juce::String (pd.info.peakDb, 1)
-                  << " dB, auto " << (sbd.autoGainDb (pad) >= 0.0f ? "+" : "") << juce::String (sbd.autoGainDb (pad), 1) << " dB";
+                t << TRANS ("\n\nThis sound: ") << juce::String (pd.info.lufs, 1) << TRANS (" LUFS, peak ") << juce::String (pd.info.peakDb, 1)
+                  << TRANS (" dB, auto ") << (sbd.autoGainDb (pad) >= 0.0f ? "+" : "") << juce::String (sbd.autoGainDb (pad), 1) << " dB";
             return t;
         };
         addAndMakeVisible (*autoLvl);
         level = std::make_unique<Fader> (ctx, *sb.gain[(size_t) pad], theme::accentIn);
         level->horizontal = true;
-        level->setTooltip ("Level of this sound when AUTO is off");
+        level->setTooltip (TRANS ("Level of this sound when AUTO is off"));
         addAndMakeVisible (*level);
 
         keyRow = std::make_unique<TriggerRow> (view, pad, false);
@@ -746,8 +746,8 @@ public:
         addAndMakeVisible (*midiRow);
 
         press = std::make_unique<ChoiceSegments> (ctx, *sb.press[(size_t) pad], theme::accentIn,
-                                                  juce::StringArray { "DEFAULT", "PLAY/STOP", "RESTART", "OVERLAP" });
-        press->setTooltip ("What pressing this pad does. Default: the setting at the bottom of the window.");
+                                                  juce::StringArray { TRANS ("DEFAULT"), "PLAY/STOP", TRANS ("RESTART"), TRANS ("OVERLAP") });
+        press->setTooltip (TRANS ("What pressing this pad does. Default: the setting at the bottom of the window."));
         addChildComponent (*press);
         outs.clear();
         for (int b = 0; b < kMaxBuses; ++b)
@@ -757,7 +757,7 @@ public:
             addChildComponent (*t);
             outs.push_back (std::move (t));
         }
-        clear = makeButton ("Clear pad", [this] { view.askClear (pad); });
+        clear = makeButton (TRANS ("Clear pad"), [this] { view.askClear (pad); });
         addAndMakeVisible (*clear);
 
         refresh();
@@ -773,8 +773,8 @@ public:
         const auto& p = sb.pads[(size_t) pad];
         if (! name->hasKeyboardFocus (true) && name->getText() != p.name) name->setText (p.name, false);
         name->setTextToShowWhenEmpty (p.file.getFileNameWithoutExtension().isNotEmpty() ? p.file.getFileNameWithoutExtension() : juce::String ("Name"), theme::textFaint);
-        chooseSound->setText (p.isEmpty() ? "Choose sound..." : "Replace sound...");
-        picture->setText (p.image == juce::File() ? "Picture..." : "Remove picture");
+        chooseSound->setText (p.isEmpty() ? TRANS ("Choose sound...") : TRANS ("Replace sound..."));
+        picture->setText (p.image == juce::File() ? "Picture..." : TRANS ("Remove picture"));
         level->setAlpha (sb.autoLevel[(size_t) pad]->isOn() ? 0.45f : 1.0f);
         clear->setEnabled (! p.isEmpty() || p.name.isNotEmpty());
         const bool loaded = sb.sampleOf (pad) != nullptr && ! p.loading;
@@ -791,10 +791,10 @@ public:
 
         g.setColour (theme::text);
         g.setFont (theme::font (15.0f, true));
-        g.drawText (p.isEmpty() && p.name.isEmpty() ? juce::String ("Empty pad") : sb.defaultName (pad), titleArea, juce::Justification::centredLeft, true);
+        g.drawText (p.isEmpty() && p.name.isEmpty() ? juce::String (TRANS ("Empty pad")) : sb.defaultName (pad), titleArea, juce::Justification::centredLeft, true);
 
-        drawCaption (g, "Name", capName);
-        drawCaption (g, "Look", capColour);
+        drawCaption (g, TRANS ("Name"), capName);
+        drawCaption (g, TRANS ("Look"), capColour);
         for (int k = 0; k < (int) palette().size(); ++k)
         {
             auto r = swatch (k).toFloat();
@@ -817,13 +817,13 @@ public:
             {
                 g.setColour (on ? col : theme::textDim);
                 g.setFont (theme::font (11.0f, true));
-                g.drawText ("Aa", r, juce::Justification::centred);
+                g.drawText (TRANS ("Aa"), r, juce::Justification::centred);
             }
             else
                 drawSymbol (g, id, r.reduced (r.getWidth() * 0.2f), on ? col : theme::textDim);
         }
 
-        drawCaption (g, "Sound", capSound);
+        drawCaption (g, TRANS ("Sound"), capSound);
         if (! p.isEmpty() && p.info.seconds > 0.0)
         {
             g.setFont (theme::font (11.5f));
@@ -831,15 +831,15 @@ public:
             g.drawText (formatSeconds (sb.trimStart (pad)) + juce::String::fromUTF8 (" \xe2\x80\x93 ") + formatSeconds (sb.trimEnd (pad)),
                         capSound, juce::Justification::centredRight);
         }
-        drawCaption (g, "Level", capLevel);
-        drawCaption (g, "Trigger", capTrigger);
+        drawCaption (g, TRANS ("Level"), capLevel);
+        drawCaption (g, TRANS ("Trigger"), capTrigger);
 
         // ADVANCED: a fold-out header.
         g.setColour (theme::outline.withAlpha (0.6f));
         g.fillRect (advHeader.withHeight (1));
         g.setColour (hoverAdv ? theme::textDim : theme::textFaint);
         g.setFont (theme::font (10.5f, true));
-        g.drawText ("ADVANCED", advHeader.withTrimmedLeft (16), juce::Justification::centredLeft);
+        g.drawText (TRANS ("ADVANCED"), advHeader.withTrimmedLeft (16), juce::Justification::centredLeft);
         juce::Path tri;
         const auto c = juce::Point<float> ((float) advHeader.getX() + 5.0f, (float) advHeader.getCentreY() + 1.0f);
         if (gAdvancedOpen) tri.addTriangle (c.x - 4.0f, c.y - 2.5f, c.x + 4.0f, c.y - 2.5f, c.x, c.y + 2.5f);
@@ -847,8 +847,8 @@ public:
         g.fillPath (tri);
         if (gAdvancedOpen)
         {
-            drawCaption (g, "On press", capPress);
-            drawCaption (g, "Plays on (instead of the soundboard's output)", capOut);
+            drawCaption (g, TRANS ("On press"), capPress);
+            drawCaption (g, TRANS ("Plays on (instead of the soundboard's output)"), capOut);
         }
     }
 
@@ -974,8 +974,8 @@ private:
         OutChip (Body& o, int b) : owner (o), bus (b)
         {
             setMouseCursor (juce::MouseCursor::PointingHandCursor);
-            setTooltip ("Play this pad on " + owner.view.ctx.engine.channelName (kMaxInputs + bus)
-                        + " instead of the soundboard's output. None lit: the soundboard's output.");
+            setTooltip (TRANS ("Play this pad on ") + owner.view.ctx.engine.channelName (kMaxInputs + bus)
+                        + TRANS (" instead of the soundboard's output. None lit: the soundboard's output."));
         }
         void paint (juce::Graphics& g) override
         {
@@ -1103,7 +1103,7 @@ public:
     explicit GridButton (Soundboard& s) : sb (s)
     {
         setMouseCursor (juce::MouseCursor::PointingHandCursor);
-        setTooltip ("Pads per page (columns x rows, up to 64)");
+        setTooltip (TRANS ("Pads per page (columns x rows, up to 64)"));
     }
     std::function<void()> onChanged;
     void paint (juce::Graphics& g) override
@@ -1155,7 +1155,7 @@ private:
                 auto row = rowArea (k);
                 g.setColour (theme::textDim);
                 g.setFont (theme::font (13.0f));
-                g.drawText (k == 0 ? "Columns" : "Rows", row.removeFromLeft (70), juce::Justification::centredLeft);
+                g.drawText (k == 0 ? TRANS ("Columns") : TRANS ("Rows"), row.removeFromLeft (70), juce::Justification::centredLeft);
                 const int v = k == 0 ? owner.sb.cols : owner.sb.rows;
                 for (int s = 0; s < 2; ++s)
                 {
@@ -1208,12 +1208,12 @@ class InputInfo final : public juce::Component
 public:
     explicit InputInfo (UiContext& c) : ctx (c)
     {
-        add = makeButton ("Add input channel", [this]
+        add = makeButton (TRANS ("Add input channel"), [this]
         {
             auto& e = ctx.engine;
             const int i = e.addInput();
-            if (i < 0) { dialog::message (this, dialog::Kind::info, "No free input", "All 16 inputs are in use."); return; }
-            e.inputs[(size_t) i].name = "Soundboard";
+            if (i < 0) { dialog::message (this, dialog::Kind::info, TRANS ("No free input"), TRANS ("All 16 inputs are in use.")); return; }
+            e.inputs[(size_t) i].name = TRANS ("Soundboard");
             IoTarget t;
             t.kind = IoTarget::Kind::Soundboard;
             e.setInputSource (i, t);
@@ -1265,23 +1265,23 @@ SoundboardView::SoundboardView (UiContext& c) : ctx (c), board (c.engine.soundbo
     selected = board.page * kSbPagePads;
     tabs = std::make_unique<PageTabs> (*this);
     addAndMakeVisible (*tabs);
-    target = std::make_unique<ChoiceSegments> (ctx, *board.target, theme::accentIn, juce::StringArray { "OUTPUTS", "INPUT" });
-    target->setTooltip ("Outputs: the soundboard plays straight on the outputs lit at the left.\n"
-                        "Input: it plays on an input channel (source \"Soundboard\"), which routes it and can add effects.");
+    target = std::make_unique<ChoiceSegments> (ctx, *board.target, theme::accentIn, juce::StringArray { TRANS ("OUTPUTS"), TRANS ("INPUT") });
+    target->setTooltip (TRANS ("Outputs: the soundboard plays straight on the outputs lit at the left.\n") +
+                        TRANS ("Input: it plays on an input channel (source \"Soundboard\"), which routes it and can add effects."));
     addAndMakeVisible (*target);
     inspector = std::make_unique<Inspector> (*this);
     addAndMakeVisible (*inspector);
-    stopAll = std::make_unique<Toggle> (ctx, *board.stop, "STOP ALL", theme::mute);
-    stopAll->setTooltip ("Stops every sound (Esc in this window)");
+    stopAll = std::make_unique<Toggle> (ctx, *board.stop, TRANS ("STOP ALL"), theme::mute);
+    stopAll->setTooltip (TRANS ("Stops every sound (Esc in this window)"));
     addAndMakeVisible (*stopAll);
     volume = std::make_unique<Fader> (ctx, *board.level, theme::accentIn);
     volume->horizontal = true;
-    volume->setTooltip ("Volume of the whole soundboard");
+    volume->setTooltip (TRANS ("Volume of the whole soundboard"));
     addAndMakeVisible (*volume);
-    pressMode = std::make_unique<ChoiceSegments> (ctx, *board.pressMode, theme::accentIn, juce::StringArray { "PLAY / STOP", "RESTART", "OVERLAP" });
-    pressMode->setTooltip ("What pressing a pad does (a pad can have its own setting under ADVANCED):\n"
-                           "Play / stop: a second press stops it. Restart: every press plays from the start. "
-                           "Overlap: every press plays another copy.");
+    pressMode = std::make_unique<ChoiceSegments> (ctx, *board.pressMode, theme::accentIn, juce::StringArray { TRANS ("PLAY / STOP"), TRANS ("RESTART"), TRANS ("OVERLAP") });
+    pressMode->setTooltip (TRANS ("What pressing a pad does (a pad can have its own setting under ADVANCED):\n") +
+                           TRANS ("Play / stop: a second press stops it. Restart: every press plays from the start. ") +
+                           TRANS ("Overlap: every press plays another copy."));
     addAndMakeVisible (*pressMode);
     auto grid = std::make_unique<GridButton> (board);
     grid->onChanged = [this] { rebuildPads(); };
@@ -1333,7 +1333,7 @@ void SoundboardView::rebuildOutputs()
         if (! ctx.engine.isBusActive (b)) continue;
         auto t = std::make_unique<Toggle> (ctx, *board.out[(size_t) b], busLabel (b), theme::busColour (b));
         t->soft = true;
-        t->tooltipText = [this, b] { return "Soundboard plays on " + ctx.engine.channelName (kMaxInputs + b); };
+        t->tooltipText = [this, b] { return TRANS ("Soundboard plays on ") + ctx.engine.channelName (kMaxInputs + b); };
         addAndMakeVisible (*t);
         outs.push_back (std::move (t));
     }
@@ -1480,7 +1480,7 @@ void SoundboardView::paint (juce::Graphics& g)
     g.fillRect (r.withHeight (52));
     g.setColour (theme::textFaint);
     g.setFont (theme::font (10.5f, true));
-    g.drawText (board.target->get() >= 0.5f ? "ON INPUT" : "OUTPUT", outputLabel, juce::Justification::centredRight);
+    g.drawText (board.target->get() >= 0.5f ? TRANS ("ON INPUT") : TRANS ("OUTPUT"), outputLabel, juce::Justification::centredRight);
 }
 
 void SoundboardView::paintOverChildren (juce::Graphics& g)
@@ -1534,10 +1534,10 @@ void SoundboardView::askClear (int pad)
 {
     const auto& p = board.pads[(size_t) pad];
     if (p.isEmpty() && p.name.isEmpty()) return;
-    dialog::confirm (this, dialog::Kind::danger, "Clear this pad?",
-                     "\"" + board.defaultName (pad) + "\" is removed from the soundboard, with its look and settings. "
-                     "The sound file itself stays where it is.",
-                     "Clear", [this, pad, safe = juce::Component::SafePointer<SoundboardView> (this)]
+    dialog::confirm (this, dialog::Kind::danger, TRANS ("Clear this pad?"),
+                     "\"" + board.defaultName (pad) + TRANS ("\" is removed from the soundboard, with its look and settings. ") +
+                     TRANS ("The sound file itself stays where it is."),
+                     TRANS ("Clear"), [this, pad, safe = juce::Component::SafePointer<SoundboardView> (this)]
     {
         if (safe == nullptr) return;
         board.clearPad (pad);
@@ -1548,20 +1548,20 @@ void SoundboardView::askClear (int pad)
 void SoundboardView::padMenu (int pad, juce::PopupMenu& m)
 {
     m.addSeparator();
-    m.addItem ("Choose sound...", [this, pad] { chooseFile (pad); });
-    m.addItem ("Copy pad", ! board.pads[(size_t) pad].isEmpty(), false, [this, pad] { clipboard = pad; });
-    m.addItem ("Paste pad", clipboard >= 0 && clipboard != pad, false, [this, pad]
+    m.addItem (TRANS ("Choose sound..."), [this, pad] { chooseFile (pad); });
+    m.addItem (TRANS ("Copy pad"), ! board.pads[(size_t) pad].isEmpty(), false, [this, pad] { clipboard = pad; });
+    m.addItem (TRANS ("Paste pad"), clipboard >= 0 && clipboard != pad, false, [this, pad]
     {
         board.copyPad (clipboard, pad);
         select (pad);
     });
     if (! board.pads[(size_t) pad].isEmpty())
     {
-        m.addItem ("Export as WAV (trimmed)...", board.sampleOf (pad) != nullptr, false, [this, pad] { exportSound (pad, true); });
-        m.addItem ("Save the original file...", [this, pad] { exportSound (pad, false); });
-        m.addItem ("Show file in Explorer", [this, pad] { board.pads[(size_t) pad].file.revealToUser(); });
+        m.addItem (TRANS ("Export as WAV (trimmed)..."), board.sampleOf (pad) != nullptr, false, [this, pad] { exportSound (pad, true); });
+        m.addItem (TRANS ("Save the original file..."), [this, pad] { exportSound (pad, false); });
+        m.addItem (TRANS ("Show file in Explorer"), [this, pad] { board.pads[(size_t) pad].file.revealToUser(); });
     }
-    m.addItem ("Clear pad...", ! board.pads[(size_t) pad].isEmpty() || board.pads[(size_t) pad].name.isNotEmpty(), false,
+    m.addItem (TRANS ("Clear pad..."), ! board.pads[(size_t) pad].isEmpty() || board.pads[(size_t) pad].name.isNotEmpty(), false,
                [this, pad] { askClear (pad); });
 }
 
@@ -1571,7 +1571,7 @@ void SoundboardView::exportSound (int pad, bool trimmed)
     const auto base = board.defaultName (pad).removeCharacters ("\/:*?\"<>|");
     const auto start = juce::File::getSpecialLocation (juce::File::userDesktopDirectory)
                            .getChildFile (trimmed ? base + ".wav" : base + p.file.getFileExtension());
-    chooser = std::make_unique<juce::FileChooser> (trimmed ? "Export the sound (trimmed)" : "Save the original file", start,
+    chooser = std::make_unique<juce::FileChooser> (trimmed ? TRANS ("Export the sound (trimmed)") : TRANS ("Save the original file"), start,
                                                    trimmed ? juce::String ("*.wav") : "*" + p.file.getFileExtension());
     chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
                               | juce::FileBrowserComponent::warnAboutOverwriting,
@@ -1582,7 +1582,7 @@ void SoundboardView::exportSound (int pad, bool trimmed)
         if (trimmed && ! dest.hasFileExtension ("wav")) dest = dest.withFileExtension ("wav");
         juce::String err;
         if (! board.exportSound (pad, dest, trimmed, err))
-            dialog::message (this, dialog::Kind::warning, "Export failed", err);
+            dialog::message (this, dialog::Kind::warning, TRANS ("Export failed"), err);
     });
 }
 

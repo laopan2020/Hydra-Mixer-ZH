@@ -66,7 +66,7 @@ void fill (juce::ComboBox& box, const juce::StringArray& items, int defaultIndex
 
 juce::String hz (double f)
 {
-    return f >= 1000.0 ? (f >= 10000.0 ? juce::String (juce::roundToInt (f / 1000.0)) : juce::String (f / 1000.0, 1)) + " kHz" : juce::String (juce::roundToInt (f)) + " Hz";
+    return f >= 1000.0 ? (f >= 10000.0 ? juce::String (juce::roundToInt (f / 1000.0)) : juce::String (f / 1000.0, 1)) + " kHz" : juce::String (juce::roundToInt (f)) + TRANS (" Hz");
 }
 
 juce::String shortHz (double f)
@@ -77,13 +77,13 @@ juce::String shortHz (double f)
 juce::String typeName (int type)
 {
     static const char* names[] = { "Bell", "Notch", "Band Pass", "High Cut", "Low Cut", "Low Shelf", "High Shelf" };
-    return names[juce::jlimit (0, 6, type)];
+    return TRANS (names[juce::jlimit (0, 6, type)]);
 }
 
 /** Where measuring happens: here (the mixer's Room Correction window has the wizard) or in the mixer (the plugin). */
 juce::String calibrateFirst (bool here)
 {
-    return here ? juce::String ("Calibrate your speakers first") : juce::String ("Calibrate your speakers in Hydra Mixer first (Tools > Room Correction)");
+    return here ? juce::String (TRANS ("Calibrate your speakers first")) : juce::String (TRANS ("Calibrate your speakers in Hydra Mixer first (Tools > Room Correction)"));
 }
 
 juce::String dot() { return juce::String::fromUTF8 ("  \xc2\xb7  "); }
@@ -94,9 +94,9 @@ juce::String describe (const RoomMeasurement& m)
     juce::String s = m.created.formatted ("%Y-%m-%d %H:%M");
     if (m.output.isNotEmpty())     s << dot() << m.output;
     if (m.microphone.isNotEmpty()) s << dot() << "mic " << m.microphone;
-    s << dot() << (m.numPositions() > 1 ? juce::String (m.numPositions()) + " positions" : juce::String ("1 position"));
-    s << dot() << (m.calibration.empty() ? juce::String ("no mic calibration") : "cal " + juce::String (m.calibration.name));
-    if (m.throughEq) s << dot() << "through the correction";
+    s << dot() << (m.numPositions() > 1 ? juce::String (m.numPositions()) + " positions" : juce::String (TRANS ("1 position")));
+    s << dot() << (m.calibration.empty() ? juce::String (TRANS ("no mic calibration")) : "cal " + juce::String (m.calibration.name));
+    if (m.throughEq) s << dot() << TRANS ("through the correction");
     return s;
 }
 
@@ -104,11 +104,11 @@ juce::String describe (const RoomMeasurement& m)
 juce::String quality (const RoomMeasurement& m)
 {
     if (m.ir.clipped)
-        return "The microphone clipped during this measurement: the result is distorted. Measure again with less level.";
+        return TRANS ("The microphone clipped during this measurement: the result is distorted. Measure again with less level.");
     if (m.ir.capturePeakDb < -45.0)
-        return "The microphone signal was very weak (" + juce::String (juce::roundToInt (m.ir.capturePeakDb)) + " dBFS): the result is noisy.";
+        return TRANS ("The microphone signal was very weak (") + juce::String (juce::roundToInt (m.ir.capturePeakDb)) + TRANS (" dBFS): the result is noisy.");
     if (m.ir.irSnrDb < 35.0)
-        return "Noisy measurement (" + juce::String (juce::roundToInt (m.ir.irSnrDb)) + " dB signal-to-noise): the details may not be reliable.";
+        return TRANS ("Noisy measurement (") + juce::String (juce::roundToInt (m.ir.irSnrDb)) + TRANS (" dB signal-to-noise): the details may not be reliable.");
     return {};
 }
 
@@ -242,7 +242,7 @@ void saveAs (juce::Component* owner, std::unique_ptr<juce::FileChooser>& chooser
         const auto f = fc.getResult();
         if (safe == nullptr || f == juce::File()) return;
         if (! write (f))
-            dialog::message (safe.getComponent(), dialog::Kind::warning, "Cannot save", "Could not write " + f.getFullPathName() + ".");
+            dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Cannot save"), TRANS ("Could not write ") + f.getFullPathName() + ".");
     });
 }
 } // namespace
@@ -319,7 +319,7 @@ void drawSpeakerLayout (juce::Graphics& g, juce::Rectangle<float> area, const La
         g.drawHorizontalLine (juce::roundToInt (px (0.0, y).y), px (x0, 0.0).x, px (x1, 0.0).x);
     g.setColour (theme::textFaint);
     g.setFont (theme::font (10.5f));
-    g.drawText ("grid 50 cm", juce::Rectangle<float> (px (x0, y1).x + 4.0f, px (x0, y1).y - 16.0f, 80.0f, 14.0f), juce::Justification::centredLeft);
+    g.drawText (TRANS ("grid 50 cm"), juce::Rectangle<float> (px (x0, y1).x + 4.0f, px (x0, y1).y - 16.0f, 80.0f, 14.0f), juce::Justification::centredLeft);
 
     const auto L = px (-half, 0.0), R = px (half, 0.0), ideal = px (0.0, apex);
     // The ideal stereo triangle (dashed) and its listening spot.
@@ -442,21 +442,21 @@ void drawSpeakerLayout (juce::Graphics& g, juce::Rectangle<float> area, const La
     if (! summaryArea.isEmpty())
     {
         auto r = summaryArea;
-        juce::String line = "Speakers " + juce::String (lay.spacingM, 2) + " m apart";
+        juce::String line = TRANS ("Speakers ") + juce::String (lay.spacingM, 2) + TRANS (" m apart");
         juce::String second;
         if (main != nullptr)
         {
             const double opening = main->angleR - main->angleL;
-            line << dot() << "listening position " << juce::String (main->distL, 2) << " m / " << juce::String (main->distR, 2) << " m away"
+            line << dot() << TRANS ("listening position ") << juce::String (main->distL, 2) << " m / " << juce::String (main->distR, 2) << TRANS (" m away")
                  << dot() << "angle " << juce::roundToInt (opening) << juce::String::fromUTF8 ("\xc2\xb0 (ideal 60\xc2\xb0)");
             const int off = juce::roundToInt (main->x * 100.0);
-            second = std::abs (off) < 3 ? juce::String ("Centred between the speakers.")
-                                        : juce::String (std::abs (off)) + " cm " + (off > 0 ? "right" : "left") + " of the centre: the "
-                                              + (off > 0 ? "right" : "left") + " speaker arrives "
-                                              + juce::String (std::abs (main->distL - main->distR) / 0.343, 2) + " ms earlier.";
+            second = std::abs (off) < 3 ? juce::String (TRANS ("Centred between the speakers."))
+                                        : juce::String (std::abs (off)) + " cm " + (off > 0 ? "right" : "left") + TRANS (" of the centre: the ")
+                                              + (off > 0 ? "right" : "left") + TRANS (" speaker arrives ")
+                                              + juce::String (std::abs (main->distL - main->distR) / 0.343, 2) + TRANS (" ms earlier.");
         }
         else
-            second = "The microphone positions show up here once they are measured.";
+            second = TRANS ("The microphone positions show up here once they are measured.");
         g.setColour (theme::text);
         g.setFont (theme::font (13.0f, true));
         g.drawText (line, r.removeFromTop (22.0f), juce::Justification::centred, true);
@@ -696,21 +696,21 @@ MeasurementList::MeasurementList (RoomLibrary& l) : lib (l)
     list.setRowHeight (48);
     list.setColour (juce::ListBox::backgroundColourId, juce::Colours::transparentBlack);
     list.setOutlineThickness (0);
-    list.setTooltip ("Saved measurements. Double click to rename, right click for more.");
+    list.setTooltip (TRANS ("Saved measurements. Double click to rename, right click for more."));
     addAndMakeVisible (list);
     for (auto* b : { &importButton, &exportButton, &deleteButton, &loadButton }) addAndMakeVisible (*b);
     addAndMakeVisible (calibrateButton);
-    calibrateButton.setTooltip ("Measures your speakers in the room step by step and makes a new correction (a new measurement).");
+    calibrateButton.setTooltip (TRANS ("Measures your speakers in the room step by step and makes a new correction (a new measurement)."));
     importButton.onClick = [this] { importFile(); };
     exportButton.onClick = [this] { showExportMenu(); };
     deleteButton.onClick = [this] { deleteSelected(); };
     loadButton.onClick = [this] { if (onLoad) onLoad(); };
     calibrateButton.onClick = [this] { if (onCalibrate) onCalibrate(); };
-    importButton.setTooltip ("Adds a measurement file (.hydrameasure) to the library.");
-    exportButton.setTooltip ("Saves the selected measurement: as a measurement file, its frequency response for REW, or its impulse response.");
-    deleteButton.setTooltip ("Deletes the selected measurement from the library.");
-    loadButton.setTooltip ("Makes the output's correction from the selected measurement (with the settings of the Edit page). "
-                           "Analysis and Edit then show this measurement.");
+    importButton.setTooltip (TRANS ("Adds a measurement file (.hydrameasure) to the library."));
+    exportButton.setTooltip (TRANS ("Saves the selected measurement: as a measurement file, its frequency response for REW, or its impulse response."));
+    deleteButton.setTooltip (TRANS ("Deletes the selected measurement from the library."));
+    loadButton.setTooltip (TRANS ("Makes the output's correction from the selected measurement (with the settings of the Edit page). ") +
+                           TRANS ("Analysis and Edit then show this measurement."));
     lib.addListener (this);
     libraryChanged();
 }
@@ -725,7 +725,7 @@ void MeasurementList::libraryChanged()
     const bool has = lib.current() != nullptr;
     for (auto* b : { &exportButton, &deleteButton }) b->setEnabled (has);
     const bool isLoaded = has && lib.current() == lib.loaded();
-    loadButton.setButtonText (isLoaded ? "Loaded" : "Load");
+    loadButton.setButtonText (isLoaded ? TRANS ("Loaded") : TRANS ("Load"));
     loadButton.setEnabled (has && ! isLoaded);
     list.repaint();
     repaint();
@@ -743,15 +743,15 @@ void MeasurementList::listBoxItemClicked (int row, const juce::MouseEvent& e)
     auto* m = lib.items()[(size_t) row].get();
     juce::Component::SafePointer<MeasurementList> safe (this);
     juce::PopupMenu menu;
-    menu.addItem ("Rename", [safe, row] { if (safe != nullptr) safe->startRename (row); });
+    menu.addItem (TRANS ("Rename"), [safe, row] { if (safe != nullptr) safe->startRename (row); });
     juce::PopupMenu cal;
-    cal.addItem ("None (flat microphone)", true, m->calibration.empty(), [safe, m] { if (safe != nullptr) safe->lib.setCalibration (m, {}); });
+    cal.addItem (TRANS ("None (flat microphone)"), true, m->calibration.empty(), [safe, m] { if (safe != nullptr) safe->lib.setCalibration (m, {}); });
     for (auto& c : calibrations::all())
         cal.addItem (juce::String (c.name), true, c.name == m->calibration.name && ! m->calibration.empty(),
                      [safe, m, c] { if (safe != nullptr) safe->lib.setCalibration (m, c); });
-    menu.addSubMenu ("Mic calibration", cal);
+    menu.addSubMenu (TRANS ("Mic calibration"), cal);
     menu.addSeparator();
-    menu.addItem ("Delete", [safe] { if (safe != nullptr) safe->deleteSelected(); });
+    menu.addItem (TRANS ("Delete"), [safe] { if (safe != nullptr) safe->deleteSelected(); });
     menu.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
 }
 
@@ -780,16 +780,16 @@ void MeasurementList::showExportMenu()
     if (m == nullptr) return;
     juce::Component::SafePointer<MeasurementList> safe (this);
     juce::PopupMenu menu;
-    menu.addItem ("Measurement file (.hydrameasure)...", [safe, m = *m]
+    menu.addItem (TRANS ("Measurement file (.hydrameasure)..."), [safe, m = *m]
     {
         if (safe != nullptr)
-            saveAs (safe.getComponent(), safe->chooser, "Export measurement", m.name, juce::String ("*") + measurements::kExtension,
+            saveAs (safe.getComponent(), safe->chooser, TRANS ("Export measurement"), m.name, juce::String ("*") + measurements::kExtension,
                     [m] (const juce::File& f) { return measurements::save (m, f.withFileExtension (measurements::kExtension)); });
     });
     for (int k = 0; k < m->sides(); ++k)
     {
         const auto& side = *m->side (k);
-        const juce::String which = m->sides() == 1 ? juce::String() : k == 0 ? juce::String (" - left") : juce::String (" - right");
+        const juce::String which = m->sides() == 1 ? juce::String() : k == 0 ? juce::String (TRANS (" - left")) : juce::String (TRANS (" - right"));
         const auto base = m->name + (m->sides() == 1 ? juce::String() : k == 0 ? juce::String (" L") : juce::String (" R"));
         menu.addItem ("Frequency response" + which + " (.txt, for REW)...", side.analysed, false, [safe, m = side, base]
         {
@@ -812,7 +812,7 @@ void MeasurementList::deleteSelected()
     auto* m = lib.current();
     if (m == nullptr) return;
     juce::Component::SafePointer<MeasurementList> safe (this);
-    dialog::confirm (this, dialog::Kind::danger, "Delete measurement?", "\"" + m->name + "\" is removed from the library.", "Delete", [safe, m]
+    dialog::confirm (this, dialog::Kind::danger, TRANS ("Delete measurement?"), "\"" + m->name + TRANS ("\" is removed from the library."), TRANS ("Delete"), [safe, m]
     {
         if (safe != nullptr) safe->lib.remove (m);
     });
@@ -889,7 +889,7 @@ void MeasurementList::paintListBoxItem (int row, juce::Graphics& g, int w, int h
     g.setFont (theme::font (11.5f));
     juce::String info = m.created.formatted ("%Y-%m-%d %H:%M");
     if (m.numPositions() > 1) info << dot() << m.numPositions() << " positions";
-    if (m.throughEq) info << dot() << "through correction";
+    if (m.throughEq) info << dot() << TRANS ("through correction");
     if (! m.calibration.empty()) info << dot() << "cal";
     g.drawText (info, r, juce::Justification::centredLeft, true);
 }
@@ -902,7 +902,7 @@ void MeasurementList::paint (juce::Graphics& g)
     auto title = r.removeFromTop (22);
     g.setColour (theme::text);
     g.setFont (theme::font (15.0f, true));
-    g.drawText ("Measurements", title, juce::Justification::centredLeft);
+    g.drawText (TRANS ("Measurements"), title, juce::Justification::centredLeft);
     g.setColour (theme::textFaint);
     g.setFont (theme::font (12.0f));
     if (lib.size() > 0) g.drawText (juce::String (lib.size()), title, juce::Justification::centredRight);
@@ -910,9 +910,9 @@ void MeasurementList::paint (juce::Graphics& g)
     {
         g.setColour (theme::textDim);
         g.setFont (theme::font (13.0f));
-        g.drawFittedText (onCalibrate != nullptr ? "No measurements yet.\n\n\"Calibrate speakers\" measures your room step by step and keeps the measurement here."
-                                                 : "No measurements yet.\n\nMeasure your speakers in Hydra Mixer (Tools > Room Correction > Calibrate): "
-                                                   "its measurements show up here.",
+        g.drawFittedText (onCalibrate != nullptr ? TRANS ("No measurements yet.\n\n\"Calibrate speakers\" measures your room step by step and keeps the measurement here.")
+                                                 : TRANS ("No measurements yet.\n\nMeasure your speakers in Hydra Mixer (Tools > Room Correction > Calibrate): ") +
+                                                   TRANS ("its measurements show up here."),
                           emptyArea, juce::Justification::centredTop, 6);
     }
 }
@@ -947,13 +947,13 @@ PoolList::PoolList (juce::String app) : madeIn (std::move (app))
     list.setRowHeight (48);
     list.setColour (juce::ListBox::backgroundColourId, juce::Colours::transparentBlack);
     list.setOutlineThickness (0);
-    list.setTooltip ("Corrections made in Hydra Mixer or in the Room Correction plugin, shared by both. "
-                     "Double click to rename, right click for more.");
+    list.setTooltip (TRANS ("Corrections made in Hydra Mixer or in the Room Correction plugin, shared by both. ") +
+                     TRANS ("Double click to rename, right click for more."));
     addAndMakeVisible (list);
     for (auto* b : { &useButton, &deleteButton }) addAndMakeVisible (*b);
-    useButton.setTooltip ("Puts the selected correction here. It stays linked: when it is changed (here, in the other app or "
-                          "in another plugin instance), this follows.");
-    deleteButton.setTooltip ("Removes the selected correction from the saved ones. Where it is in use, it stays active (unlinked).");
+    useButton.setTooltip (TRANS ("Puts the selected correction here. It stays linked: when it is changed (here, in the other app or ") +
+                          TRANS ("in another plugin instance), this follows."));
+    deleteButton.setTooltip (TRANS ("Removes the selected correction from the saved ones. Where it is in use, it stays active (unlinked)."));
     useButton.onClick = [this] { useSelected(); };
     deleteButton.onClick = [this] { deleteSelected(); };
     refresh (true);
@@ -1010,7 +1010,7 @@ void PoolList::updateButtons()
 {
     const auto* e = selectedEntry();
     const bool inUse = e != nullptr && target != nullptr && target->getProfile().poolId == e->id;
-    useButton.setButtonText (inUse ? "In use" : "Use");
+    useButton.setButtonText (inUse ? TRANS ("In use") : TRANS ("Use"));
     useButton.setEnabled (e != nullptr && target != nullptr && ! inUse);
     deleteButton.setEnabled (e != nullptr);
 }
@@ -1031,9 +1031,9 @@ void PoolList::deleteSelected()
     const auto* e = selectedEntry();
     if (e == nullptr) return;
     juce::Component::SafePointer<PoolList> safe (this);
-    dialog::confirm (this, dialog::Kind::danger, "Delete correction?",
-                     "\"" + e->profile.name + "\" is removed from the saved corrections (Hydra Mixer and plugin). Where it is in use, "
-                     "it stays active but is no longer linked.", "Delete", [safe, id = e->id]
+    dialog::confirm (this, dialog::Kind::danger, TRANS ("Delete correction?"),
+                     "\"" + e->profile.name + TRANS ("\" is removed from the saved corrections (Hydra Mixer and plugin). Where it is in use, ") +
+                     TRANS ("it stays active but is no longer linked."), TRANS ("Delete"), [safe, id = e->id]
     {
         if (safe == nullptr) return;
         pool::remove (id);
@@ -1047,9 +1047,9 @@ void PoolList::listBoxItemClicked (int row, const juce::MouseEvent& e)
     list.selectRow (row);
     juce::Component::SafePointer<PoolList> safe (this);
     juce::PopupMenu menu;
-    menu.addItem ("Use here", target != nullptr, false, [safe] { if (safe != nullptr) safe->useSelected(); });
-    menu.addItem ("Rename", [safe, row] { if (safe != nullptr) safe->startRename (row); });
-    menu.addItem ("Duplicate", [safe, entry = entries[(size_t) row]]
+    menu.addItem (TRANS ("Use here"), target != nullptr, false, [safe] { if (safe != nullptr) safe->useSelected(); });
+    menu.addItem (TRANS ("Rename"), [safe, row] { if (safe != nullptr) safe->startRename (row); });
+    menu.addItem (TRANS ("Duplicate"), [safe, entry = entries[(size_t) row]]
     {
         if (safe == nullptr) return;
         auto p = entry.profile;
@@ -1059,7 +1059,7 @@ void PoolList::listBoxItemClicked (int row, const juce::MouseEvent& e)
         safe->refresh (true);
     });
     menu.addSeparator();
-    menu.addItem ("Delete", [safe] { if (safe != nullptr) safe->deleteSelected(); });
+    menu.addItem (TRANS ("Delete"), [safe] { if (safe != nullptr) safe->deleteSelected(); });
     menu.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
 }
 
@@ -1127,11 +1127,11 @@ void PoolList::paintListBoxItem (int row, juce::Graphics& g, int w, int h, bool 
         g.setColour (c);
         g.drawText (text, b, juce::Justification::centred);
     };
-    if (target != nullptr && target->getProfile().poolId == e.id) pill ("in use", theme::good);
+    if (target != nullptr && target->getProfile().poolId == e.id) pill (TRANS ("in use"), theme::good);
     if (e.profile.separate) pill ("L + R", theme::accentVirt);
     g.setColour (selected ? theme::text : theme::text.withAlpha (0.9f));
     g.setFont (theme::font (13.5f, true));
-    g.drawText (e.profile.name.isNotEmpty() ? e.profile.name : juce::String ("Unnamed"), top, juce::Justification::centredLeft, true);
+    g.drawText (e.profile.name.isNotEmpty() ? e.profile.name : juce::String (TRANS ("Unnamed")), top, juce::Justification::centredLeft, true);
     g.setColour (theme::textFaint);
     g.setFont (theme::font (11.5f));
     const int bands = (int) e.profile.bands.size() + (e.profile.separate ? (int) e.profile.right.bands.size() : 0);
@@ -1149,7 +1149,7 @@ void PoolList::paint (juce::Graphics& g)
     auto title = r.removeFromTop (22);
     g.setColour (theme::text);
     g.setFont (theme::font (15.0f, true));
-    g.drawText ("Saved corrections", title, juce::Justification::centredLeft);
+    g.drawText (TRANS ("Saved corrections"), title, juce::Justification::centredLeft);
     g.setColour (theme::textFaint);
     g.setFont (theme::font (12.0f));
     if (! entries.empty()) g.drawText (juce::String ((int) entries.size()), title, juce::Justification::centredRight);
@@ -1157,7 +1157,7 @@ void PoolList::paint (juce::Graphics& g)
     {
         g.setColour (theme::textDim);
         g.setFont (theme::font (13.0f));
-        g.drawFittedText ("No corrections yet", emptyArea, juce::Justification::centredTop, 1);
+        g.drawFittedText (TRANS ("No corrections yet"), emptyArea, juce::Justification::centredTop, 1);
     }
 }
 
@@ -1271,7 +1271,7 @@ private:
             g.strokePath (p, juce::PathStrokeType (w, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         };
 
-        std::vector<std::pair<juce::String, juce::Colour>> legend { { "Response", theme::accentIn } };
+        std::vector<std::pair<juce::String, juce::Colour>> legend { { TRANS ("Response"), theme::accentIn } };
         if (! a.positionDb.empty())   // multi-point: every position thin, the average on top
         {
             for (auto& pos : a.positionDb)
@@ -1299,7 +1299,7 @@ private:
             auto near = room::smooth (a.nearDb, sm > 0.0 ? sm : 24.0);
             for (auto& x : near) x += count > 0 ? sum / count : -ref;
             stroke (curve (a.freqs, near, juce::jmax (fLo, RoomMeasurement::kNearSweepStartHz * 1.5), fHi, fx, fy), theme::accentVirt.withAlpha (0.8f), 1.4f);
-            legend.push_back ({ "Speaker alone (near field)", theme::accentVirt });
+            legend.push_back ({ TRANS ("Speaker alone (near field)"), theme::accentVirt });
         }
         // The response with a soft fill down to the bottom.
         auto main = curve (a.freqs, smoothed, fLo, fHi, fx, fy);
@@ -1325,7 +1325,7 @@ private:
             if (i < 6)
                 g.drawText (hz (r.freq), juce::Rectangle<float> (x - 30.0f, y - 21.0f, 60.0f, 13.0f), juce::Justification::centred);
         }
-        if (! a.resonances.empty()) legend.push_back ({ "Room resonance", theme::mute });
+        if (! a.resonances.empty()) legend.push_back ({ TRANS ("Room resonance"), theme::mute });
 
         if (plot.contains (hover))
         {
@@ -1345,9 +1345,9 @@ private:
         const auto lay = m != nullptr ? room::locate (m->geometry) : room::Layout();
         if (! lay.valid)
             return empty (g, m != nullptr && ! m->geometry.empty()
-                                 ? "The distance between the speakers is missing: the other speaker was not heard in the near-field step."
-                                 : "Measured without the near-field step, so the positions are unknown.\nCalibrate again with the near-field "
-                                   "step (left and right separately) to see where speakers and microphone stand.");
+                                 ? TRANS ("The distance between the speakers is missing: the other speaker was not heard in the near-field step.")
+                                 : TRANS ("Measured without the near-field step, so the positions are unknown.\nCalibrate again with the near-field ") +
+                                   TRANS ("step (left and right separately) to see where speakers and microphone stand."));
         LayoutPicture pic;
         pic.layout = &lay;
         drawSpeakerLayout (g, getLocalBounds().toFloat().reduced (20.0f, 16.0f), pic);
@@ -1357,9 +1357,9 @@ private:
     {
         const auto& a = m.analysis;
         const int slices = (int) a.waterfall.size();
-        if (slices < 2) return empty (g, "No waterfall data.");
+        if (slices < 2) return empty (g, TRANS ("No waterfall data."));
         const double lo = juce::jmax (page.wfLo, a.sweepStartHz), hi = juce::jmin (page.wfHi, a.sweepEndHz);
-        if (hi <= lo * 1.05) return empty (g, "The chosen range lies outside the measured sweep.");
+        if (hi <= lo * 1.05) return empty (g, TRANS ("The chosen range lies outside the measured sweep."));
         constexpr double top = 3.0, floorDb = -45.0;
 
         const auto area = getLocalBounds().toFloat().withTrimmedLeft (52.0f).withTrimmedRight (70.0f).withTrimmedTop (24.0f).withTrimmedBottom (30.0f);
@@ -1461,7 +1461,7 @@ private:
             auto col = juce::Rectangle<float> (x, plot.getY(), slot, plot.getHeight()).reduced (slot * 0.22f, 0.0f);
             g.setColour (theme::textDim);
             g.setFont (theme::font (12.0f, true));
-            g.drawText (shortHz (d.centreHz) + " Hz", juce::Rectangle<float> (x, plot.getBottom() + 6.0f, slot, 16.0f), juce::Justification::centred);
+            g.drawText (shortHz (d.centreHz) + TRANS (" Hz"), juce::Rectangle<float> (x, plot.getBottom() + 6.0f, slot, 16.0f), juce::Justification::centred);
 
             const double t = d.t20 > 0.0 ? d.t20 : d.t30;
             if (t <= 0.0)
@@ -1484,8 +1484,8 @@ private:
             g.drawText (juce::String (t, 2) + " s", juce::Rectangle<float> (x, bar.getY() - 18.0f, slot, 16.0f), juce::Justification::centred);
         }
         drawLegend (g, getLocalBounds().withTrimmedRight (16).removeFromTop (34),
-                    { { "Reverberation time (T20)", theme::accentIn }, { "Early decay (EDT)", theme::warn },
-                      { "Typical 0.2 - 0.5 s", theme::good.withAlpha (0.3f) } });
+                    { { TRANS ("Reverberation time (T20)"), theme::accentIn }, { TRANS ("Early decay (EDT)"), theme::warn },
+                      { TRANS ("Typical 0.2 - 0.5 s"), theme::good.withAlpha (0.3f) } });
     }
 
     void paintImpulse (juce::Graphics& g, const RoomMeasurement& m)
@@ -1567,7 +1567,7 @@ AnalysisPage::AnalysisPage (RoomLibrary& l) : lib (l)
     addAndMakeVisible (viewOption);
     addAndMakeVisible (compareBox);
     viewOption.onChange = [this] { chart->repaint(); };
-    compareBox.setTooltip ("Shows a second measurement in the response, e.g. before / after a correction, or the other speaker.");
+    compareBox.setTooltip (TRANS ("Shows a second measurement in the response, e.g. before / after a correction, or the other speaker."));
     compareBox.onChange = [this]
     {
         const int i = compareBox.getSelectedId() - 2;
@@ -1586,13 +1586,13 @@ AnalysisPage::AnalysisPage (RoomLibrary& l) : lib (l)
         box.setTooltip (tip);
         box.onChange = [this, &box] { waterfallSettingChanged (box); };
     };
-    wfBox (wfLowBox, kWfLows, false, wfLo, "Lowest frequency of the waterfall: choose or type a value (e.g. 25, 40 Hz).");
-    wfBox (wfHighBox, kWfHighs, false, wfHi, "Highest frequency of the waterfall: choose or type a value (e.g. 800, 2.5k).");
-    wfBox (wfLengthBox, kWfLengths, true, lib.getWaterfallMs(), "How long after the direct sound the waterfall reaches (up to "
-                                                                + msText (kWfMaxMs) + "): choose or type a value (e.g. 150 ms, 0.6 s).");
+    wfBox (wfLowBox, kWfLows, false, wfLo, TRANS ("Lowest frequency of the waterfall: choose or type a value (e.g. 25, 40 Hz)."));
+    wfBox (wfHighBox, kWfHighs, false, wfHi, TRANS ("Highest frequency of the waterfall: choose or type a value (e.g. 800, 2.5k)."));
+    wfBox (wfLengthBox, kWfLengths, true, lib.getWaterfallMs(), TRANS ("How long after the direct sound the waterfall reaches (up to ")
+                                                                + msText (kWfMaxMs) + TRANS ("): choose or type a value (e.g. 150 ms, 0.6 s)."));
 
     addAndMakeVisible (exportButton);
-    exportButton.setTooltip ("Saves the chart as an image, or its data (response for REW, waterfall as CSV).");
+    exportButton.setTooltip (TRANS ("Saves the chart as an image, or its data (response for REW, waterfall as CSV)."));
     exportButton.onClick = [this] { showExportMenu(); };
     addChildComponent (calibrateButton);
     accent (calibrateButton);
@@ -1633,7 +1633,7 @@ void AnalysisPage::refreshCompareBox()
 {
     if (lib.indexOf (comparePtr) < 0 || comparePtr == lib.loaded()) comparePtr = nullptr;
     compareBox.clear (juce::dontSendNotification);
-    compareBox.addItem ("Compare: none", 1);
+    compareBox.addItem (TRANS ("Compare: none"), 1);
     for (int i = 0; i < lib.size(); ++i)
         if (lib.items()[(size_t) i].get() != lib.loaded()) compareBox.addItem ("Compare: " + lib.items()[(size_t) i]->name, i + 2);
     compareBox.setSelectedId (comparePtr != nullptr ? lib.indexOf (comparePtr) + 2 : 1, juce::dontSendNotification);
@@ -1652,20 +1652,20 @@ void AnalysisPage::setMode (Mode m)
     {
         if (m == Mode::response)
         {
-            fill (viewOption, { "1/3 octave", "1/6 octave", "1/12 octave", "1/24 octave", "No smoothing" }, 2);
-            viewOption.setTooltip ("Smoothing of the response: less detail shows the overall balance, more detail the room's peaks and dips.");
+            fill (viewOption, { TRANS ("1/3 octave"), TRANS ("1/6 octave"), TRANS ("1/12 octave"), TRANS ("1/24 octave"), TRANS ("No smoothing") }, 2);
+            viewOption.setTooltip (TRANS ("Smoothing of the response: less detail shows the overall balance, more detail the room's peaks and dips."));
         }
         else if (m == Mode::impulse)
         {
-            fill (viewOption, { "50 ms", "100 ms", "300 ms", "1 s" }, 2);
-            viewOption.setTooltip ("Time span shown.");
+            fill (viewOption, { TRANS ("50 ms"), TRANS ("100 ms"), TRANS ("300 ms"), "1 s" }, 2);
+            viewOption.setTooltip (TRANS ("Time span shown."));
         }
     }
     const bool has = lib.loaded() != nullptr;
     viewOption.setVisible (has && (m == Mode::response || m == Mode::impulse));
     compareBox.setVisible (has && m == Mode::response && lib.size() > 1);
     for (auto* b : { &wfLowBox, &wfHighBox, &wfLengthBox }) b->setVisible (has && m == Mode::waterfall);
-    chart->setTooltip (m == Mode::waterfall ? "Drag to tilt the view, double click to reset." : juce::String());
+    chart->setTooltip (m == Mode::waterfall ? TRANS ("Drag to tilt the view, double click to reset.") : juce::String());
     resized();
     repaint();
     chart->repaint();
@@ -1720,10 +1720,10 @@ void AnalysisPage::showExportMenu()
         saveAs (safe.getComponent(), safe->chooser, "Export frequency response", m.name, "*.txt",
                 [m, sm] (const juce::File& f) { return measurements::exportResponse (m, f.withFileExtension (".txt"), sm); });
     });
-    menu.addItem ("Waterfall (.csv)...", [safe, m = *m]
+    menu.addItem (TRANS ("Waterfall (.csv)..."), [safe, m = *m]
     {
         if (safe != nullptr)
-            saveAs (safe.getComponent(), safe->chooser, "Export waterfall", m.name, "*.csv",
+            saveAs (safe.getComponent(), safe->chooser, TRANS ("Export waterfall"), m.name, "*.csv",
                     [m] (const juce::File& f) { return measurements::exportWaterfall (m, f.withFileExtension (".csv")); });
     });
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&exportButton).withMinimumWidth (260));
@@ -1734,35 +1734,35 @@ juce::AttributedString AnalysisPage::explanation() const
     juce::AttributedString s;
     s.setLineSpacing (3.0f);
     const char* titles[] = { "Frequency response", "Waterfall", "Decay time", "Impulse", "Speakers and microphone" };
-    addPara (s, juce::String (titles[(int) mode]) + "\n", theme::text, true, 14.5f);
+    addPara (s, TRANS (titles[(int) mode]) + "\n", theme::text, true, 14.5f);
     switch (mode)
     {
         case Mode::response:
-            addPara (s, "How loud each frequency arrives at the listening position, relative to the average. The red markers are room "
-                        "resonances: bass notes the room makes louder and lets ring. Dips are mostly reflections cancelling the "
-                        "sound; an EQ can't fill them.");
+            addPara (s, TRANS ("How loud each frequency arrives at the listening position, relative to the average. The red markers are room ") +
+                        TRANS ("resonances: bass notes the room makes louder and lets ring. Dips are mostly reflections cancelling the ") +
+                        TRANS ("sound; an EQ can't fill them."));
             if (auto* m = shown(); m != nullptr && m->numPositions() > 1)
-                addPara (s, " The thin grey lines are the single microphone positions, the bright line their average.");
+                addPara (s, TRANS (" The thin grey lines are the single microphone positions, the bright line their average."));
             break;
         case Mode::waterfall:
-            addPara (s, "How the sound dies away after it stops: from the back (0 ms) to the front (later). Ridges that reach far to "
-                        "the front are frequencies that keep ringing; they make bass boomy and blur it. Drag to tilt the view.");
+            addPara (s, TRANS ("How the sound dies away after it stops: from the back (0 ms) to the front (later). Ridges that reach far to ") +
+                        TRANS ("the front are frequencies that keep ringing; they make bass boomy and blur it. Drag to tilt the view."));
             break;
         case Mode::decay:
-            addPara (s, "How long the room needs to get 60 dB quieter, per octave. Small rooms and studios sit around 0.2 - 0.5 s. "
-                        "Much longer bars in the bass mean boomy bass; acoustic treatment (bass traps) helps there, an EQ only partly.");
+            addPara (s, TRANS ("How long the room needs to get 60 dB quieter, per octave. Small rooms and studios sit around 0.2 - 0.5 s. ") +
+                        TRANS ("Much longer bars in the bass mean boomy bass; acoustic treatment (bass traps) helps there, an EQ only partly."));
             break;
         case Mode::positions:
-            addPara (s, "Seen from above, to scale, worked out from the sound's travel time: the speakers, the listening position "
-                        "(white) with its distance and angle to each speaker, and every other microphone position (green). The "
-                        "dashed triangle is the ideal: both speakers at the same distance, 60 degrees apart. A position off the "
-                        "centre line makes one speaker arrive earlier and pulls the stereo image to its side.");
+            addPara (s, TRANS ("Seen from above, to scale, worked out from the sound's travel time: the speakers, the listening position ") +
+                        TRANS ("(white) with its distance and angle to each speaker, and every other microphone position (green). The ") +
+                        TRANS ("dashed triangle is the ideal: both speakers at the same distance, 60 degrees apart. A position off the ") +
+                        TRANS ("centre line makes one speaker arrive earlier and pulls the stereo image to its side."));
             break;
         case Mode::impulse:
-            addPara (s, "The sound's energy over time. 0 ms is the direct sound from the speaker; spikes after it are reflections from "
-                        "walls, desk and ceiling. Strong spikes in the first 20 ms smear the stereo image.");
+            addPara (s, TRANS ("The sound's energy over time. 0 ms is the direct sound from the speaker; spikes after it are reflections from ") +
+                        TRANS ("walls, desk and ceiling. Strong spikes in the first 20 ms smear the stereo image."));
             if (auto* m = shown())
-                addPara (s, " The sound reached the microphone " + juce::String (m->ir.latencyMs, 1) + " ms after it left the output (device latency + distance).");
+                addPara (s, TRANS (" The sound reached the microphone ") + juce::String (m->ir.latencyMs, 1) + TRANS (" ms after it left the output (device latency + distance)."));
             break;
     }
     return s;
@@ -1777,12 +1777,12 @@ void AnalysisPage::paint (juce::Graphics& g)
         auto r = emptyArea;
         g.setColour (theme::text);
         g.setFont (theme::font (22.0f, true));
-        g.drawText (lib.size() == 0 ? "No measurement yet" : "No measurement loaded", r.removeFromTop (34), juce::Justification::centred);
+        g.drawText (lib.size() == 0 ? TRANS ("No measurement yet") : TRANS ("No measurement loaded"), r.removeFromTop (34), juce::Justification::centred);
         g.setColour (theme::textDim);
         g.setFont (theme::font (14.0f));
-        g.drawFittedText (lib.size() == 0 ? calibrateFirst (onCalibrate != nullptr) + ": the wizard measures your room step by step. The "
-                                            "measurement then shows up here in detail."
-                                          : "Select a measurement in the list on the Correction page and click \"Load\".", r.removeFromTop (60), juce::Justification::centredTop, 3);
+        g.drawFittedText (lib.size() == 0 ? calibrateFirst (onCalibrate != nullptr) + TRANS (": the wizard measures your room step by step. The ") +
+                                            TRANS ("measurement then shows up here in detail.")
+                                          : TRANS ("Select a measurement in the list on the Correction page and click \"Load\"."), r.removeFromTop (60), juce::Justification::centredTop, 3);
         return;
     }
 
@@ -1796,33 +1796,33 @@ void AnalysisPage::paint (juce::Graphics& g)
         const auto& a = m->analysis;
         if (! m->analysed)
         {
-            for (auto* label : { "Signal-to-noise", "Reverberation time", "Strongest room mode", "Microphone level" })
+            for (auto* label : { "Signal-to-noise", TRANS ("Reverberation time"), TRANS ("Strongest room mode"), TRANS ("Microphone level") })
                 drawTile (g, next(), label, "...", theme::textFaint, "analysing");
         }
         else
         {
             const double snr = m->ir.irSnrDb;
             drawTile (g, next(), "Signal-to-noise", juce::String (juce::roundToInt (snr)) + " dB", snr >= 35.0 ? theme::good : theme::warn,
-                      snr >= 35.0 ? "clean measurement" : "noisy: details may vary");
+                      snr >= 35.0 ? TRANS ("clean measurement") : TRANS ("noisy: details may vary"));
             double sum = 0.0;
             int n = 0;
             for (auto& d : a.decay)
                 if (d.centreHz >= 120.0 && d.centreHz <= 4500.0 && (d.t20 > 0.0 || d.t30 > 0.0)) { sum += d.t20 > 0.0 ? d.t20 : d.t30; ++n; }
             const double rt = n > 0 ? sum / n : -1.0;
-            drawTile (g, next(), "Reverberation time (RT60)", rt > 0.0 ? juce::String (rt, 2) + " s" : juce::String ("-"),
-                      rt > 0.6 ? theme::warn : theme::text, "125 Hz - 4 kHz, typical 0.2 - 0.5 s");
+            drawTile (g, next(), TRANS ("Reverberation time (RT60)"), rt > 0.0 ? juce::String (rt, 2) + " s" : juce::String ("-"),
+                      rt > 0.6 ? theme::warn : theme::text, TRANS ("125 Hz - 4 kHz, typical 0.2 - 0.5 s"));
             if (a.resonances.empty())
-                drawTile (g, next(), "Strongest room mode", "none", theme::good, "nothing above 3 dB below 400 Hz");
+                drawTile (g, next(), TRANS ("Strongest room mode"), "none", theme::good, TRANS ("nothing above 3 dB below 400 Hz"));
             else
             {
                 const auto& r0 = a.resonances.front();
-                drawTile (g, next(), "Strongest room mode", hz (r0.freq), r0.excessDb > 6.0 ? theme::mute : theme::warn,
-                          "+" + juce::String (r0.excessDb, 1) + " dB, rings " + juce::String (juce::roundToInt (r0.ringMs)) + " ms");
+                drawTile (g, next(), TRANS ("Strongest room mode"), hz (r0.freq), r0.excessDb > 6.0 ? theme::mute : theme::warn,
+                          "+" + juce::String (r0.excessDb, 1) + TRANS (" dB, rings ") + juce::String (juce::roundToInt (r0.ringMs)) + " ms");
             }
             const double pk = m->ir.capturePeakDb;
-            drawTile (g, next(), "Microphone level", juce::String (pk, 1) + " dBFS",
+            drawTile (g, next(), TRANS ("Microphone level"), juce::String (pk, 1) + " dBFS",
                       m->ir.clipped ? theme::mute : pk < -45.0 ? theme::warn : theme::text,
-                      m->ir.clipped ? "clipped!" : pk < -45.0 ? "very weak" : "peak during the sweep");
+                      m->ir.clipped ? "clipped!" : pk < -45.0 ? TRANS ("very weak") : TRANS ("peak during the sweep"));
         }
         const auto warn = quality (*m);
         if (warn.isNotEmpty())
@@ -1842,7 +1842,7 @@ void AnalysisPage::paint (juce::Graphics& g)
                                    { &wfLengthBox, "Decay shown" } })
         {
             const int w = box == &wfHighBox ? 24 : 104;
-            g.drawText (label, box->getX() - w - 6, box->getY(), w, box->getHeight(), juce::Justification::centredRight);
+            g.drawText (TRANS (label), box->getX() - w - 6, box->getY(), w, box->getHeight(), juce::Justification::centredRight);
         }
     }
 
@@ -1855,13 +1855,13 @@ void AnalysisPage::paint (juce::Graphics& g)
         auto r = resonanceArea.reduced (kPad, 12);
         g.setColour (theme::text);
         g.setFont (theme::font (14.5f, true));
-        g.drawText ("Room resonances", r.removeFromTop (22), juce::Justification::centredLeft);
+        g.drawText (TRANS ("Room resonances"), r.removeFromTop (22), juce::Justification::centredLeft);
         r.removeFromTop (4);
         const auto& res = m->analysis.resonances;
         if (! m->analysed || res.empty())
         {
             g.setColour (m->analysed ? theme::good : theme::textFaint);
-            g.drawFittedText (m->analysed ? "None above 3 dB below 400 Hz: the bass is even." : "Analysing...", r, juce::Justification::topLeft, 3);
+            g.drawFittedText (m->analysed ? TRANS ("None above 3 dB below 400 Hz: the bass is even.") : "Analysing...", r, juce::Justification::topLeft, 3);
             return;
         }
         const int cols[] = { 0, 70, 132 };
@@ -1869,7 +1869,7 @@ void AnalysisPage::paint (juce::Graphics& g)
         g.setFont (theme::font (11.0f));
         auto head = r.removeFromTop (18);
         const char* heads[] = { "Frequency", "Peak", "Rings for" };
-        for (int c = 0; c < 3; ++c) g.drawText (heads[c], head.getX() + cols[c], head.getY(), 70, 18, juce::Justification::centredLeft);
+        for (int c = 0; c < 3; ++c) g.drawText (TRANS (heads[c]), head.getX() + cols[c], head.getY(), 70, 18, juce::Justification::centredLeft);
         const double span = m->analysis.waterfallMs.empty() ? 300.0 : juce::jmax (1.0, m->analysis.waterfallMs.back());
         const int rows = juce::jmin ((int) res.size(), r.getHeight() / 24);
         for (int i = 0; i < rows; ++i)
@@ -1975,7 +1975,7 @@ public:
         {
             g.setColour (theme::textDim);
             g.setFont (theme::font (15.0f));
-            g.drawText ("Analysing the measurement...", getLocalBounds(), juce::Justification::centred);
+            g.drawText (TRANS ("Analysing the measurement..."), getLocalBounds(), juce::Justification::centred);
             return;
         }
         const auto& a = m->analysis;
@@ -2078,24 +2078,24 @@ public:
             const double f = lo * std::pow (hi / lo, (double) ((hover.x - plot.getX()) / plot.getWidth()));
             juce::String t = hz (f) + "   before " + juce::String (room::valueAt (a.freqs, before, f), 1) + " dB";
             if (designed)
-                t << "   correction " << juce::String (room::valueAt (a.freqs, eq.eqDb, f), 1) << " dB   after "
+                t << "   correction " << juce::String (room::valueAt (a.freqs, eq.eqDb, f), 1) << TRANS (" dB   after ")
                   << juce::String (room::valueAt (a.freqs, eq.correctedDb, f), 1) << " dB";
             drawReadout (g, plot, hover.x, t);
         }
         g.restoreState();
 
-        std::vector<std::pair<juce::String, juce::Colour>> legend { { "Before", theme::textDim } };
+        std::vector<std::pair<juce::String, juce::Colour>> legend { { TRANS ("Before"), theme::textDim } };
         if (designed)
         {
-            legend.push_back ({ "After", theme::good });
-            legend.push_back ({ "Correction", theme::warn });
-            legend.push_back ({ "Target", theme::text.withAlpha (0.55f) });
-            if (eq.usedNear) legend.push_back ({ "Speaker (near field)", theme::accentVirt });
+            legend.push_back ({ TRANS ("After"), theme::good });
+            legend.push_back ({ TRANS ("Correction"), theme::warn });
+            legend.push_back ({ TRANS ("Target"), theme::text.withAlpha (0.55f) });
+            if (eq.usedNear) legend.push_back ({ TRANS ("Speaker (near field)"), theme::accentVirt });
         }
         drawLegend (g, getLocalBounds().withTrimmedRight (16).removeFromTop (34), legend);
         g.setColour (theme::text);
         g.setFont (theme::font (14.0f, true));
-        g.drawText (m->speakers == 1 ? "Left speaker" : m->speakers == 2 ? "Right speaker" : "Both speakers",
+        g.drawText (m->speakers == 1 ? TRANS ("Left speaker") : m->speakers == 2 ? TRANS ("Right speaker") : TRANS ("Both speakers"),
                     getLocalBounds().reduced (16, 0).removeFromTop (34), juce::Justification::centredLeft);
     }
 
@@ -2116,12 +2116,12 @@ EditPage::EditPage (RoomLibrary& l) : lib (l)
 
     for (int i = 0; i < 3; ++i)
     {
-        presetCards[i] = std::make_unique<ChoiceCard> (kPresets[i].name, kPresets[i].detail);
+        presetCards[i] = std::make_unique<ChoiceCard> (TRANS (kPresets[i].name), TRANS (kPresets[i].detail));
         presetCards[i]->onClick = [this, i] { choosePreset (i); };
         addAndMakeVisible (*presetCards[i]);
     }
-    levelCards[0] = std::make_unique<ChoiceCard> ("Keep loudness", "Music stays as loud as before. The limiter catches rare peaks.");
-    levelCards[1] = std::make_unique<ChoiceCard> ("Keep headroom", "Nothing can clip, but everything gets quieter.");
+    levelCards[0] = std::make_unique<ChoiceCard> (TRANS ("Keep loudness"), TRANS ("Music stays as loud as before. The limiter catches rare peaks."));
+    levelCards[1] = std::make_unique<ChoiceCard> (TRANS ("Keep headroom"), TRANS ("Nothing can clip, but everything gets quieter."));
     for (int i = 0; i < 2; ++i)
     {
         levelCards[i]->onClick = [this, i] { keepLoudness = i == 0; updateControls(); userChanged(); };
@@ -2136,24 +2136,24 @@ EditPage::EditPage (RoomLibrary& l) : lib (l)
         box.onChange = [this] { userChanged(); };
         captions.push_back ({ &box, caption });
     };
-    combo (lowBox, "From", { "20 Hz", "25 Hz", "30 Hz", "40 Hz", "60 Hz" }, 0,
-           "Lowest frequency the correction works on (below it the speaker's own roll-off stays).");
-    combo (highBox, "To", { "200 Hz", "300 Hz", "500 Hz", "1 kHz", "2 kHz", "5 kHz", "20 kHz" }, 2,
-           "Highest frequency the correction works on. Room modes live below ~300 - 500 Hz; above that a correction mostly fits "
-           "the microphone position, not your ears.");
+    combo (lowBox, TRANS ("From"), { TRANS ("20 Hz"), TRANS ("25 Hz"), TRANS ("30 Hz"), TRANS ("40 Hz"), TRANS ("60 Hz") }, 0,
+           TRANS ("Lowest frequency the correction works on (below it the speaker's own roll-off stays)."));
+    combo (highBox, TRANS ("To"), { TRANS ("200 Hz"), TRANS ("300 Hz"), TRANS ("500 Hz"), TRANS ("1 kHz"), TRANS ("2 kHz"), TRANS ("5 kHz"), TRANS ("20 kHz") }, 2,
+           TRANS ("Highest frequency the correction works on. Room modes live below ~300 - 500 Hz; above that a correction mostly fits ") +
+           TRANS ("the microphone position, not your ears."));
     addChildComponent (calBox);
-    calBox.setTooltip ("The microphone's calibration file. Changing it analyses the measurement again and designs the correction anew.");
+    calBox.setTooltip (TRANS ("The microphone's calibration file. Changing it analyses the measurement again and designs the correction anew."));
     calBox.onChange = [this] { calChosen(); };
-    captions.push_back ({ &calBox, "Microphone calibration" });
+    captions.push_back ({ &calBox, TRANS ("Microphone calibration") });
     addChildComponent (nearToggle);
     nearToggle.setToggleState (true, juce::dontSendNotification);
-    nearToggle.setTooltip ("Above 400 Hz the correction follows the speaker's own response (measured 1 - 2 cm in front of it) "
-                           "instead of the listening position, where the room's reflections make ripples that move with your head.");
+    nearToggle.setTooltip (TRANS ("Above 400 Hz the correction follows the speaker's own response (measured 1 - 2 cm in front of it) ") +
+                           TRANS ("instead of the listening position, where the room's reflections make ripples that move with your head."));
     nearToggle.onClick = [this] { userChanged(); };
     addChildComponent (alignToggle);
     alignToggle.setToggleState (true, juce::dontSendNotification);
-    alignToggle.setTooltip ("The nearer speaker waits a little, so the sound of both arrives at the listening position at the same "
-                            "time: a centred, sharp stereo image (phase coherence between the speakers).");
+    alignToggle.setTooltip (TRANS ("The nearer speaker waits a little, so the sound of both arrives at the listening position at the same ") +
+                            TRANS ("time: a centred, sharp stereo image (phase coherence between the speakers)."));
     alignToggle.onClick = [this] { userChanged(); };
 
     auto slider = [this] (juce::Slider& s, const juce::String& caption, double lo, double hi, double step, double value, double mid, const juce::String& tip)
@@ -2167,17 +2167,17 @@ EditPage::EditPage (RoomLibrary& l) : lib (l)
         s.setValue (value, juce::dontSendNotification);
         s.setDoubleClickReturnValue (true, value);
         s.setColour (juce::Slider::trackColourId, theme::accentIn);
-        s.setTooltip (tip + " Double click = default.");
+        s.setTooltip (tip + TRANS (" Double click = default."));
         s.onValueChange = [this] { dirtyTicks = 6; updateControls(); repaint(); };   // designs again ~0.2 s after the slider rests
         s.onDragEnd = [this] { dirtyTicks = 1; };
     };
-    slider (cutSlider, "Strength (deepest cut)", 0.0, 24.0, 0.5, 12.0, 0.0, "How deep the correction may cut peaks.");
-    slider (bandsSlider, "Filter bands", 1.0, 24.0, 1.0, 16.0, 0.0, "Most bands the correction may use. More bands follow the response more closely.");
-    slider (detailSlider, "Detail", 2.0, 48.0, 0.5, 12.0, 12.0,
-            "How fine the response is that the correction follows: 1/3 octave = only broad trends, 1/48 octave = every wiggle. "
-            "Around 1/12 octave suits room modes.");
-    slider (boostSlider, "Max boost", 0.0, 12.0, 0.5, 0.0, 0.0,
-            "Dips are often cancellations that no boost can fill; boosting them only costs headroom. Keep it off or small.");
+    slider (cutSlider, TRANS ("Strength (deepest cut)"), 0.0, 24.0, 0.5, 12.0, 0.0, TRANS ("How deep the correction may cut peaks."));
+    slider (bandsSlider, TRANS ("Filter bands"), 1.0, 24.0, 1.0, 16.0, 0.0, TRANS ("Most bands the correction may use. More bands follow the response more closely."));
+    slider (detailSlider, TRANS ("Detail"), 2.0, 48.0, 0.5, 12.0, 12.0,
+            TRANS ("How fine the response is that the correction follows: 1/3 octave = only broad trends, 1/48 octave = every wiggle. ") +
+            TRANS ("Around 1/12 octave suits room modes."));
+    slider (boostSlider, TRANS ("Max boost"), 0.0, 12.0, 0.5, 0.0, 0.0,
+            TRANS ("Dips are often cancellations that no boost can fill; boosting them only costs headroom. Keep it off or small."));
     cutSlider.textFromValueFunction = [] (double v) { return "-" + juce::String (v, 1) + " dB"; };
     bandsSlider.textFromValueFunction = [] (double v) { return juce::String (juce::roundToInt (v)); };
     detailSlider.textFromValueFunction = [] (double v) { return "1/" + juce::String (juce::roundToInt (v)) + " octave"; };
@@ -2274,7 +2274,7 @@ void EditPage::refreshCalBox()
     shownCalName = m != nullptr ? juce::String (m->calibration.name) : juce::String();
     calList = calibrations::all();
     calBox.clear (juce::dontSendNotification);
-    calBox.addItem ("None (flat microphone)", 1);
+    calBox.addItem (TRANS ("None (flat microphone)"), 1);
     shownCalId = 1;
     for (size_t k = 0; k < calList.size(); ++k)
     {
@@ -2287,7 +2287,7 @@ void EditPage::refreshCalBox()
         shownCalId = kOtherCalId;
     }
     calBox.addSeparator();
-    calBox.addItem ("Import calibration file...", kImportCalId);
+    calBox.addItem (TRANS ("Import calibration file..."), kImportCalId);
     calBox.setSelectedId (shownCalId, juce::dontSendNotification);
 }
 
@@ -2468,7 +2468,7 @@ CorrectionProfile EditPage::profile() const
         return s;
     };
     CorrectionProfile p;
-    p.name = measured[0] != nullptr ? measured[0]->name : juce::String ("Room correction");
+    p.name = measured[0] != nullptr ? measured[0]->name : juce::String (TRANS ("Room correction"));
     p.source = measured[0] != nullptr ? measured[0]->file.getFileName() : juce::String();
     if (sides() == 2)
     {
@@ -2525,12 +2525,12 @@ void EditPage::applyNow()
     target->setOn (true);
     status = juce::String::fromUTF8 ("\xe2\x9c\x93  Active on ") + target->label()
              + (p.alignMs[0] > 0.0f || p.alignMs[1] > 0.0f ? juce::String::fromUTF8 ("  \xc2\xb7  ") + (p.alignMs[0] > 0.0f ? "left" : "right")
-                                                                 + " speaker delayed " + juce::String (juce::jmax (p.alignMs[0], p.alignMs[1]), 2) + " ms"
+                                                                 + TRANS (" speaker delayed ") + juce::String (juce::jmax (p.alignMs[0], p.alignMs[1]), 2) + " ms"
                                                            : juce::String());
     statusColour = theme::good;
     if (droppedRefinement)
     {
-        status << "  -  the refinement from validating was replaced: validate again to refine.";
+        status << TRANS ("  -  the refinement from validating was replaced: validate again to refine.");
         statusColour = theme::warn;
     }
     repaint();
@@ -2545,18 +2545,18 @@ void EditPage::paint (juce::Graphics& g)
         auto r = emptyArea;
         g.setColour (theme::text);
         g.setFont (theme::font (22.0f, true));
-        g.drawText (lib.size() == 0 ? "Nothing to edit yet" : "No measurement loaded", r.removeFromTop (34), juce::Justification::centred);
+        g.drawText (lib.size() == 0 ? TRANS ("Nothing to edit yet") : TRANS ("No measurement loaded"), r.removeFromTop (34), juce::Justification::centred);
         g.setColour (theme::textDim);
         g.setFont (theme::font (14.0f));
-        g.drawFittedText (lib.size() == 0 ? "The correction is designed from a measurement of your room. " + calibrateFirst (onCalibrate != nullptr)
-                                            + ", then fine-tune the result here."
-                                          : "Select a measurement in the list on the Correction page and click \"Load\": its correction "
-                                            "can then be fine-tuned here.", r.removeFromTop (60), juce::Justification::centredTop, 3);
+        g.drawFittedText (lib.size() == 0 ? TRANS ("The correction is designed from a measurement of your room. ") + calibrateFirst (onCalibrate != nullptr)
+                                            + TRANS (", then fine-tune the result here.")
+                                          : TRANS ("Select a measurement in the list on the Correction page and click \"Load\": its correction ") +
+                                            TRANS ("can then be fine-tuned here."), r.removeFromTop (60), juce::Justification::centredTop, 3);
         return;
     }
 
-    drawHeading (g, headArea, "Fine-tune the correction",
-                 m->name + dot() + (sides() == 2 ? juce::String ("left and right speaker, each with its own correction") : describe (*m)));
+    drawHeading (g, headArea, TRANS ("Fine-tune the correction"),
+                 m->name + dot() + (sides() == 2 ? juce::String (TRANS ("left and right speaker, each with its own correction")) : describe (*m)));
 
     g.setColour (theme::outline.withAlpha (0.6f));
     g.drawHorizontalLine (footerArea.getY(), 0.0f, (float) getWidth());
@@ -2580,8 +2580,8 @@ void EditPage::paint (juce::Graphics& g)
         g.setFont (theme::font (14.0f, true));
         g.drawText (title, first.getX(), first.getY() - 24, 300, 20, juce::Justification::centredLeft);
     };
-    section (*presetCards[0], "Strength");
-    section (*levelCards[0], "Level");
+    section (*presetCards[0], TRANS ("Strength"));
+    section (*levelCards[0], TRANS ("Level"));
 
     // Numbers before -> after of the shown side.
     {
@@ -2592,23 +2592,23 @@ void EditPage::paint (juce::Graphics& g)
         {
             g.setColour (theme::textDim);
             g.setFont (theme::font (13.5f));
-            g.drawText ("Designing the correction...", r.removeFromTop (24), juce::Justification::centredLeft);
+            g.drawText (TRANS ("Designing the correction..."), r.removeFromTop (24), juce::Justification::centredLeft);
         }
         else if (eq.bands.empty())
         {
             g.setColour (theme::good);
             g.setFont (theme::font (13.5f));
-            g.drawText ("Nothing to correct with these settings: the response is already flat in this range.", r.removeFromTop (24), juce::Justification::centredLeft);
+            g.drawText (TRANS ("Nothing to correct with these settings: the response is already flat in this range."), r.removeFromTop (24), juce::Justification::centredLeft);
         }
         else
         {
             auto row = r.removeFromTop (70);
             const int w = (row.getWidth() - 2 * 10) / 3;
-            drawChangeTile (g, row.removeFromLeft (w), "Deviation from flat (rms)", eq.rmsBeforeDb, eq.rmsAfterDb);
+            drawChangeTile (g, row.removeFromLeft (w), TRANS ("Deviation from flat (rms)"), eq.rmsBeforeDb, eq.rmsAfterDb);
             row.removeFromLeft (10);
-            drawChangeTile (g, row.removeFromLeft (w), "Highest peak", eq.peakBeforeDb, eq.peakAfterDb);
+            drawChangeTile (g, row.removeFromLeft (w), TRANS ("Highest peak"), eq.peakBeforeDb, eq.peakAfterDb);
             row.removeFromLeft (10);
-            drawTile (g, row, "Filter", juce::String ((int) eq.bands.size()) + " bands",  theme::text,
+            drawTile (g, row, TRANS ("Filter"), juce::String ((int) eq.bands.size()) + " bands",  theme::text,
                       "level " + juce::String (eq.preampDb > 0.0 ? "+" : "") + juce::String (eq.preampDb, 1) + " dB");
             r.removeFromTop (10);
             // The bands as small coloured chips.
@@ -2625,7 +2625,7 @@ void EditPage::paint (juce::Graphics& g)
                 g.drawText (juce::String ((int) k + 1), cell.removeFromLeft (20), juce::Justification::centred);
                 g.setColour (theme::text);
                 g.setFont (theme::font (11.5f));
-                g.drawText (hz (b.freq) + "  " + juce::String (b.gainDb, 1) + " dB  Q " + juce::String (b.q, 1), cell, juce::Justification::centredLeft, true);
+                g.drawText (hz (b.freq) + "  " + juce::String (b.gainDb, 1) + TRANS (" dB  Q ") + juce::String (b.q, 1), cell, juce::Justification::centredLeft, true);
             }
         }
     }
@@ -2633,9 +2633,9 @@ void EditPage::paint (juce::Graphics& g)
     // Status in the footer.
     juce::String text = status;
     juce::Colour c = statusColour;
-    if (m->throughEq) { text = "Measured through the correction: use it to check a correction, not to design one."; c = theme::warn; }
-    else if (target == nullptr) { text = "Choose an output at the top of the window."; c = theme::warn; }
-    else if (text.isEmpty()) text = "Every change goes to " + target->label() + " right away.";
+    if (m->throughEq) { text = TRANS ("Measured through the correction: use it to check a correction, not to design one."); c = theme::warn; }
+    else if (target == nullptr) { text = TRANS ("Choose an output at the top of the window."); c = theme::warn; }
+    else if (text.isEmpty()) text = TRANS ("Every change goes to ") + target->label() + TRANS (" right away.");
     g.setColour (c);
     g.setFont (theme::font (13.0f));
     g.drawFittedText (text, statusArea, juce::Justification::centredLeft, 2);
@@ -2816,14 +2816,14 @@ public:
         }
         if (channels > 1)
             drawLegend (g, getLocalBounds().withTrimmedRight (16).removeFromTop (26),
-                        { { "Left", channelColour (0, 2) }, { "Right", channelColour (1, 2) } });
+                        { { TRANS ("Left"), channelColour (0, 2) }, { TRANS ("Right"), channelColour (1, 2) } });
 
         if (plot.contains (hover))
         {
             const double f = lo * std::pow (hi / lo, (double) ((hover.x - plot.getX()) / plot.getWidth()));
             g.setColour (theme::text.withAlpha (0.3f));
             g.drawVerticalLine (juce::roundToInt (hover.x), plot.getY(), plot.getBottom());
-            const auto t = hz (f) + "   " + (p.separate ? "L " + juce::String (p.magnitudeDb (f, 48000.0, 0), 1) + " dB   R " + juce::String (p.magnitudeDb (f, 48000.0, 1), 1)
+            const auto t = hz (f) + "   " + (p.separate ? "L " + juce::String (p.magnitudeDb (f, 48000.0, 0), 1) + TRANS (" dB   R ") + juce::String (p.magnitudeDb (f, 48000.0, 1), 1)
                                                    : juce::String (p.magnitudeDb (f), 1)) + " dB";
             g.setFont (theme::font (12.0f));
             const float w = (float) juce::GlyphArrangement::getStringWidthInt (g.getCurrentFont(), t) + 16.0f;
@@ -2858,13 +2858,13 @@ CorrectionPage::CorrectionPage (CorrectionTarget& t) : target (t), colour (t.col
     level.setRange (-30.0, 12.0, 0.1);
     level.setDoubleClickReturnValue (true, 0.0);
     level.setColour (juce::Slider::trackColourId, colour);
-    level.setTooltip ("Level of the whole correction (preamp). Lower it if boosts make the output clip, raise it if the "
-                      "correction made the output quieter. Double click = 0 dB.");
+    level.setTooltip (TRANS ("Level of the whole correction (preamp). Lower it if boosts make the output clip, raise it if the ") +
+                      TRANS ("correction made the output quieter. Double click = 0 dB."));
     level.onValueChange = [this] { setPreamp ((float) level.getValue()); };
 
     for (auto* b : { &validateButton, &exportButton, &clearButton }) addAndMakeVisible (*b);
-    exportButton.setTooltip ("Saves this correction as a text file for Equalizer APO: preamp, filters and, if measured, left / right "
-                             "and the time alignment.");
+    exportButton.setTooltip (TRANS ("Saves this correction as a text file for Equalizer APO: preamp, filters and, if measured, left / right ") +
+                             TRANS ("and the time alignment."));
     exportButton.onClick = [this] { exportApo(); };
     validateButton.setColour (juce::TextButton::buttonColourId, theme::accentIn);
     validateButton.setColour (juce::TextButton::textColourOffId, theme::bg);
@@ -2920,10 +2920,10 @@ void CorrectionPage::setPreamp (float db)
 void CorrectionPage::setCanValidate (bool can)
 {
     validateButton.setEnabled (can);
-    validateButton.setTooltip (can ? "Measures again through this correction and shows how well it works; if something is left in the "
-                                     "bass, it can be refined."
-                                   : "Validating needs a correction made from a measurement: load one from the list on the left, "
-                                     "or calibrate the speakers.");
+    validateButton.setTooltip (can ? TRANS ("Measures again through this correction and shows how well it works; if something is left in the ") +
+                                     TRANS ("bass, it can be refined.")
+                                   : TRANS ("Validating needs a correction made from a measurement: load one from the list on the left, ") +
+                                     TRANS ("or calibrate the speakers."));
 }
 
 void CorrectionPage::exportApo()
@@ -2938,9 +2938,9 @@ void CorrectionPage::clear()
 {
     if (target.getProfile().isEmpty()) return;
     juce::Component::SafePointer<CorrectionPage> safe (this);
-    dialog::confirm (this, dialog::Kind::danger, "Clear correction?",
-                     "The profile \"" + target.getProfile().name + "\" is removed from " + target.label()
-                     + ". It stays in the saved corrections.", "Clear", [safe]
+    dialog::confirm (this, dialog::Kind::danger, TRANS ("Clear correction?"),
+                     TRANS ("The profile \"") + target.getProfile().name + TRANS ("\" is removed from ") + target.label()
+                     + TRANS (". It stays in the saved corrections."), TRANS ("Clear"), [safe]
     {
         if (safe == nullptr) return;
         safe->target.setOn (false);
@@ -2967,11 +2967,11 @@ void CorrectionPage::paint (juce::Graphics& g)
     g.setColour (p.isEmpty() ? theme::textFaint : theme::text);
     g.setFont (theme::font (14.0f, true));
     auto info = infoArea;
-    g.drawText (p.isEmpty() ? juce::String ("No profile") : p.name, info.removeFromTop (18), juce::Justification::centredLeft, true);
+    g.drawText (p.isEmpty() ? juce::String (TRANS ("No profile")) : p.name, info.removeFromTop (18), juce::Justification::centredLeft, true);
     g.setColour (theme::textDim);
     g.setFont (theme::font (12.0f));
-    g.drawText (p.isEmpty() ? juce::String ("Measure the room or import a file")
-                            : p.describe() + (p.separate ? juce::String ("   -   left and right speaker corrected separately") : juce::String()),
+    g.drawText (p.isEmpty() ? juce::String (TRANS ("Measure the room or import a file"))
+                            : p.describe() + (p.separate ? juce::String (TRANS ("   -   left and right speaker corrected separately")) : juce::String()),
                 info, juce::Justification::centredLeft, true);
 
     // Level row
@@ -2979,7 +2979,7 @@ void CorrectionPage::paint (juce::Graphics& g)
         auto r = levelArea;
         g.setColour (theme::text);
         g.setFont (theme::font (13.0f, true));
-        g.drawText ("Level", r.removeFromLeft (60), juce::Justification::centredLeft);
+        g.drawText (TRANS ("Level"), r.removeFromLeft (60), juce::Justification::centredLeft);
         g.setFont (theme::font (13.0f));
         g.drawText (p.isEmpty() ? juce::String ("-") : p.separate ? "L " + juce::String (p.preampDb, 1) + "  R " + juce::String (p.right.preampDb, 1)
                                                     : juce::String (p.preampDb, 1) + " dB", level.getBounds().withX (level.getRight() + 10).withWidth (90),
@@ -2993,12 +2993,12 @@ void CorrectionPage::paint (juce::Graphics& g)
             juce::Colour c = theme::textDim;
             if (over > 0.05)
             {
-                text << "Boosts reach " << juce::String (over, 1) << " dB above the input level: loud passages can clip. "
-                     << (limiter ? "The output's limiter catches them." : "Lower the level or put a limiter after it.");
+                text << TRANS ("Boosts reach ") << juce::String (over, 1) << TRANS (" dB above the input level: loud passages can clip. ")
+                     << (limiter ? TRANS ("The output's limiter catches them.") : TRANS ("Lower the level or put a limiter after it."));
                 c = limiter ? theme::textDim : theme::warn;
             }
             else
-                text << "Highest boost " << juce::String (boost, 1) << " dB: with this level nothing can clip.";
+                text << TRANS ("Highest boost ") << juce::String (boost, 1) << TRANS (" dB: with this level nothing can clip.");
             g.setColour (c);
             g.setFont (theme::font (12.0f));
             g.drawFittedText (text, levelInfoArea, juce::Justification::centredLeft, 2);
@@ -3010,7 +3010,7 @@ void CorrectionPage::paint (juce::Graphics& g)
         auto r = bandsArea;
         g.setColour (theme::text);
         g.setFont (theme::font (13.0f, true));
-        g.drawText ("Bands", r.removeFromTop (22), juce::Justification::centredLeft);
+        g.drawText (TRANS ("Bands"), r.removeFromTop (22), juce::Justification::centredLeft);
         if (p.bands.empty() && p.right.bands.empty())
         {
             g.setColour (theme::textFaint);
@@ -3047,7 +3047,7 @@ void CorrectionPage::paint (juce::Graphics& g)
         {
             g.setColour (ch == 0 ? colour : theme::accentVirt);
             g.setFont (theme::font (12.0f, true));
-            g.drawText (ch == 0 ? "Left" : "Right", r.removeFromTop (20), juce::Justification::centredLeft);
+            g.drawText (ch == 0 ? TRANS ("Left") : TRANS ("Right"), r.removeFromTop (20), juce::Justification::centredLeft);
             drawSide (p.side (ch).bands);
             r.removeFromTop (6);
         }

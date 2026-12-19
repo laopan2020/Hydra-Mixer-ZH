@@ -12,12 +12,12 @@ const char* groupName (int g)
 {
     switch (g)
     {
-        case cam::Control::camera:   return "Camera";
-        case cam::Control::exposure: return "Exposure";
-        case cam::Control::focus:    return "Focus";
-        case cam::Control::colour:   return "Colour";
-        case cam::Control::image:    return "Image";
-        default:                     return "More";
+        case cam::Control::camera:   return TRANS ("Camera");
+        case cam::Control::exposure: return TRANS ("Exposure");
+        case cam::Control::focus:    return TRANS ("Focus");
+        case cam::Control::colour:   return TRANS ("Colour");
+        case cam::Control::image:    return TRANS ("Image");
+        default:                     return TRANS ("More");
     }
 }
 
@@ -62,7 +62,7 @@ public:
             drawn = {};
             g.setColour (juce::Colours::white.withAlpha (0.5f));
             g.setFont (theme::font (14.0f));
-            g.drawFittedText (hint.isNotEmpty() ? hint : juce::String ("No picture yet"), getLocalBounds().reduced (30), juce::Justification::centred, 4);
+            g.drawFittedText (hint.isNotEmpty() ? hint : juce::String (TRANS ("No picture yet")), getLocalBounds().reduced (30), juce::Justification::centred, 4);
         }
         // Where the last click went (fades out).
         const double age = juce::Time::getMillisecondCounterHiRes() - markAt;
@@ -316,8 +316,8 @@ public:
         view.setViewedComponent (&panel, false);
         view.setScrollBarsShown (true, false);
         addAndMakeVisible (note);
-        note.setText ("While this window is open the phone films and sends, also if no app uses Hydra Camera. "
-                      "The settings are kept on the phone, per camera.");
+        note.setText (TRANS ("While this window is open the phone films and sends, also if no app uses Hydra Camera. ") +
+                      TRANS ("The settings are kept on the phone, per camera."));
         screen.onClickPicture = [this] (float x, float y)
         {
             if (const int id = panel.pointControl(); id >= 0) cam::PhoneCamera::get().setPoint (id, x, y);
@@ -358,18 +358,18 @@ private:
     {
         const auto s = cam::PhoneCamera::get().getStatus();
         juce::String t, hint;
-        if (! s.enabled || ! ctx.session->prefs.cameraEnabled) hint = "Hydra Camera is off: switch it on in Settings > Network > Phone camera.";
-        else if (! ctx.session->prefs.netEnabled) hint = "Hydra Link is off (Settings > Network): the picture comes over it.";
-        else if (s.phones.isEmpty()) hint = "No phone offers its camera: switch on the Camera tile in the Hydra Link app (Audio page).";
-        else if (! s.receiving) hint = "Waiting for the picture from " + (s.phone.isNotEmpty() ? s.phone : s.phones[0]) + "...";
+        if (! s.enabled || ! ctx.session->prefs.cameraEnabled) hint = TRANS ("Hydra Camera is off: switch it on in Settings > Network > Phone camera.");
+        else if (! ctx.session->prefs.netEnabled) hint = TRANS ("Hydra Link is off (Settings > Network): the picture comes over it.");
+        else if (s.phones.isEmpty()) hint = TRANS ("No phone offers its camera: switch on the Camera tile in the Hydra Link app (Audio page).");
+        else if (! s.receiving) hint = TRANS ("Waiting for the picture from ") + (s.phone.isNotEmpty() ? s.phone : s.phones[0]) + "...";
         if (s.phone.isNotEmpty())
         {
             t << s.phone;
             if (s.receiving)
                 t << ":  " << s.frameWidth << " x " << s.frameHeight << ", " << juce::String (s.fps, 0) << " fps, " << juce::String (s.kbps / 1000.0, 1) << " Mbit/s";
-            if (s.lostFrames > 0) t << ", " << (int) s.lostFrames << " frames lost";
+            if (s.lostFrames > 0) t << ", " << (int) s.lostFrames << TRANS (" frames lost");
         }
-        else t = "Phone camera";
+        else t = TRANS ("Phone camera");
         if (s.error.isNotEmpty()) t << "   " << s.error;
         status.setText (t, juce::dontSendNotification);
         screen.hint = hint;
@@ -384,7 +384,7 @@ private:
             panel.layout();
         }
         screen.clickable = panel.pointControl() >= 0;
-        if (list.empty() && s.phone.isNotEmpty() && hint.isEmpty()) status.setText (t + "   (this phone's app does not offer camera settings yet: update it)", juce::dontSendNotification);
+        if (list.empty() && s.phone.isNotEmpty() && hint.isEmpty()) status.setText (t + TRANS ("   (this phone's app does not offer camera settings yet: update it)"), juce::dontSendNotification);
     }
 
     UiContext& ctx;

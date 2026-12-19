@@ -239,13 +239,13 @@ DevicePicker::DevicePicker (UiContext& c, int ch)
 
     addAndMakeVisible (hint);
 
-    refresh.setTooltip ("Look for new devices and apps");
+    refresh.setTooltip (TRANS ("Look for new devices and apps"));
     refresh.onClick = [this] { refreshDevices(); refreshApps(); };
     done.onClick = [this] { if (onClose) onClose(); };
     addAndMakeVisible (refresh);
     addAndMakeVisible (done);
-    showAll.setTooltip ("Off: only devices that fit this channel (hardware outputs: hardware, virtual outputs: software; "
-                        "Hydra's own cables not among the Windows devices). On: every device (virtual outputs never list hardware).");
+    showAll.setTooltip (TRANS ("Off: only devices that fit this channel (hardware outputs: hardware, virtual outputs: software; ") +
+                        TRANS ("Hydra's own cables not among the Windows devices). On: every device (virtual outputs never list hardware)."));
     showAll.setToggleState (ctx.session != nullptr && ctx.session->prefs.pickerShowAll, juce::dontSendNotification);
     showAll.onClick = [this]
     {
@@ -316,7 +316,7 @@ juce::String DevicePicker::windowTitle (const UiContext& c, int ch)
 {
     const bool in = ch < kMaxInputs;
     const auto& name = in ? c.engine.inputs[(size_t) ch].name : c.engine.buses[(size_t) (ch - kMaxInputs)].name;
-    return "Hydra Mixer - " + juce::String (in ? "Input " : "Output ") + channelCode (ch) + (name.isNotEmpty() ? "  " + name : juce::String());
+    return TRANS ("Hydra Mixer - ") + juce::String (in ? TRANS ("Input ") : TRANS ("Output ")) + channelCode (ch) + (name.isNotEmpty() ? "  " + name : juce::String());
 }
 
 IoTarget DevicePicker::current() const
@@ -366,7 +366,7 @@ void DevicePicker::buildModel()
     {
         IoTarget m1 = stream; m1.mono = true;
         IoTarget m2 = m1; m2.channel = 1;
-        return std::vector<Option> { { "Stereo 1/2", {}, stream }, { "Mono 1", "left channel", m1 }, { "Mono 2", "right channel", m2 } };
+        return std::vector<Option> { { TRANS ("Stereo 1/2"), {}, stream }, { TRANS ("Mono 1"), TRANS ("left channel"), m1 }, { TRANS ("Mono 2"), TRANS ("right channel"), m2 } };
     };
     // A category or device that does not fit stays listed while this channel uses it (nothing vanishes).
     auto keep = [&] (bool fits, const Category& cat)
@@ -381,21 +381,21 @@ void DevicePicker::buildModel()
         for (int c = 0; c + 1 < names.size(); c += 2)
         {
             IoTarget t = base; t.channel = c; t.mono = false;
-            out.push_back ({ "Stereo " + juce::String (c + 1) + "/" + juce::String (c + 2), names[c] + " + " + names[c + 1], t });
+            out.push_back ({ TRANS ("Stereo ") + juce::String (c + 1) + "/" + juce::String (c + 2), names[c] + " + " + names[c + 1], t });
         }
         for (int c = 0; c < names.size(); ++c)
         {
             IoTarget t = base; t.channel = c; t.mono = true;
-            out.push_back ({ "Mono " + juce::String (c + 1), names[c], t });
+            out.push_back ({ TRANS ("Mono ") + juce::String (c + 1), names[c], t });
         }
         return out;
     };
 
     {
         Category none;
-        none.name = "None";
+        none.name = TRANS ("None");
         none.isNone = true;
-        none.hint = isInput ? "The strip receives nothing." : "The bus is mixed but not sent to any device.";
+        none.hint = isInput ? TRANS ("The strip receives nothing.") : TRANS ("The bus is mixed but not sent to any device.");
         categories.push_back (std::move (none));
     }
 
@@ -403,18 +403,18 @@ void DevicePicker::buildModel()
     if (auto* dev = engine.getMasterDevice())
     {
         Category cat;
-        cat.section = "Hardware";
+        cat.section = TRANS ("Hardware");
         cat.name = "Master: " + dev->getName();
-        cat.hint = "Channels of the master device (" + dev->getTypeName() + ") run directly on its clock: no extra buffer, "
-                   "the lowest latency Hydra has.";
+        cat.hint = TRANS ("Channels of the master device (") + dev->getTypeName() + TRANS (") run directly on its clock: no extra buffer, ") +
+                   TRANS ("the lowest latency Hydra has.");
         Device d;
         d.name = dev->getName();
-        d.detail = dev->getTypeName() + " - master clock";
+        d.detail = dev->getTypeName() + TRANS (" - master clock");
         d.stream.kind = IoTarget::Kind::Master;
         const auto names = isInput ? engine.getMasterInputNames() : engine.getMasterOutputNames();
         d.options = channelOptions (names, d.stream);
         if (names.isEmpty() && isInput)
-            d.options.push_back ({ "(no inputs)", "Choose an ASIO driver as master for direct inputs (Settings > Audio Engine)", {}, false });
+            d.options.push_back ({ TRANS ("(no inputs)"), TRANS ("Choose an ASIO driver as master for direct inputs (Settings > Audio Engine)"), {}, false });
         cat.devices.push_back (std::move (d));
         add (std::move (cat), wantHardware);
     }
@@ -422,15 +422,15 @@ void DevicePicker::buildModel()
     if (const auto drivers = engine.getSecondaryAsioDrivers(); ! drivers.isEmpty())
     {
         Category cat;
-        cat.section = "Hardware";
-        cat.name = "Other ASIO Devices";
-        cat.hint = "Another interface with its own clock, synchronised to the master (small clock-sync buffer). "
-                   "All channels of one interface stay sample-accurate to each other.";
+        cat.section = TRANS ("Hardware");
+        cat.name = TRANS ("Other ASIO Devices");
+        cat.hint = TRANS ("Another interface with its own clock, synchronised to the master (small clock-sync buffer). ") +
+                   TRANS ("All channels of one interface stay sample-accurate to each other.");
         for (auto& driver : drivers)
         {
             Device d;
             d.name = driver;
-            d.detail = "ASIO - synced to the master clock";
+            d.detail = TRANS ("ASIO - synced to the master clock");
             d.stream.kind = IoTarget::Kind::Device; d.stream.typeName = kAsioTypeName; d.stream.deviceName = driver;
             d.lazyAsio = true; d.loaded = false;   // probing a driver loads it: only when it is opened here
             cat.devices.push_back (std::move (d));
@@ -441,11 +441,11 @@ void DevicePicker::buildModel()
     //--- Virtual cables (right after the hardware: the usual way to bring apps in / send to apps)
     {
         Category cat;
-        cat.section = "Virtual";
-        cat.name = "Virtual Cable";
-        cat.hint = isInput ? "Apps play into the cable, Hydra records its other end."
-                           : "Hydra plays into the cable, apps (Discord, OBS, ...) record its other end.";
-        cat.empty = "No virtual cable installed (VB-Cable, Virtual Audio Cable). See Settings > Virtual Cables.";
+        cat.section = TRANS ("Virtual");
+        cat.name = TRANS ("Virtual Cable");
+        cat.hint = isInput ? TRANS ("Apps play into the cable, Hydra records its other end.")
+                           : TRANS ("Hydra plays into the cable, apps (Discord, OBS, ...) record its other end.");
+        cat.empty = TRANS ("No virtual cable installed (VB-Cable, Virtual Audio Cable). See Settings > Virtual Cables.");
         // Virtual Audio Cable with the direct connection: no list of cables. Choosing "Virtual Cable" gives the
         // channel a cable of its own (a free one, or one more), named "Hydra In 4" / "Hydra Out 1" in Windows;
         // only this channel's cable is shown. A cable no channel uses any more disappears from Windows.
@@ -454,27 +454,27 @@ void DevicePicker::buildModel()
         if (vacListed)
         {
             cat.autoVac = true;
-            cat.hint = isInput ? "Hydra sets up a cable of its own for this input. Apps (games, browsers, Discord) play into it "
-                                 "under its name in Windows; nothing else to do."
-                               : "Hydra sets up a cable of its own for this output. Apps (Discord, OBS, ...) record from it "
-                                 "under its name in Windows; nothing else to do.";
+            cat.hint = isInput ? TRANS ("Hydra sets up a cable of its own for this input. Apps (games, browsers, Discord) play into it ") +
+                                 TRANS ("under its name in Windows; nothing else to do.")
+                               : TRANS ("Hydra sets up a cable of its own for this output. Apps (Discord, OBS, ...) record from it ") +
+                                 TRANS ("under its name in Windows; nothing else to do.");
             if (const int k = vacs->cableOf (cur); k > 0)
             {
                 const auto other = vacs->endpointName (k, ! isInput);
                 const auto shortOther = other.upToLastOccurrenceOf (" (", false, false).trim();
                 Device d;
                 d.name = shortOther.isNotEmpty() ? shortOther : other;
-                d.detail = (isInput ? "apps play to \"" : "apps record from \"") + d.name + "\"";
+                d.detail = (isInput ? TRANS ("apps play to \"") : TRANS ("apps record from \"")) + d.name + "\"";
                 d.stream = cur;
-                d.options = { { "Stereo", d.detail, d.stream } };
+                d.options = { { TRANS ("Stereo"), d.detail, d.stream } };
                 cat.devices.push_back (std::move (d));
             }
             else
             {
                 Device d;
-                d.name = isInput ? "Add a virtual cable to this input" : "Add a virtual cable to this output";
-                d.detail = isInput ? "apps then play into \"" + DeviceNamer::cableNameFor (true, channel, ctx.engine.inputs[(size_t) channel].name) + "\""
-                                   : "apps then record from \"" + DeviceNamer::cableNameFor (false, channel - kMaxInputs,
+                d.name = isInput ? TRANS ("Add a virtual cable to this input") : TRANS ("Add a virtual cable to this output");
+                d.detail = isInput ? TRANS ("apps then play into \"") + DeviceNamer::cableNameFor (true, channel, ctx.engine.inputs[(size_t) channel].name) + "\""
+                                   : TRANS ("apps then record from \"") + DeviceNamer::cableNameFor (false, channel - kMaxInputs,
                                                                                               ctx.engine.buses[(size_t) (channel - kMaxInputs)].name) + "\"";
                 d.createVac = true;
                 cat.devices.push_back (std::move (d));
@@ -485,10 +485,10 @@ void DevicePicker::buildModel()
             if (vacListed && vac::isCableEndpoint (c.playbackName)) continue;   // listed above
             Device d;
             d.name = c.label;
-            d.detail = isInput ? "apps play to \"" + c.playbackName + "\"" : "apps record from \"" + c.recordingName + "\"";
+            d.detail = isInput ? TRANS ("apps play to \"") + c.playbackName + "\"" : TRANS ("apps record from \"") + c.recordingName + "\"";
             d.stream.kind = IoTarget::Kind::Device; d.stream.typeName = kLowLatency;
             d.stream.deviceName = isInput ? c.recordingName : c.playbackName;
-            d.options = { { "Stereo", d.detail, d.stream } };
+            d.options = { { TRANS ("Stereo"), d.detail, d.stream } };
             cat.devices.push_back (std::move (d));
         }
         // Virtual Audio Cable without the direct connection: Hydra can still add a cable itself (driver restart).
@@ -496,9 +496,9 @@ void DevicePicker::buildModel()
             && vac->info().edition != "lite" && vac->info().numCables < 256)
         {
             Device d;
-            d.name = isInput ? "+ New input cable for this channel" : "+ New output cable for this channel";
-            d.detail = vac->freeCable() > 0 ? "takes a free cable and connects it here"
-                                            : "Virtual Audio Cable gets one more cable, connected here";
+            d.name = isInput ? TRANS ("+ New input cable for this channel") : TRANS ("+ New output cable for this channel");
+            d.detail = vac->freeCable() > 0 ? TRANS ("takes a free cable and connects it here")
+                                            : TRANS ("Virtual Audio Cable gets one more cable, connected here");
             d.createVac = true;
             cat.devices.push_back (std::move (d));
         }
@@ -510,11 +510,11 @@ void DevicePicker::buildModel()
     auto windowsCategory = [&] (const char* typeName, juce::String name, juce::String hint, juce::String notice, bool offered)
     {
         Category cat;
-        cat.section = isInput ? "Windows Recording Devices" : "Windows Playback Devices";
+        cat.section = isInput ? TRANS ("Windows Recording Devices") : TRANS ("Windows Playback Devices");
         cat.name = std::move (name);
         cat.hint = std::move (hint);
         cat.notice = std::move (notice);
-        cat.empty = "No device of this kind.";
+        cat.empty = TRANS ("No device of this kind.");
         if (auto* type = engine.findType (typeName))
             for (auto& devName : type->getDeviceNames (isInput))
             {
@@ -528,30 +528,30 @@ void DevicePicker::buildModel()
             }
         add (std::move (cat), offered && wantHardware);
     };
-    windowsCategory (kLowLatency, expert ? "Low Latency (shared)" : (isInput ? "Recording devices" : "Playback devices"),
-                     expert ? "Windows shared mode with the smallest buffer the driver allows. Other apps can keep using the device. "
-                              "Synchronised to the master clock."
-                            : juce::String (isInput ? "Microphones and other inputs Windows knows. " : "Speakers, headphones and other outputs Windows knows. ")
-                              + "Other apps can keep using the device; Hydra uses the smallest buffer it allows.\n\n"
-                                "More modes (Exclusive, Shared): Settings > Audio Engine > Devices.",
+    windowsCategory (kLowLatency, expert ? TRANS ("Low Latency (shared)") : (isInput ? TRANS ("Recording devices") : TRANS ("Playback devices")),
+                     expert ? TRANS ("Windows shared mode with the smallest buffer the driver allows. Other apps can keep using the device. ") +
+                              TRANS ("Synchronised to the master clock.")
+                            : juce::String (isInput ? TRANS ("Microphones and other inputs Windows knows. ") : TRANS ("Speakers, headphones and other outputs Windows knows. "))
+                              + TRANS ("Other apps can keep using the device; Hydra uses the smallest buffer it allows.\n\n") +
+                                TRANS ("More modes (Exclusive, Shared): Settings > Audio Engine > Devices."),
                      {}, true);
-    windowsCategory (kExclusive, "Exclusive (lowest latency)",
-                     "Hydra takes the device for itself: the lowest Windows latency, but no other app can use it meanwhile.",
-                     "Exclusive: while Hydra uses this device, no other application can use it.", expert || showEverything);
-    windowsCategory (kShared, "Shared (compatibility)",
-                     "Standard Windows mode (about 10 ms buffers). Works with every device; use it if the other modes fail.",
+    windowsCategory (kExclusive, TRANS ("Exclusive (lowest latency)"),
+                     TRANS ("Hydra takes the device for itself: the lowest Windows latency, but no other app can use it meanwhile."),
+                     TRANS ("Exclusive: while Hydra uses this device, no other application can use it."), expert || showEverything);
+    windowsCategory (kShared, TRANS ("Shared (compatibility)"),
+                     TRANS ("Standard Windows mode (about 10 ms buffers). Works with every device; use it if the other modes fail."),
                      {}, expert || showEverything);
 
     //--- Software
     if (isInput)
     {
         Category apps;
-        apps.section = "Software";
-        apps.name = "Application";
+        apps.section = TRANS ("Software");
+        apps.name = TRANS ("Application");
         apps.apps = true;
-        apps.hint = "Records only the sound of a program, no driver needed. Tick several to hear them together on this "
-                    "channel. If one is not running yet, Hydra connects as soon as it plays.";
-        apps.empty = "No app is playing audio right now. Start playback in the app, then press Refresh.";
+        apps.hint = TRANS ("Records only the sound of a program, no driver needed. Tick several to hear them together on this ") +
+                    TRANS ("channel. If one is not running yet, Hydra connects as soon as it plays.");
+        apps.empty = TRANS ("No app is playing audio right now. Start playback in the app, then press Refresh.");
         auto running = appNames;   // filled in the background (refreshApps)
         if (cur.kind == IoTarget::Kind::App)
             for (auto& exe : cur.appNames()) running.addIfNotAlreadyThere (exe, true);
@@ -565,9 +565,9 @@ void DevicePicker::buildModel()
         }
         {   // Hydra's own browser of the YouTube widget (dashboards): always offered
             Device d;
-            d.name = "YouTube (dashboard)";
+            d.name = TRANS ("YouTube (dashboard)");
             d.stream = IoTarget::apps ({ kYouTubeApp });
-            d.detail = youTubeProcessId().load() != 0 ? "the YouTube widget of the dashboards" : "the YouTube widget of the dashboards (not open now)";
+            d.detail = youTubeProcessId().load() != 0 ? TRANS ("the YouTube widget of the dashboards") : TRANS ("the YouTube widget of the dashboards (not open now)");
             apps.devices.push_back (std::move (d));
         }
         categories.push_back (std::move (apps));
@@ -577,11 +577,11 @@ void DevicePicker::buildModel()
     if (isInput)
     {
         Category cat;
-        cat.section = "Software";
-        cat.name = "Loopback (Playback Device)";
-        cat.hint = "Records everything Windows plays on a playback device, e.g. what apps send to a Voicemeeter input "
-                   "(works without Voicemeeter running).";
-        cat.empty = "No playback device found.";
+        cat.section = TRANS ("Software");
+        cat.name = TRANS ("Loopback (Playback Device)");
+        cat.hint = TRANS ("Records everything Windows plays on a playback device, e.g. what apps send to a Voicemeeter input ") +
+                   TRANS ("(works without Voicemeeter running).");
+        cat.empty = TRANS ("No playback device found.");
         for (auto& name : listRenderEndpoints())
         {
             Device d;
@@ -589,8 +589,8 @@ void DevicePicker::buildModel()
             d.stream.kind = IoTarget::Kind::Loopback; d.stream.deviceName = name;
             // Listening to a cable's input: that is what the Virtual Cable category does (Voicemeeter stays listed here).
             if (! showEverything && ! isVm (name) && isSoftwareEndpoint (name) && ! d.stream.sameStream (cur)) continue;
-            d.detail = isVm (name) ? "what apps play into Voicemeeter" : juce::String();
-            d.options = { { "Stereo", "what this device plays", d.stream } };
+            d.detail = isVm (name) ? TRANS ("what apps play into Voicemeeter") : juce::String();
+            d.options = { { TRANS ("Stereo"), TRANS ("what this device plays"), d.stream } };
             cat.devices.push_back (std::move (d));
         }
         add (std::move (cat), showEverything);
@@ -601,11 +601,11 @@ void DevicePicker::buildModel()
     if (isInput)
     {
         Category cat;
-        cat.section = "Instrument";
-        cat.name = "MIDI";
-        cat.hint = "Plays an instrument plugin (e.g. a drum sampler) with the notes of a MIDI device: an e-drum kit, a keyboard. "
-                   "Add the instrument with + in this channel's effect chain; the channel's effects and fader come after it.";
-        cat.empty = "No MIDI device found. Plug it in (USB) and press Refresh.";
+        cat.section = TRANS ("Instrument");
+        cat.name = TRANS ("MIDI");
+        cat.hint = TRANS ("Plays an instrument plugin (e.g. a drum sampler) with the notes of a MIDI device: an e-drum kit, a keyboard. ") +
+                   TRANS ("Add the instrument with + in this channel's effect chain; the channel's effects and fader come after it.");
+        cat.empty = TRANS ("No MIDI device found. Plug it in (USB) and press Refresh.");
         auto names = Engine::midiInputNames();
         if (cur.kind == IoTarget::Kind::Midi) names.addIfNotAlreadyThere (cur.deviceName);
         for (auto& name : names)
@@ -623,9 +623,9 @@ void DevicePicker::buildModel()
                 o.target.channel = ch;
                 d.options.push_back (o);
             };
-            opt (0, "All MIDI channels", "everything the device sends");
+            opt (0, TRANS ("All MIDI channels"), TRANS ("everything the device sends"));
             for (int ch = 1; ch <= 16; ++ch)
-                opt (ch, "Channel " + juce::String (ch), ch == 10 ? "drums (General MIDI)" : juce::String());
+                opt (ch, TRANS ("Channel ") + juce::String (ch), ch == 10 ? TRANS ("drums (General MIDI)") : juce::String());
             cat.devices.push_back (std::move (d));
         }
         categories.push_back (std::move (cat));
@@ -635,14 +635,14 @@ void DevicePicker::buildModel()
     if (isInput)
     {
         Category cat;
-        cat.section = "Software";
-        cat.name = "Soundboard";
-        cat.hint = "The sounds of Hydra's soundboard (Tools > Soundboard). On an input channel they get its effects, "
-                   "fader and routing; choosing it switches the soundboard to play on this input.";
+        cat.section = TRANS ("Software");
+        cat.name = TRANS ("Soundboard");
+        cat.hint = TRANS ("The sounds of Hydra's soundboard (Tools > Soundboard). On an input channel they get its effects, ") +
+                   TRANS ("fader and routing; choosing it switches the soundboard to play on this input.");
         Device d;
-        d.name = "Hydra Soundboard";
+        d.name = TRANS ("Hydra Soundboard");
         d.stream.kind = IoTarget::Kind::Soundboard;
-        d.options = { { "Stereo", "everything the soundboard plays", d.stream } };
+        d.options = { { TRANS ("Stereo"), TRANS ("everything the soundboard plays"), d.stream } };
         cat.devices.push_back (std::move (d));
         categories.push_back (std::move (cat));
     }
@@ -652,16 +652,16 @@ void DevicePicker::buildModel()
         auto& hub = net::Hub::get();
         const bool running = hub.isRunning();
         Category cat;
-        cat.section = "Network";
-        cat.name = "Hydra Link";
-        cat.hint = isInput ? "Audio from Hydra on another computer. There, choose \"Network\" as the output of a V bus and this "
-                             "computer: its stream shows up here. Local network: uncompressed, a few ms; beyond it Opus."
-                           : "Sends this output to Hydra on another computer, where it shows up as a source for its inputs. "
-                             "Auto: uncompressed in the local network (lowest latency), Opus beyond it (internet, VPN).";
-        cat.empty = ! running ? juce::String ("Hydra Link is off. Turn it on in Settings > Network (on both computers).")
-                  : isInput ? juce::String ("No stream heard yet. On the other computer, choose Network as the output of a V bus.")
-                            : juce::String ("No other Hydra found yet. It needs Hydra Link turned on; computers outside the local "
-                                            "network are added in Settings > Network.");
+        cat.section = TRANS ("Network");
+        cat.name = TRANS ("Hydra Link");
+        cat.hint = isInput ? TRANS ("Audio from Hydra on another computer. There, choose \"Network\" as the output of a V bus and this ") +
+                             TRANS ("computer: its stream shows up here. Local network: uncompressed, a few ms; beyond it Opus.")
+                           : TRANS ("Sends this output to Hydra on another computer, where it shows up as a source for its inputs. ") +
+                             TRANS ("Auto: uncompressed in the local network (lowest latency), Opus beyond it (internet, VPN).");
+        cat.empty = ! running ? juce::String (TRANS ("Hydra Link is off. Turn it on in Settings > Network (on both computers)."))
+                  : isInput ? juce::String (TRANS ("No stream heard yet. On the other computer, choose Network as the output of a V bus."))
+                            : juce::String (TRANS ("No other Hydra found yet. It needs Hydra Link turned on; computers outside the local ") +
+                                            TRANS ("network are added in Settings > Network."));
         if (isInput)
         {
             bool haveCurrent = false;
@@ -671,9 +671,9 @@ void DevicePicker::buildModel()
                     Device d;
                     d.name = st.stream + " from " + st.sender;
                     d.detail = net::codecName (st.codec) + (st.codec == net::Codec::opus ? " " + juce::String (st.kbps) + " kbit/s" : juce::String())
-                             + ", " + juce::String (st.rate / 1000.0, 1) + " kHz" + (st.lan ? juce::String() : ", over the internet");
+                             + ", " + juce::String (st.rate / 1000.0, 1) + " kHz" + (st.lan ? juce::String() : TRANS (", over the internet"));
                     d.stream = st.source().target();
-                    d.options = { { "Stereo", d.detail, d.stream } };
+                    d.options = { { TRANS ("Stereo"), d.detail, d.stream } };
                     haveCurrent |= d.stream.sameStream (cur);
                     cat.devices.push_back (std::move (d));
                 }
@@ -682,9 +682,9 @@ void DevicePicker::buildModel()
                 const auto src = net::Source::parse (cur.deviceName);
                 Device d;
                 d.name = src.stream + " from " + src.sender;
-                d.detail = "not heard right now";
+                d.detail = TRANS ("not heard right now");
                 d.stream = cur;
-                d.options = { { "Stereo", d.detail, d.stream } };
+                d.options = { { TRANS ("Stereo"), d.detail, d.stream } };
                 cat.devices.insert (cat.devices.begin(), std::move (d));
             }
         }
@@ -715,13 +715,13 @@ void DevicePicker::buildModel()
                 for (auto& c : choices)
                 {
                     net::Destination dest { host, port, streamName, c.codec, c.kbps > 0 ? c.kbps : 128 };
-                    Option o { c.text, c.info, dest.target() };
+                    Option o { TRANS (c.text), TRANS (c.info), dest.target() };
                     if (c.codec == net::Codec::automatic)
-                        o.detail = lan ? "uncompressed here (local network)" : "Opus 128 kbit/s (outside the local network)";
+                        o.detail = lan ? TRANS ("uncompressed here (local network)") : TRANS ("Opus 128 kbit/s (outside the local network)");
                     if (! lan && ! encrypted)
                     {
                         o.enabled = false;
-                        o.detail = "needs a network password (Settings > Network)";
+                        o.detail = TRANS ("needs a network password (Settings > Network)");
                     }
                     d.options.push_back (std::move (o));
                 }
@@ -733,19 +733,19 @@ void DevicePicker::buildModel()
                 for (auto& p : hub.getPeers())
                 {
                     const auto host = p.name.isNotEmpty() ? p.name : p.address;
-                    juce::String detail = p.name.isEmpty() ? juce::String ("added in Settings, no answer yet")
-                                                           : p.address + (p.lan ? juce::String() : ", outside the local network");
+                    juce::String detail = p.name.isEmpty() ? juce::String (TRANS ("added in Settings, no answer yet"))
+                                                           : p.address + (p.lan ? juce::String() : TRANS (", outside the local network"));
                     if (p.name.isNotEmpty() && ! p.trusted)
-                        detail << (p.deviceId == 0 ? ", older Hydra: update it"
-                                   : p.pairing == net::PairState::asking ? ", waiting for the answer there"
-                                   : p.pairing == net::PairState::denied ? ", denied there"
-                                   : ", not connected yet: choosing it asks there");
+                        detail << (p.deviceId == 0 ? TRANS (", older Hydra: update it")
+                                   : p.pairing == net::PairState::asking ? TRANS (", waiting for the answer there")
+                                   : p.pairing == net::PairState::denied ? TRANS (", denied there")
+                                   : TRANS (", not connected yet: choosing it asks there"));
                     addHost (host, p.port, p.lan, detail);
                     listed.add (host);
                 }
             if (cur.kind == IoTarget::Kind::Network && ! listed.contains (curDest.host, true))
                 addHost (curDest.host, curDest.port, net::Hub::isLocalAddress (curDest.host) || ! curDest.host.containsOnly ("0123456789."),
-                         "not on the network right now");
+                         TRANS ("not on the network right now"));
         }
         add (std::move (cat), wantSoftware);
     }
@@ -822,19 +822,19 @@ void DevicePicker::loadOptions (Device& d)
     d.options.clear();
     if (names.isEmpty())
     {
-        d.options.push_back ({ "(cannot be loaded)", juce::String ("No ") + (isInput ? "inputs" : "outputs")
-                                                     + " - is the driver used by another program?", {}, false });
+        d.options.push_back ({ TRANS ("(cannot be loaded)"), juce::String (TRANS ("No ")) + (isInput ? "inputs" : "outputs")
+                                                     + TRANS (" - is the driver used by another program?"), {}, false });
         return;
     }
     for (int c = 0; c + 1 < names.size(); c += 2)
     {
         IoTarget t = d.stream; t.channel = c; t.mono = false;
-        d.options.push_back ({ "Stereo " + juce::String (c + 1) + "/" + juce::String (c + 2), names[c] + " + " + names[c + 1], t });
+        d.options.push_back ({ TRANS ("Stereo ") + juce::String (c + 1) + "/" + juce::String (c + 2), names[c] + " + " + names[c + 1], t });
     }
     for (int c = 0; c < names.size(); ++c)
     {
         IoTarget t = d.stream; t.channel = c; t.mono = true;
-        d.options.push_back ({ "Mono " + juce::String (c + 1), names[c], t });
+        d.options.push_back ({ TRANS ("Mono ") + juce::String (c + 1), names[c], t });
     }
 }
 
@@ -950,12 +950,12 @@ void DevicePicker::showLists()
     rows.clear();
     const bool none = category >= 0 && categories[(size_t) category].isNone;
     const bool apps = category >= 0 && categories[(size_t) category].apps;
-    optList->empty = apps ? juce::String ("Tick one or more apps: all of them play on this channel together.")
-                   : device < 0 && ! none ? juce::String ("Choose a device.") : juce::String();
+    optList->empty = apps ? juce::String (TRANS ("Tick one or more apps: all of them play on this channel together."))
+                   : device < 0 && ! none ? juce::String (TRANS ("Choose a device.")) : juce::String();
     if (apps && shown.kind == IoTarget::Kind::App)
     {
         // The apps column shows what is on the channel now.
-        rows.push_back ({ "On this channel", {}, true });
+        rows.push_back ({ TRANS ("On this channel"), {}, true });
         for (auto& exe : shown.appNames())
             rows.push_back ({ exe.endsWithIgnoreCase (".exe") ? exe.dropLastCharacters (4) : exe, "stereo, per-app capture", false, false, true, -1 });
     }
@@ -968,8 +968,8 @@ void DevicePicker::showLists()
             auto& o = d.options[oi];
             if (d.options.size() > 3 && o.enabled && d.stream.kind != IoTarget::Kind::Midi)
             {
-                if (! o.target.mono && ! stereoHeader) { rows.push_back ({ "Stereo pairs", {}, true }); stereoHeader = true; }
-                if (o.target.mono && ! monoHeader)     { rows.push_back ({ "Mono channels", {}, true }); monoHeader = true; }
+                if (! o.target.mono && ! stereoHeader) { rows.push_back ({ TRANS ("Stereo pairs"), {}, true }); stereoHeader = true; }
+                if (o.target.mono && ! monoHeader)     { rows.push_back ({ TRANS ("Mono channels"), {}, true }); monoHeader = true; }
             }
             List::Row row { o.text, o.detail, false, o.enabled, o.enabled && o.target == cur, (int) oi };
             row.used = o.used;
@@ -1031,10 +1031,10 @@ void DevicePicker::timerCallback()
         repaint (headerArea);
     }
     // The list of apps playing audio changes all the time: keep it fresh while it is shown.
-    if (++tick % 8 == 0 && category >= 0 && categories[(size_t) category].name == "Application")
+    if (++tick % 8 == 0 && category >= 0 && categories[(size_t) category].name == TRANS ("Application"))
         refreshApps();
     // Hydra Link: streams / other Hydras come and go.
-    if (category >= 0 && categories[(size_t) category].name == "Hydra Link")
+    if (category >= 0 && categories[(size_t) category].name == TRANS ("Hydra Link"))
         if (const auto n = net::Hub::get().getChangeCount(); n != netChanges) { netChanges = n; refreshDevices(); }
 }
 
@@ -1062,13 +1062,13 @@ void DevicePicker::paint (juce::Graphics& g)
     g.setColour (accent);
     g.setFont (theme::font (13.0f, true));
     const bool forMeasuring = isInput ? ctx.engine.getMeasureInput() == channel : ctx.engine.getMeasureBus() == channel - kMaxInputs;
-    g.drawText (forMeasuring ? juce::String (isInput ? "MIC" : "OUT") : channelCode (channel), badge, juce::Justification::centred);
+    g.drawText (forMeasuring ? juce::String (isInput ? TRANS ("MIC") : TRANS ("OUT")) : channelCode (channel), badge, juce::Justification::centred);
     h.removeFromLeft (10);
-    const auto name = forMeasuring ? juce::String ("for the room measurement (not on a channel)")
+    const auto name = forMeasuring ? juce::String (TRANS ("for the room measurement (not on a channel)"))
                                    : isInput ? ctx.engine.inputs[(size_t) channel].name : ctx.engine.buses[(size_t) (channel - kMaxInputs)].name;
     g.setColour (theme::text);
     g.setFont (theme::font (17.0f, true));
-    g.drawText ((isInput ? "Input source" : "Output device") + juce::String (name.isNotEmpty() ? "  -  " + name : juce::String()),
+    g.drawText ((isInput ? TRANS ("Input source") : TRANS ("Output device")) + juce::String (name.isNotEmpty() ? "  -  " + name : juce::String()),
                 h.removeFromTop (h.getHeight() / 2 + 2), juce::Justification::bottomLeft, true);
     g.setFont (theme::font (13.0f));
     g.setColour (theme::textDim);
@@ -1085,14 +1085,14 @@ void DevicePicker::paint (juce::Graphics& g)
     {
         g.setColour (theme::textDim);
         g.setFont (theme::font (12.0f, true));
-        g.drawText (titles[i], columnTitles[i], juce::Justification::bottomLeft, false);
+        g.drawText (TRANS (titles[i]), columnTitles[i], juce::Justification::bottomLeft, false);
         g.setColour (theme::panel);
         g.fillRoundedRectangle (views[i]->getBounds().expanded (2).toFloat(), 8.0f);
         g.setColour (theme::outline);
         g.drawRoundedRectangle (views[i]->getBounds().expanded (2).toFloat().reduced (0.5f), 8.0f, 1.0f);
     }
 
-    if (cableProgress.isNotEmpty() && category >= 0 && categories[(size_t) category].name == "Virtual Cable")
+    if (cableProgress.isNotEmpty() && category >= 0 && categories[(size_t) category].name == TRANS ("Virtual Cable"))
     {
         g.setColour (theme::textDim);
         g.setFont (theme::font (13.0f));
@@ -1136,7 +1136,7 @@ void DevicePicker::resized()
         lists[i]->setSize (views[i]->getWidth() - (scroll ? views[i]->getScrollBarThickness() : 0), lists[i]->getHeight());
     }
     // The "i" after the "Device" title explains the chosen connection.
-    const int tw = juce::GlyphArrangement::getStringWidthInt (theme::font (12.0f, true), "Device");
+    const int tw = juce::GlyphArrangement::getStringWidthInt (theme::font (12.0f, true), TRANS ("Device"));
     showAll.setBounds (columnTitles[1].withLeft (columnTitles[1].getRight() - 140).withTrimmedRight (2).withSizeKeepingCentre (140, 22).translated (0, 3));
     hint.setBounds (columnTitles[1].getX() + tw + 8, columnTitles[1].getBottom() - InfoButton::kSize - 1, InfoButton::kSize, InfoButton::kSize);
 }

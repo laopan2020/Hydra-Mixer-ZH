@@ -84,22 +84,22 @@ public:
         addAndMakeVisible (timing);
         for (int ms : { 1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 50 })
             timing.addItem (juce::String (ms) + " ms", ms);
-        timing.setTooltip ("Timing (\"ms per interrupt\"): how often the cable moves audio. Smaller = less latency, "
-                           "larger = more robust against dropouts on a busy system. Takes effect when the streams "
-                           "on the cable restart (for Hydra: Tools > Restart Audio Engine).");
+        timing.setTooltip (TRANS ("Timing (\"ms per interrupt\"): how often the cable moves audio. Smaller = less latency, ") +
+                           TRANS ("larger = more robust against dropouts on a busy system. Takes effect when the streams ") +
+                           TRANS ("on the cable restart (for Hydra: Tools > Restart Audio Engine)."));
         timing.onChange = [this]
         {
             const int ms = timing.getSelectedId();
             if (ms <= 0 || ms == cable.msPerInt) return;
             const bool ok = vac::setMsPerInt (cable.number, ms);
-            owner.report (ok, ok ? "Cable " + juce::String (cable.number) + ": timing " + juce::String (ms) + " ms (applies when its streams restart)."
-                                 : "The driver did not accept the timing.");
+            owner.report (ok, ok ? TRANS ("Cable ") + juce::String (cable.number) + TRANS (": timing ") + juce::String (ms) + TRANS (" ms (applies when its streams restart).")
+                                 : TRANS ("The driver did not accept the timing."));
         };
 
         addAndMakeVisible (chans);
         for (int c : { 1, 2, 4, 6, 8, 16, 32 })
-            chans.addItem (c == 1 ? "Mono" : juce::String (c) + " ch", c);
-        chans.setTooltip ("Most channels an app may use on this cable (2 = stereo). Takes effect for new streams.");
+            chans.addItem (c == 1 ? TRANS ("Mono") : juce::String (c) + " ch", c);
+        chans.setTooltip (TRANS ("Most channels an app may use on this cable (2 = stereo). Takes effect for new streams."));
         chans.onChange = [this]
         {
             const int c = chans.getSelectedId();
@@ -108,12 +108,12 @@ public:
             r.maxChannels = c;
             r.minChannels = juce::jmin (r.minChannels, c);
             const bool ok = vac::setFormatRange (cable.number, r);
-            owner.report (ok, ok ? "Cable " + juce::String (cable.number) + ": up to " + juce::String (c) + " channels."
-                                 : "The driver did not accept the channel count.");
+            owner.report (ok, ok ? TRANS ("Cable ") + juce::String (cable.number) + TRANS (": up to ") + juce::String (c) + " channels."
+                                 : TRANS ("The driver did not accept the channel count."));
         };
 
         addChildComponent (remove);
-        remove.setTooltip ("Remove this cable (the driver restarts: all cables are gone for a moment)");
+        remove.setTooltip (TRANS ("Remove this cable (the driver restarts: all cables are gone for a moment)"));
         remove.onClick = [this]
         {
             if (auto* v = owner.vac())
@@ -133,12 +133,12 @@ public:
         windows = {};
         for (bool capture : { false, true })
         {
-            const juce::String side = capture ? "Rec" : "Play";
+            const juce::String side = capture ? TRANS ("Rec") : TRANS ("Play");
             const vac::Endpoint* ep = nullptr;
             if (v != nullptr) for (auto& e : v->getEndpoints()) if (e.cable == c.number && e.capture == capture) ep = &e;
-            if (ep == nullptr) { windows.add (side + ": missing in Windows", theme::warn); continue; }
+            if (ep == nullptr) { windows.add (side + TRANS (": missing in Windows"), theme::warn); continue; }
             const bool ours = hiddenByHydra != nullptr && std::count (hiddenByHydra->begin(), hiddenByHydra->end(), ep->id) > 0;
-            windows.add (side + ": " + shortName (ep->friendly) + (ep->visible ? "" : ours ? "  (hidden)" : "  (off in Windows)"),
+            windows.add (side + ": " + shortName (ep->friendly) + (ep->visible ? "" : ours ? "  (hidden)" : TRANS ("  (off in Windows)")),
                          ep->visible ? theme::text : ours ? theme::textFaint : theme::warn, false);
         }
 
@@ -153,18 +153,18 @@ public:
             using S = Engine::StreamHealth::State;
             if (health.state == S::offline)      { how = "offline" + (health.error.isNotEmpty() ? ": " + health.error : juce::String()); col = theme::mute; }
             else if (health.state == S::waiting) { how = "opening..."; col = theme::warn; }
-            else if (lat.transport.isNotEmpty()) how = lat.steeredClock ? "Kernel Streaming, clock steered" : "Kernel Streaming, resampled";
-            else                                 how = "through Windows (WASAPI)";
+            else if (lat.transport.isNotEmpty()) how = lat.steeredClock ? TRANS ("Kernel Streaming, clock steered") : TRANS ("Kernel Streaming, resampled");
+            else                                 how = TRANS ("through Windows (WASAPI)");
             int drops = 0;
             for (auto& d : health.recent) drops += d.count;
             if (drops > 0) { how << ", " << drops << " dropout" << (drops == 1 ? "" : "s") << " ("
-                                 << juce::String ((int) health.recent.front().secondsAgo) << " s ago)"; col = theme::warn; }
-            hydra.add (label + (input ? "  records it" : "  plays into it"), theme::text, true);
+                                 << juce::String ((int) health.recent.front().secondsAgo) << TRANS (" s ago)"); col = theme::warn; }
+            hydra.add (label + (input ? TRANS ("  records it") : TRANS ("  plays into it")), theme::text, true);
             hydra.add (how, col);
         };
         for (int i = 0; i < kMaxInputs; ++i)
             if (engine.isInputActive (i) && v != nullptr && v->cableOf (engine.inputs[(size_t) i].source) == c.number)
-                addUse (("In " + juce::String (i + 1) + " " + engine.inputs[(size_t) i].name).trim(), engine.inputs[(size_t) i].source, true);
+                addUse ((TRANS ("In ") + juce::String (i + 1) + " " + engine.inputs[(size_t) i].name).trim(), engine.inputs[(size_t) i].source, true);
         for (int b = 0; b < kMaxBuses; ++b)
             if (engine.isBusActive (b) && v != nullptr && v->cableOf (engine.buses[(size_t) b].output) == c.number)
                 addUse ((busLabel (b) + " " + engine.buses[(size_t) b].name).trim(), engine.buses[(size_t) b].output, false);
@@ -172,8 +172,8 @@ public:
         if (! used)
         {
             const bool reusable = v != nullptr && v->isReusable (c.number);
-            hydra.add ("not used", theme::textFaint, true);
-            hydra.add (reusable ? "free: the next new cable takes it" : "not reusable while an app streams on it", reusable ? theme::good : theme::warn);
+            hydra.add (TRANS ("not used"), theme::textFaint, true);
+            hydra.add (reusable ? TRANS ("free: the next new cable takes it") : TRANS ("not reusable while an app streams on it"), reusable ? theme::good : theme::warn);
         }
 
         // Windows: other apps streaming on the cable (audiodg = through Windows' audio engine).
@@ -183,10 +183,10 @@ public:
                 apps.add (st.process.upToLastOccurrenceOf (".exe", false, true) + (st.capture ? " records" : " plays")
                               + " (PID " + juce::String ((int) st.processId) + ")",
                           theme::text);
-        if (apps.lines.empty()) apps.add ("no app", theme::textFaint);
+        if (apps.lines.empty()) apps.add (TRANS ("no app"), theme::textFaint);
         else if (apps.lines.size() > 3) { apps.lines.resize (2); apps.add ("...", theme::textDim); }
-        setTooltip (apps.lines.size() > 0 ? "audiodg = an app playing / recording through Windows' audio engine "
-                                             "(e.g. \"Listen to this device\", or any app that has the cable open)."
+        setTooltip (apps.lines.size() > 0 ? TRANS ("audiodg = an app playing / recording through Windows' audio engine ") +
+                                             TRANS ("(e.g. \"Listen to this device\", or any app that has the cable open).")
                                            : juce::String());
 
         if (! timing.isPopupActive())
@@ -223,7 +223,7 @@ public:
         // Format now, and the range below it.
         const int streams = cable.inStreams + cable.outStreams;
         Lines f;
-        f.add (streams > 0 && cable.rate > 0 ? rateText (cable.rate) + " / " + juce::String (cable.bits) + " bit / " + juce::String (cable.channels) + " ch"
+        f.add (streams > 0 && cable.rate > 0 ? rateText (cable.rate) + " / " + juce::String (cable.bits) + TRANS (" bit / ") + juce::String (cable.channels) + " ch"
                                              : juce::String ("idle"), streams > 0 ? theme::text : theme::textFaint);
         f.add (rateText (cable.range.minRate) + "-" + rateText (cable.range.maxRate) + " Hz, "
                    + juce::String (cable.range.minBits) + "-" + juce::String (cable.range.maxBits) + " bit", theme::textFaint);
@@ -233,16 +233,16 @@ public:
         Lines h;
         const bool trouble = cable.overflows + cable.underflows > 0;
         h.add (trouble ? juce::String (cable.underflows) + " underflows, " + juce::String (cable.overflows) + " overflows"
-                       : streams > 0 ? juce::String ("no over-/underflows") : juce::String ("-"),
+                       : streams > 0 ? juce::String (TRANS ("no over-/underflows")) : juce::String ("-"),
                trouble ? theme::warn : (streams > 0 ? theme::good : theme::textFaint));
         if (streams > 0 && cable.eventAvgUs > 0)
         {
             const bool jittery = cable.eventMaxUs > cable.msPerInt * 1000 * 2;   // late timer events make a cable stutter
-            h.add ("period " + juce::String (cable.eventAvgUs / 1000.0, 2) + " ms (max " + juce::String (cable.eventMaxUs / 1000.0, 1) + ")",
+            h.add ("period " + juce::String (cable.eventAvgUs / 1000.0, 2) + TRANS (" ms (max ") + juce::String (cable.eventMaxUs / 1000.0, 1) + ")",
                    jittery ? theme::warn : theme::textFaint);
         }
         if (cable.minRtBufferRender > 1 || cable.minRtBufferCapture > 1)   // VAC 4.71 (API 7)
-            h.add ("app buffer min. " + juce::String (juce::jmax (cable.minRtBufferRender, cable.minRtBufferCapture)) + " periods", theme::textFaint);
+            h.add (TRANS ("app buffer min. ") + juce::String (juce::jmax (cable.minRtBufferRender, cable.minRtBufferCapture)) + " periods", theme::textFaint);
         h.draw (g, col.health);
     }
 
@@ -252,14 +252,14 @@ public:
         auto* v = owner.vac();
         if (! e.mods.isPopupMenu() || v == nullptr) return;
         juce::PopupMenu m;
-        m.addSectionHeader ("Cable " + juce::String (cable.number) + " in Windows");
+        m.addSectionHeader (TRANS ("Cable ") + juce::String (cable.number) + TRANS (" in Windows"));
         int id = 1;
         std::vector<std::pair<juce::String, bool>> actions;
         for (auto& ep : v->getEndpoints())
         {
             if (ep.cable != cable.number) continue;
-            const juce::String side = ep.capture ? "recording side" : "playback side";
-            m.addItem (id++, (ep.visible ? "Hide " : "Show ") + side + " (\"" + ep.friendly + "\")");
+            const juce::String side = ep.capture ? TRANS ("recording side") : TRANS ("playback side");
+            m.addItem (id++, (ep.visible ? TRANS ("Hide ") : TRANS ("Show ")) + side + " (\"" + ep.friendly + "\")");
             actions.emplace_back (ep.id, ! ep.visible);
         }
         m.showMenuAsync (juce::PopupMenu::Options(), [safe = juce::Component::SafePointer<CableManager> (&owner), actions] (int r)
@@ -268,8 +268,8 @@ public:
             const auto& [endpoint, show] = actions[(size_t) r - 1];
             const bool ok = vac::setEndpointVisible (endpoint, show);
             if (auto* vc = safe->vac()) vc->refresh();
-            safe->report (ok, ok ? juce::String (show ? "Shown in Windows (Hydra hides it again if it manages this side)." : "Hidden in Windows.")
-                                 : juce::String ("Windows did not accept the change."));
+            safe->report (ok, ok ? juce::String (show ? TRANS ("Shown in Windows (Hydra hides it again if it manages this side).") : TRANS ("Hidden in Windows."))
+                                 : juce::String (TRANS ("Windows did not accept the change.")));
         });
     }
 
@@ -299,24 +299,24 @@ CableManager::CableManager (UiContext& c) : ctx (c)
     view.setViewedComponent (&rowHolder, false);
     view.setScrollBarsShown (true, false);
     addAndMakeVisible (help);
-    help.setText ("Virtual Audio Cable\nEach cable has a playback side (apps play into it) and a recording side (apps record from it). "
-                  "Adding or removing a cable restarts the driver: every cable is gone for a moment and apps using one may have to "
-                  "reconnect. Windows asks for administrator rights.\n\n"
-                  "Health shows the cable's own over-/underflows (its buffer ran over or empty) and how regularly its timer runs. "
-                  "Dropouts that Hydra counts on a channel are in Hydra's sync buffer instead; it adapts after a dropout.");
+    help.setText (TRANS ("Virtual Audio Cable\nEach cable has a playback side (apps play into it) and a recording side (apps record from it). ") +
+                  TRANS ("Adding or removing a cable restarts the driver: every cable is gone for a moment and apps using one may have to ") +
+                  TRANS ("reconnect. Windows asks for administrator rights.\n\n") +
+                  TRANS ("Health shows the cable's own over-/underflows (its buffer ran over or empty) and how regularly its timer runs. ") +
+                  TRANS ("Dropouts that Hydra counts on a channel are in Hydra's sync buffer instead; it adapts after a dropout."));
     for (auto* b : { &addIn, &addOut, &reset, &apply, &done }) addAndMakeVisible (b);
-    addIn.setTooltip ("A new input with a cable of its own: apps play into \"Hydra In N\", the input records it. Takes a free "
-                      "cable, or adds one (driver restart, Windows asks for administrator rights).");
-    addOut.setTooltip ("A new virtual output (V bus) with a cable of its own: it plays into the cable, apps record from "
-                       "\"Hydra Out N\". Takes a free cable, or adds one (driver restart, Windows asks for administrator rights).");
+    addIn.setTooltip (TRANS ("A new input with a cable of its own: apps play into \"Hydra In N\", the input records it. Takes a free ") +
+                      TRANS ("cable, or adds one (driver restart, Windows asks for administrator rights)."));
+    addOut.setTooltip (TRANS ("A new virtual output (V bus) with a cable of its own: it plays into the cable, apps record from ") +
+                       TRANS ("\"Hydra Out N\". Takes a free cable, or adds one (driver restart, Windows asks for administrator rights)."));
     addIn.onClick  = [this] { addChannelWithCable (true); };
     addOut.onClick = [this] { addChannelWithCable (false); };
     reset.onClick = [this]
     {
         for (auto& cab : cables) vac::resetCounters (cab.number);
-        report (true, "Counters reset.");
+        report (true, TRANS ("Counters reset."));
     };
-    apply.setTooltip ("A change waits for a driver restart: restart it now");
+    apply.setTooltip (TRANS ("A change waits for a driver restart: restart it now"));
     apply.onClick = [this]
     {
         if (auto* v = vac())
@@ -348,7 +348,7 @@ void CableManager::addChannelWithCable (bool input)
     int index = -1;
     if (input) { for (int i = 0; i < kMaxInputs && index < 0; ++i) if (! inBefore[(size_t) i] && e.isInputActive (i)) index = i; }
     else       { for (int b = 0; b < kMaxBuses && index < 0; ++b) if (! busBefore[(size_t) b] && e.isBusActive (b)) index = b; }
-    if (index < 0) { report (false, input ? "No free input slot." : "No free virtual output slot."); return; }
+    if (index < 0) { report (false, input ? TRANS ("No free input slot.") : TRANS ("No free virtual output slot.")); return; }
     v->addCableFor (input, index, [safe = juce::Component::SafePointer<CableManager> (this)] (bool ok, const juce::String& m)
                     { if (safe) safe->report (ok, m); });
 }
@@ -406,7 +406,7 @@ void CableManager::reload()
                                         "hidden in Windows; a new cable for a channel takes one of these first" };
         for (int gi = 0; gi < 3; ++gi)
         {
-            auto* grp = groups.add (new Group (titles[gi], hints[gi]));
+            auto* grp = groups.add (new Group (TRANS (titles[gi]), TRANS (hints[gi])));
             grp->title << "  (" << (int) order[gi].size() << ")";
             rowHolder.addAndMakeVisible (grp);
             for (int i : order[gi]) { rowHolder.addAndMakeVisible (rows.add (new Row (*this))); rowOrder.push_back (i); }
@@ -442,25 +442,25 @@ void CableManager::paint (juce::Graphics& g)
     auto h = headerArea;
     g.setColour (theme::text);
     g.setFont (theme::font (18.0f, true));
-    g.drawText ("Virtual Audio Cable", h.removeFromTop (h.getHeight() / 2 + 2), juce::Justification::bottomLeft, false);
+    g.drawText (TRANS ("Virtual Audio Cable"), h.removeFromTop (h.getHeight() / 2 + 2), juce::Justification::bottomLeft, false);
     g.setFont (theme::font (13.0f));
     g.setColour (theme::textDim);
-    g.drawText (info.installed ? "Version " + info.version + " (" + info.edition + ") - " + juce::String (info.numCables)
-                                     + (info.numCables == 1 ? " cable" : " cables") + (info.restartPending ? " - restart pending" : "")
-                               : "Not available: " + info.error,
+    g.drawText (info.installed ? TRANS ("Version ") + info.version + " (" + info.edition + ") - " + juce::String (info.numCables)
+                                     + (info.numCables == 1 ? " cable" : " cables") + (info.restartPending ? TRANS (" - restart pending") : "")
+                               : TRANS ("Not available: ") + info.error,
                 h, juce::Justification::topLeft, true);
 
     const Columns col (columnArea);
     g.setFont (theme::font (12.0f, true));
     g.setColour (theme::textDim);
-    g.drawText ("VAC #", col.num, juce::Justification::centred);
-    g.drawText ("Sides in Windows", col.windows, juce::Justification::centredLeft);
-    g.drawText ("In Hydra", col.hydra, juce::Justification::centredLeft);
-    g.drawText ("Other apps", col.apps, juce::Justification::centredLeft);
-    g.drawText ("Format", col.format, juce::Justification::centredLeft);
-    g.drawText ("Timing", col.timing, juce::Justification::centredLeft);
-    g.drawText ("Channels", col.chans, juce::Justification::centredLeft);
-    g.drawText ("Health", col.health, juce::Justification::centredLeft);
+    g.drawText (TRANS ("VAC #"), col.num, juce::Justification::centred);
+    g.drawText (TRANS ("Sides in Windows"), col.windows, juce::Justification::centredLeft);
+    g.drawText (TRANS ("In Hydra"), col.hydra, juce::Justification::centredLeft);
+    g.drawText (TRANS ("Other apps"), col.apps, juce::Justification::centredLeft);
+    g.drawText (TRANS ("Format"), col.format, juce::Justification::centredLeft);
+    g.drawText (TRANS ("Timing"), col.timing, juce::Justification::centredLeft);
+    g.drawText (TRANS ("Channels"), col.chans, juce::Justification::centredLeft);
+    g.drawText (TRANS ("Health"), col.health, juce::Justification::centredLeft);
 
     const auto st = v != nullptr && v->isBusy() ? v->status() : message;
     g.setFont (theme::font (13.0f));

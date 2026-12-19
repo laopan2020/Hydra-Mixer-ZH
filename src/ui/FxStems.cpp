@@ -23,11 +23,11 @@ juce::String stemsProblem (const stems::Service::Status& st, stems::Model m)
     using S = stems::Service::State;
     switch (st.state)
     {
-        case S::unavailable: return st.message.isNotEmpty() ? st.message : juce::String ("Not available in this build");
-        case S::noModel:     return stems::Service::modelFile (m).existsAsFile() ? "Starting..." : "Model not downloaded yet: click here";
-        case S::downloading: return "Downloading " + juce::String (juce::roundToInt (st.progress * 100.0f)) + " %";
-        case S::preparing:   return "Preparing the model";
-        case S::loading:     return "Loading onto the GPU";
+        case S::unavailable: return st.message.isNotEmpty() ? st.message : juce::String (TRANS ("Not available in this build"));
+        case S::noModel:     return stems::Service::modelFile (m).existsAsFile() ? "Starting..." : TRANS ("Model not downloaded yet: click here");
+        case S::downloading: return TRANS ("Downloading ") + juce::String (juce::roundToInt (st.progress * 100.0f)) + " %";
+        case S::preparing:   return TRANS ("Preparing the model");
+        case S::loading:     return TRANS ("Loading onto the GPU");
         case S::failed:      return "Error: " + st.message;
         case S::ready:       break;
     }
@@ -46,7 +46,7 @@ public:
         auto r = getLocalBounds();
         g.setColour (theme::textDim);
         g.setFont (theme::font (11.0f));
-        g.drawText ("GPU", r.removeFromLeft (28), juce::Justification::centredLeft);
+        g.drawText (TRANS ("GPU"), r.removeFromLeft (28), juce::Justification::centredLeft);
         auto text = r.removeFromRight (38);
         auto bar = r.withSizeKeepingCentre (r.getWidth(), 6).toFloat();
         g.setColour (theme::bg);
@@ -147,32 +147,32 @@ void updateStemsInfo (const Engine& e, const ChannelFx& s, StemsLatency& latency
     const auto model = stems::modelFor (mode);
     const auto tuning = e.stemsTuning (model);
     const auto others = stemsChannels (e);
-    juce::String line = s.stems.mode->choices[mode] + (stems::hasGuitar (mode) ? juce::String() : " (no guitar)")
-                      + (tuning.automatic ? juce::String() : ", GPU " + juce::String (juce::roundToInt (tuning.share * 100.0f)) + " %");
+    juce::String line = s.stems.mode->choices[mode] + (stems::hasGuitar (mode) ? juce::String() : TRANS (" (no guitar)"))
+                      + (tuning.automatic ? juce::String() : TRANS (", GPU ") + juce::String (juce::roundToInt (tuning.share * 100.0f)) + " %");
     auto colour = theme::textDim;
     if (others.size() > 1)
     {
         juce::StringArray names;
         for (int i : others) if (i != channelOf (e, s)) names.add (channelCode (i));
-        line = "Also on " + names.joinIntoString (", ") + ": shares the GPU";
+        line = TRANS ("Also on ") + names.joinIntoString (", ") + TRANS (": shares the GPU");
         colour = theme::warn;
     }
     const auto* inst = s.stems.live.load();
     if (const double missed = misses.seconds (inst); missed >= 0.05)
     {
-        line = juce::String (missed, 1) + " s unseparated in the last 30 s";
+        line = juce::String (missed, 1) + TRANS (" s unseparated in the last 30 s");
         colour = theme::warn;
     }
     latency.set (stemsLatencySeconds (e, s), line, colour);
-    latency.setTooltip ("The channel plays this much later while Stems is on: the model listens a little ahead.\n"
-                        "Auto: Live ~1.3 s (HT-Demucs, no guitar), Fast ~2.2 s, Balanced ~2.8 s, Best ~3.6 s (BS-RoFormer).\n"
-                        "More GPU for a model (Stems window) = less latency.\n\n"
-                        "\"Unseparated\": when the GPU is late (other programs, several channels), that part plays the\n"
-                        "original instead of a dropout. Counted over the last 30 s.");
+    latency.setTooltip (TRANS ("The channel plays this much later while Stems is on: the model listens a little ahead.\n") +
+                        TRANS ("Auto: Live ~1.3 s (HT-Demucs, no guitar), Fast ~2.2 s, Balanced ~2.8 s, Best ~3.6 s (BS-RoFormer).\n") +
+                        TRANS ("More GPU for a model (Stems window) = less latency.\n\n") +
+                        TRANS ("\"Unseparated\": when the GPU is late (other programs, several channels), that part plays the\n") +
+                        TRANS ("original instead of a dropout. Counted over the last 30 s."));
     const double total = svc.getLoad(), own = inst != nullptr ? svc.loadOf (*inst) : svc.loadOf (mode, tuning);
     gpu.setLoad ((float) total);
-    gpu.setTooltip ("GPU time the separation needs, all channels with Stems together (this channel: about "
-                    + juce::String (juce::roundToInt (own * 100.0)) + " %). Over 100 % the GPU cannot keep up and parts play unseparated.");
+    gpu.setTooltip (TRANS ("GPU time the separation needs, all channels with Stems together (this channel: about ")
+                    + juce::String (juce::roundToInt (own * 100.0)) + TRANS (" %). Over 100 % the GPU cannot keep up and parts play unseparated."));
 }
 
 /** Mute + solo of one stem (small, side by side). */
@@ -181,8 +181,8 @@ struct StemSwitches
     StemSwitches (UiContext& c, StemsFx& fx, int k)
         : mute (c, *fx.mute[(size_t) k], "M", theme::mute), solo (c, *fx.solo[(size_t) k], "S", theme::solo)
     {
-        mute.setTooltip ("Mute " + stems::stemName (k).toLowerCase());
-        solo.setTooltip ("Solo " + stems::stemName (k).toLowerCase() + " (only soloed stems play; Shift + click: several at once)");
+        mute.setTooltip (TRANS ("Mute ") + stems::stemName (k).toLowerCase());
+        solo.setTooltip (TRANS ("Solo ") + stems::stemName (k).toLowerCase() + TRANS (" (only soloed stems play; Shift + click: several at once)"));
         solo.exclusiveGroup = [&fx] { return std::vector<Param*> (fx.solo.begin(), fx.solo.end()); };
     }
     void addTo (juce::Component& parent) { parent.addAndMakeVisible (mute); parent.addAndMakeVisible (solo); }
@@ -201,17 +201,17 @@ struct StemAdvanced
 {
     StemAdvanced (UiContext& c, StemsFx& fx, int k)
         : left (c, *fx.muteL[(size_t) k], "L", theme::mute), right (c, *fx.muteR[(size_t) k], "R", theme::mute),
-          mono (c, *fx.mono[(size_t) k], "MONO", theme::good), pan (c, *fx.pan[(size_t) k], "PAN", theme::stemColour (k)),
-          width (c, *fx.width[(size_t) k], "WIDTH", theme::stemColour (k)), hasWidth (k != stems::vocals)
+          mono (c, *fx.mono[(size_t) k], TRANS ("MONO"), theme::good), pan (c, *fx.pan[(size_t) k], TRANS ("PAN"), theme::stemColour (k)),
+          width (c, *fx.width[(size_t) k], TRANS ("WIDTH"), theme::stemColour (k)), hasWidth (k != stems::vocals)
     {
         const auto name = stems::stemName (k).toLowerCase();
-        left.setTooltip ("Mute the left side of the " + name + " (e.g. a part that is only on one side)");
-        right.setTooltip ("Mute the right side of the " + name);
-        mono.setTooltip ("The " + name + " in mono (both sides summed; with one side muted, the other one in the middle)");
-        pan.setTooltip ("Pan of the " + name + " (double-click: centre)");
-        width.setTooltip ("Stereo width of the " + name + ", after MONO: below 100 % narrower, above 100 % wider. Also makes a "
-                          "mono " + name + " wide again (e.g. after muting a part on one side); in mono it sounds the same. "
-                          "Double-click: 100 %");
+        left.setTooltip (TRANS ("Mute the left side of the ") + name + TRANS (" (e.g. a part that is only on one side)"));
+        right.setTooltip (TRANS ("Mute the right side of the ") + name);
+        mono.setTooltip (TRANS ("The ") + name + TRANS (" in mono (both sides summed; with one side muted, the other one in the middle)"));
+        pan.setTooltip (TRANS ("Pan of the ") + name + TRANS (" (double-click: centre)"));
+        width.setTooltip (TRANS ("Stereo width of the ") + name + TRANS (", after MONO: below 100 % narrower, above 100 % wider. Also makes a ") +
+                          "mono " + name + TRANS (" wide again (e.g. after muting a part on one side); in mono it sounds the same. ") +
+                          TRANS ("Double-click: 100 %"));
     }
     /** Pan (and width) and L / R go into the box that opens above the faders, mono next to solo. */
     void addTo (juce::Component& box, juce::Component& switchParent)
@@ -299,7 +299,7 @@ class ShareSlider final : public ParamControl
 public:
     ShareSlider (UiContext& c, Param& p, Param& autoParam) : ParamControl (c, p), autoMode (autoParam)
     {
-        setTooltip ("GPU share per channel: more = the model runs more often = less latency (and more GPU load)");
+        setTooltip (TRANS ("GPU share per channel: more = the model runs more often = less latency (and more GPU load)"));
     }
     void paint (juce::Graphics& g) override
     {
@@ -488,20 +488,20 @@ StemsCover stemsCover (const ChannelFx& s)
     c.spin = true;
     switch (st.state)
     {
-        case S::unavailable: c.spin = false; c.line = st.message.isNotEmpty() ? st.message : juce::String ("Not available in this build"); break;
-        case S::failed:      c.spin = false; c.line = "Error: see the model below"; break;
-        case S::downloading: c.line = "Downloading " + name + "  " + juce::String (juce::roundToInt (st.progress * 100.0f)) + " %"; break;
-        case S::preparing:   c.line = "Preparing " + name; break;
-        case S::loading:     c.line = "Loading " + name + " onto the GPU"; break;
+        case S::unavailable: c.spin = false; c.line = st.message.isNotEmpty() ? st.message : juce::String (TRANS ("Not available in this build")); break;
+        case S::failed:      c.spin = false; c.line = TRANS ("Error: see the model below"); break;
+        case S::downloading: c.line = TRANS ("Downloading ") + name + "  " + juce::String (juce::roundToInt (st.progress * 100.0f)) + " %"; break;
+        case S::preparing:   c.line = TRANS ("Preparing ") + name; break;
+        case S::loading:     c.line = TRANS ("Loading ") + name + TRANS (" onto the GPU"); break;
         case S::noModel:
-            if (stems::Service::modelFile (model).existsAsFile()) c.line = "Loading " + name + " onto the GPU";
-            else { c.spin = false; c.line = "Download " + name + " below to separate"; }
+            if (stems::Service::modelFile (model).existsAsFile()) c.line = TRANS ("Loading ") + name + TRANS (" onto the GPU");
+            else { c.spin = false; c.line = TRANS ("Download ") + name + TRANS (" below to separate"); }
             break;
         case S::ready:
         {
             const auto* inst = fx.live.load();
             if (inst != nullptr && inst->getMode() == mode && inst->isStarting())
-                c.line = "Separation starts in " + juce::String (inst->secondsUntilWet(), 1) + " s";
+                c.line = TRANS ("Separation starts in ") + juce::String (inst->secondsUntilWet(), 1) + " s";
             else c.show = false;
             break;
         }
@@ -558,26 +558,26 @@ class StemsPanel final : public AdvancedPanel
 {
 public:
     StemsPanel (UiContext& c, ChannelFx& s)
-        : ctx (c), strip (s), fx (s.stems), mode (c, *fx.mode, theme::fxStems, { "Live", "Fast", "Balanced", "Best" }, stems::modeOrder()),
-          on (c, *fx.on, "ON", theme::fxStems), advanced (c, *fx.advanced, "ADVANCED", theme::fxStems)
+        : ctx (c), strip (s), fx (s.stems), mode (c, *fx.mode, theme::fxStems, { TRANS ("Live"), TRANS ("Fast"), TRANS ("Balanced"), TRANS ("Best") }, stems::modeOrder()),
+          on (c, *fx.on, TRANS ("ON"), theme::fxStems), advanced (c, *fx.advanced, TRANS ("ADVANCED"), theme::fxStems)
     {
         for (juce::Component* k : std::initializer_list<juce::Component*> { &mode, &on, &info, &latency, &gpu, &mixBox, &advanced, &modelsBox, &fold })
             addAndMakeVisible (k);
-        advanced.setTooltip ("Advanced options per stem: pan, width (instruments), mute its left or right side, mono. Off: they are kept but not used");
+        advanced.setTooltip (TRANS ("Advanced options per stem: pan, width (instruments), mute its left or right side, mono. Off: they are kept but not used"));
         addChildComponent (loading);
         mixBox.onPaint = [this] (juce::Graphics& g) { paintNames (g); };
         mixBox.addChildComponent (advBox);
         advBox.setInterceptsMouseClicks (false, true);
         modelsBox.onPaint = [this] (juce::Graphics& g) { paintModels (g); };
         fold.onClick = [this] { setModelsOpen (! modelsOpen); };
-        fold.setTooltip ("Show or hide the models (download, delete, GPU share)");
+        fold.setTooltip (TRANS ("Show or hide the models (download, delete, GPU share)"));
         for (int k = 0; k < stems::numStems; ++k)
         {
             auto& f = faders.emplace_back (std::make_unique<Fader> (c, *fx.gain[(size_t) k], theme::stemColour (k)));
             auto& m = meters.emplace_back (std::make_unique<StemMeter> (fx, k));
             auto& sw = switches.emplace_back (std::make_unique<StemSwitches> (c, fx, k));
-            sw->mute.text = "MUTE";   // full words like in a channel strip (the block keeps M / S)
-            sw->solo.text = "SOLO";
+            sw->mute.text = TRANS ("MUTE");   // full words like in a channel strip (the block keeps M / S)
+            sw->solo.text = TRANS ("SOLO");
             auto& ad = advancedRows.emplace_back (std::make_unique<StemAdvanced> (c, fx, k));
             mixBox.addAndMakeVisible (*f);
             mixBox.addAndMakeVisible (*m);
@@ -598,37 +598,37 @@ public:
                 if (st == stems::Service::State::downloading || st == stems::Service::State::preparing) svc.cancelDownload (model);
                 else svc.startDownload (model);
             };
-            d->setTooltip ("Delete this model");
+            d->setTooltip (TRANS ("Delete this model"));
             d->onClick = [this, model]
             {
-                dialog::confirm (this, dialog::Kind::danger, "Delete the model?",
-                                 juce::String (stems::modelInfo (model).name) + " is deleted. Channels using it then play unseparated "
-                                 "until it is downloaded again.", "Delete", [model] { stems::Service::get().removeModel (model); });
+                dialog::confirm (this, dialog::Kind::danger, TRANS ("Delete the model?"),
+                                 juce::String (stems::modelInfo (model).name) + TRANS (" is deleted. Channels using it then play unseparated ") +
+                                 TRANS ("until it is downloaded again."), TRANS ("Delete"), [model] { stems::Service::get().removeModel (model); });
             };
             modelsBox.addAndMakeVisible (*b);
             modelsBox.addChildComponent (*d);
-            auto& au = autoToggles.emplace_back (std::make_unique<Toggle> (c, *c.engine.stemsAuto[(size_t) m], "AUTO", theme::fxStems));
-            au->setTooltip ("Auto: the usual latency of each mode (Live 1.3 s ... Best 3.6 s). Off: set the GPU share yourself");
+            auto& au = autoToggles.emplace_back (std::make_unique<Toggle> (c, *c.engine.stemsAuto[(size_t) m], TRANS ("AUTO"), theme::fxStems));
+            au->setTooltip (TRANS ("Auto: the usual latency of each mode (Live 1.3 s ... Best 3.6 s). Off: set the GPU share yourself"));
             auto& sh = shareSliders.emplace_back (std::make_unique<ShareSlider> (c, *c.engine.stemsGpu[(size_t) m], *c.engine.stemsAuto[(size_t) m]));
             modelsBox.addAndMakeVisible (*au);
             modelsBox.addAndMakeVisible (*sh);
         }
-        on.setTooltip ("Switch the separation on or off");
-        info.setText ("The Stem Separator (beta) splits the channel into vocals, drums, bass, guitar and the rest. The rest is what remains "
-                      "after the others, so nothing is lost: all at 0 dB = the original.\n\n"
-                      "Live: HT-Demucs (4 stems, guitar stays in the rest), ~1.3 s late, much lighter on the GPU.\n"
-                      "Fast / Balanced / Best: BS-RoFormer SW (6 stems, piano and other instruments are part of the rest), "
-                      "2.2 / 2.8 / 3.6 s late; Best is the cleanest.\n\n"
-                      "The channel plays late so the model can hear what comes next: meant for playback you play or sing along to. "
-                      "If the GPU is late, that part plays unseparated instead of a dropout.");
-        on.setTooltip ("Switch the separation on or off");
-        info.setText ("The Stem Separator (beta) splits the channel into vocals, drums, bass, guitar and the rest. The rest is what remains "
-                      "after the others, so nothing is lost: all at 0 dB = the original.\n\n"
-                      "Live: HT-Demucs (4 stems, guitar stays in the rest), ~1.3 s late, much lighter on the GPU.\n"
-                      "Fast / Balanced / Best: BS-RoFormer SW (6 stems, piano and other instruments are part of the rest), "
-                      "2.2 / 2.8 / 3.6 s late; Best is the cleanest.\n\n"
-                      "The channel plays late so the model can hear what comes next: meant for playback you play or sing along to. "
-                      "If the GPU is late, that part plays unseparated instead of a dropout.");
+        on.setTooltip (TRANS ("Switch the separation on or off"));
+        info.setText (TRANS ("The Stem Separator (beta) splits the channel into vocals, drums, bass, guitar and the rest. The rest is what remains ") +
+                      TRANS ("after the others, so nothing is lost: all at 0 dB = the original.\n\n") +
+                      TRANS ("Live: HT-Demucs (4 stems, guitar stays in the rest), ~1.3 s late, much lighter on the GPU.\n") +
+                      TRANS ("Fast / Balanced / Best: BS-RoFormer SW (6 stems, piano and other instruments are part of the rest), ") +
+                      TRANS ("2.2 / 2.8 / 3.6 s late; Best is the cleanest.\n\n") +
+                      TRANS ("The channel plays late so the model can hear what comes next: meant for playback you play or sing along to. ") +
+                      TRANS ("If the GPU is late, that part plays unseparated instead of a dropout."));
+        on.setTooltip (TRANS ("Switch the separation on or off"));
+        info.setText (TRANS ("The Stem Separator (beta) splits the channel into vocals, drums, bass, guitar and the rest. The rest is what remains ") +
+                      TRANS ("after the others, so nothing is lost: all at 0 dB = the original.\n\n") +
+                      TRANS ("Live: HT-Demucs (4 stems, guitar stays in the rest), ~1.3 s late, much lighter on the GPU.\n") +
+                      TRANS ("Fast / Balanced / Best: BS-RoFormer SW (6 stems, piano and other instruments are part of the rest), ") +
+                      TRANS ("2.2 / 2.8 / 3.6 s late; Best is the cleanest.\n\n") +
+                      TRANS ("The channel plays late so the model can hear what comes next: meant for playback you play or sing along to. ") +
+                      TRANS ("If the GPU is late, that part plays unseparated instead of a dropout."));
         fx.meterUsers.fetch_add (1);
         modelsOpen = gStemModelsOpen;
         advPos = advTarget();
@@ -644,7 +644,7 @@ public:
         cards.clear();
         auto r = getLocalBounds().reduced (kPad);
         const auto top = r.removeFromTop (kModeCard);
-        auto modeArea = card (top, "Latency mode");
+        auto modeArea = card (top, TRANS ("Latency mode"));
         on.setBounds (captionSlot (top, 44));
         info.setBounds (captionSlot (top, 20, 52).withSizeKeepingCentre (InfoButton::kSize, InfoButton::kSize));
         mode.setBounds (modeArea.removeFromTop (30));
@@ -656,7 +656,7 @@ public:
         const float adv = eased (advPos);
         const int advH = juce::roundToInt (adv * StemAdvanced::kHeight);
         const auto stemsArea = r.removeFromTop (kStemsCard + advH);
-        auto mix = card (stemsArea, "Stems");
+        auto mix = card (stemsArea, TRANS ("Stems"));
         advanced.setBounds (captionSlot (stemsArea, 86));
         mixBox.setBounds (mix);
         loading.setBounds (mix);
@@ -666,7 +666,7 @@ public:
         // Models: the caption folds the card; its content sits in a box that is cut off while the card folds.
         const int bodyH = juce::roundToInt (eased (modelsPos) * (kModelsBody + 8));
         const auto modelsArea = r.removeFromTop (kCaption + 2 + bodyH);
-        cards.push_back ({ modelsArea, "Models" });
+        cards.push_back ({ modelsArea, TRANS ("Models") });
         fold.setBounds (modelsArea.withHeight (kCaption + 2).reduced (4, 2));
         modelsBox.setBounds (modelsArea.reduced (10, 0).withTrimmedTop (kCaption).withHeight (juce::jmax (0, bodyH - 4)));
         modelsBox.setVisible (bodyH > 4);
@@ -744,7 +744,7 @@ public:
         for (int k = 0; k < (int) names.size(); ++k)
         {
             g.setColour (theme::stemColour (k).withAlpha (k == stems::guitar && ! guitar ? 0.35f : 1.0f));
-            g.drawText (kStemLabels[k], names[(size_t) k], juce::Justification::centred);
+            g.drawText (TRANS (kStemLabels[k]), names[(size_t) k], juce::Justification::centred);
         }
     }
 
@@ -758,27 +758,27 @@ public:
             auto r = modelRows[(size_t) m].reduced (0, 4);
             g.setColour (theme::text);
             g.setFont (theme::font (12.0f, true));
-            g.drawText (juce::String (inf.name) + (m == (int) stems::Model::demucs ? "  -  Live" : "  -  Fast, Balanced, Best")
+            g.drawText (juce::String (inf.name) + (m == (int) stems::Model::demucs ? TRANS ("  -  Live") : TRANS ("  -  Fast, Balanced, Best"))
                         + "   (" + juce::String (inf.bytes / 1000000) + " MB)", r.removeFromTop (17), juce::Justification::centredLeft);
             g.setFont (theme::font (11.0f));
             g.setColour (theme::textFaint);
             g.drawFittedText (inf.license, r.removeFromTop (15), juce::Justification::centredLeft, 1, 0.9f);
             auto problem = stemsProblem (st, model);
             if (st.state == stems::Service::State::noModel)
-                problem = stems::Service::modelFile (model).existsAsFile() ? "Downloaded: loads onto the GPU when a channel uses this mode"
-                                                                           : "Not downloaded yet";
+                problem = stems::Service::modelFile (model).existsAsFile() ? TRANS ("Downloaded: loads onto the GPU when a channel uses this mode")
+                                                                           : TRANS ("Not downloaded yet");
             g.setColour (st.state == stems::Service::State::failed ? theme::warn : theme::textDim);
             g.drawFittedText (problem.isNotEmpty() ? problem.replace (": click here", "")
-                                                   : (st.device.isNotEmpty() ? st.device : juce::String ("GPU")) + ": "
-                                                     + juce::String (juce::roundToInt (st.inferenceMs)) + " ms per "
-                                                     + juce::String (inf.samples / 44100.0, 1) + "-s piece",
+                                                   : (st.device.isNotEmpty() ? st.device : juce::String (TRANS ("GPU"))) + ": "
+                                                     + juce::String (juce::roundToInt (st.inferenceMs)) + TRANS (" ms per ")
+                                                     + juce::String (inf.samples / 44100.0, 1) + TRANS ("-s piece"),
                               r.removeFromTop (15), juce::Justification::centredLeft, 1, 0.9f);
             // GPU setting: what latency it gives in the model's modes.
             if (juce::isPositiveAndBelow (m, (int) gpuRows.size()))
             {
                 const auto gr = gpuRows[(size_t) m];
                 g.setColour (theme::textDim);
-                g.drawText ("GPU", gr.withX (modelRows[(size_t) m].getX()).withWidth (34), juce::Justification::centredLeft);
+                g.drawText (TRANS ("GPU"), gr.withX (modelRows[(size_t) m].getX()).withWidth (34), juce::Justification::centredLeft);
                 const auto tuning = ctx.engine.stemsTuning (model);
                 const double ref = stems::Service::referenceMs (model);
                 juce::StringArray lat;
@@ -849,7 +849,7 @@ private:
             const bool have = stems::Service::modelFile (model).existsAsFile();
             auto& b = *modelButtons[(size_t) m];
             const bool failed = st.state == S::failed;
-            const juce::String text = busy ? "Cancel download" : have ? "Download again" : "Download";
+            const juce::String text = busy ? TRANS ("Cancel download") : have ? TRANS ("Download again") : TRANS ("Download");
             if (b.text != text) { b.text = text; b.repaint(); }
             b.setVisible (st.state != S::unavailable && (busy || ! have || failed));
             deleteButtons[(size_t) m]->setVisible (have && ! busy);
@@ -861,7 +861,7 @@ private:
         faders[stems::guitar]->setAlpha (a);
         switches[stems::guitar]->setAlpha (a);
         advancedRows[stems::guitar]->setAlpha (a);
-        faders[stems::guitar]->setTooltip (guitar ? juce::String() : kNoGuitarTip);
+        faders[stems::guitar]->setTooltip (guitar ? juce::String() : TRANS (kNoGuitarTip));
         key << (int) guitar;
         if (key != shownKey) { shownKey = key; repaint(); mixBox.repaint(); modelsBox.repaint(); }
         // Models folded in: open it by itself once when the current mode's model needs attention (not downloaded,
@@ -879,7 +879,7 @@ private:
                 const juce::String name = juce::String (stems::modelInfo (mdl).name).upToFirstOccurrenceOf (" ", false, false).upToFirstOccurrenceOf (",", false, false);
                 const auto& ms = status[(size_t) m];
                 parts.add (name + ": " + (ms.state == S::failed ? "error" : ms.state == S::downloading ? "downloading"
-                                          : stems::Service::modelFile (mdl).existsAsFile() ? "downloaded" : "not downloaded"));
+                                          : stems::Service::modelFile (mdl).existsAsFile() ? "downloaded" : TRANS ("not downloaded")));
             }
             fold.setSummary (parts.joinIntoString ("   "));
         }
@@ -964,7 +964,7 @@ class StemsUnit final : public juce::Component
 {
 public:
     StemsUnit (UiContext& c, ChannelFx& s, const juce::String& title)
-        : ctx (c), strip (s), fx (s.stems), section (title, theme::fxStems), on (c, *fx.on, "ON", theme::fxStems), glow (s.stems)
+        : ctx (c), strip (s), fx (s.stems), section (title, theme::fxStems), on (c, *fx.on, TRANS ("ON"), theme::fxStems), glow (s.stems)
     {
         addAndMakeVisible (section);
         section.addAndMakeVisible (glow);
@@ -974,7 +974,7 @@ public:
         std::vector<Knob*> lit;
         for (int k = 0; k < stems::numStems; ++k)
         {
-            auto& knob = knobs.emplace_back (std::make_unique<Knob> (c, *fx.gain[(size_t) k], kStemLabels[k], theme::stemColour (k)));
+            auto& knob = knobs.emplace_back (std::make_unique<Knob> (c, *fx.gain[(size_t) k], TRANS (kStemLabels[k]), theme::stemColour (k)));
             auto& sw = switches.emplace_back (std::make_unique<StemSwitches> (c, fx, k));
             knobBox.addAndMakeVisible (*knob);
             sw->addTo (knobBox);
@@ -985,7 +985,7 @@ public:
         latency.setInterceptsMouseClicks (true, false);
         statusChip.showArrow = false;
         statusChip.onClick = [this] { openPanel(); };
-        statusChip.setTooltip ("Models and latency mode");
+        statusChip.setTooltip (TRANS ("Models and latency mode"));
         section.enableGear ([this] { openPanel(); });
         tick (true);
     }
@@ -1055,7 +1055,7 @@ public:
         {
             knobs[stems::guitar]->setAlpha (a);
             switches[stems::guitar]->setAlpha (a);
-            knobs[stems::guitar]->setTooltip (guitar ? juce::String() : kNoGuitarTip);
+            knobs[stems::guitar]->setTooltip (guitar ? juce::String() : TRANS (kNoGuitarTip));
         }
     }
 
@@ -1084,7 +1084,7 @@ Section* buildStemsUnit (BuiltUnit& u, UiContext& ctx, int channel, int, juce::C
 {
     auto st = std::make_unique<StemsUnit> (ctx, ctx.engine.fxOf (channel), title);
     auto* sec = &st->getSection();
-    sec->tag = "BETA";
+    sec->tag = TRANS ("BETA");
     u.tick = [p = st.get()] { p->tick(); };
     u.width = 300;
     u.comp = std::move (st);

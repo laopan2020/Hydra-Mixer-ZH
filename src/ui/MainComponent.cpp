@@ -16,17 +16,17 @@ namespace hydra
 {
 //==============================================================================
 RecorderMini::RecorderMini (UiContext& c)
-    : ctx (c), rec (c, *c.engine.recorder.record, "REC", theme::mute, Toggle::Icon::record),
-      play (c, *c.engine.recorder.play, "PLAY", theme::good, Toggle::Icon::playPause),
-      stop (c, *c.engine.recorder.stop, "STOP", theme::text, Toggle::Icon::stop)
+    : ctx (c), rec (c, *c.engine.recorder.record, TRANS ("REC"), theme::mute, Toggle::Icon::record),
+      play (c, *c.engine.recorder.play, TRANS ("PLAY"), theme::good, Toggle::Icon::playPause),
+      stop (c, *c.engine.recorder.stop, TRANS ("STOP"), theme::text, Toggle::Icon::stop)
 {
     addAndMakeVisible (rec);
     addAndMakeVisible (play);
     addAndMakeVisible (stop);
-    rec.setTooltip ("Record the selected V bus (details: click the time)");
-    play.setTooltip ("Play / pause the loaded file or the last recording");
-    stop.setTooltip ("Stop recording / playback and go back to the start");
-    setTooltip ("Recorder - click to show it below");
+    rec.setTooltip (TRANS ("Record the selected V bus (details: click the time)"));
+    play.setTooltip (TRANS ("Play / pause the loaded file or the last recording"));
+    stop.setTooltip (TRANS ("Stop recording / playback and go back to the start"));
+    setTooltip (TRANS ("Recorder - click to show it below"));
 }
 
 void RecorderMini::resized()
@@ -51,7 +51,7 @@ void RecorderMini::update()
     juce::String t;
     const double secs = recording ? r.getRecordSeconds() : playing ? r.getPlaySeconds() : 0.0;
     const int whole = (int) secs;
-    t << (recording ? busLabel (r.getRecordSourceBus()) + "  " : playing ? juce::String ("PLAY  ") : juce::String ("REC  "))
+    t << (recording ? busLabel (r.getRecordSourceBus()) + "  " : playing ? juce::String (TRANS ("PLAY  ")) : juce::String (TRANS ("REC  ")))
       << juce::String (whole / 60).paddedLeft ('0', 2) << ":" << juce::String (whole % 60).paddedLeft ('0', 2);
     if (t != shown || (recording || playing) != shownActive)
     {
@@ -201,18 +201,18 @@ DspMeter::DspMeter()
 
 void DspMeter::setLoad (float l, float peak, int overloadsNow, uint64_t overloadsTotal, uint64_t heldUpTotal)
 {
-    juce::String tip ("DSP load\nBar and number: average share of real time the audio engine needs (like a DAW's CPU meter).\n"
-                      "Lighter bar behind it: the most Hydra computed in a single block of the last second, now " + juce::String (juce::roundToInt (peak * 100.0f)) + " %. "
-                      "Red: a block was not ready in time, that clicks on all devices at once.");
+    juce::String tip (TRANS ("DSP load\nBar and number: average share of real time the audio engine needs (like a DAW's CPU meter).\n") +
+                      TRANS ("Lighter bar behind it: the most Hydra computed in a single block of the last second, now ") + juce::String (juce::roundToInt (peak * 100.0f)) + " %. " +
+                      TRANS ("Red: a block was not ready in time, that clicks on all devices at once."));
     if (overloadsTotal > 0)
     {
         tip << "\nBlocks not ready in time since the start: " << juce::String ((juce::int64) overloadsTotal) << " (also in hydra.log)";
         // At small buffers most of them are moments in which Windows or a driver held the audio thread up.
         if (heldUpTotal > 0)
-            tip << ", " << juce::String ((juce::int64) heldUpTotal) << " of them while Hydra had little to compute: the audio thread was held up "
-                   "by Windows or a driver. A bigger buffer of the master device helps against those, fewer effects do not.";
+            tip << ", " << juce::String ((juce::int64) heldUpTotal) << TRANS (" of them while Hydra had little to compute: the audio thread was held up ") +
+                   TRANS ("by Windows or a driver. A bigger buffer of the master device helps against those, fewer effects do not.");
     }
-    tip << "\nClick: what uses it, per channel and plugin";
+    tip << TRANS ("\nClick: what uses it, per channel and plugin");
     setTooltip (tip);
     if (overloadsNow > 0) alarm = 1.0f;   // shown for ~3 s (fades in tick)
     if (std::abs (l - load) <= 0.002f && std::abs (peak - peakLoad) <= 0.01f && overloadsNow == 0) return;
@@ -259,7 +259,7 @@ void DspMeter::paint (juce::Graphics& g)
     r.reduce (6, 0);
     g.setColour (hover ? theme::text : theme::textDim);
     g.setFont (theme::font (12.0f));
-    g.drawText ("DSP", r.removeFromLeft (30), juce::Justification::centredLeft);
+    g.drawText (TRANS ("DSP"), r.removeFromLeft (30), juce::Justification::centredLeft);
     auto bar = r.removeFromLeft (70).withSizeKeepingCentre (70, 6).toFloat();
     g.setColour (alarm > 0.0f ? theme::bg.interpolatedWith (theme::mute, 0.55f * alarm) : theme::bg);
     g.fillRoundedRectangle (bar, 3.0f);
@@ -284,7 +284,7 @@ void DspMeter::paint (juce::Graphics& g)
 StatusLink::StatusLink()
 {
     setMouseCursor (juce::MouseCursor::PointingHandCursor);
-    setTooltip ("Audio engine: click to open its settings (driver, device, sample rate, buffer)");
+    setTooltip (TRANS ("Audio engine: click to open its settings (driver, device, sample rate, buffer)"));
 }
 
 void StatusLink::setStatus (const juce::String& t, bool isRunning, bool learnMode)
@@ -336,10 +336,10 @@ TopBar::TopBar (UiContext& c) : ctx (c), recorder (c)
     maximiseBtn.onClick = [window] { if (auto* w = window()) w->maximiseButtonPressed(); };
     closeBtn.onClick    = [window] { if (auto* w = window()) w->closeButtonPressed(); };
     cassette.onClick = [this] { ctx.select (kRecorderSelect); };
-    tools.setTooltip ("Tools: Scene Editor, MIDI Learn, MIDI Map, Latency Finder, Sync Delay, DSP Load, Recorder, Restart Audio Engine");
-    cassette.setTooltip ("Recorder - click to show it below");
-    settings.setTooltip ("Settings: audio engine, MIDI, plugins, monitoring, tray");
-    power.setTooltip ("Shut down Hydra Mixer");
+    tools.setTooltip (TRANS ("Tools: Scene Editor, MIDI Learn, MIDI Map, Latency Finder, Sync Delay, DSP Load, Recorder, Restart Audio Engine"));
+    cassette.setTooltip (TRANS ("Recorder - click to show it below"));
+    settings.setTooltip (TRANS ("Settings: audio engine, MIDI, plugins, monitoring, tray"));
+    power.setTooltip (TRANS ("Shut down Hydra Mixer"));
 }
 
 auto TopBar::windowControlAt (juce::Point<float> p) const -> WindowControlKind
@@ -371,12 +371,12 @@ void TopBar::update()
     auto& e = ctx.engine;
     juce::String s;
     if (auto* d = e.getMasterDevice())
-        s << d->getTypeName() << "  ·  " << d->getName() << "  ·  " << (int) e.getSampleRate() << " Hz  ·  "
-          << d->getCurrentBufferSizeSamples() << " smp  ·  " << juce::String (e.getMasterLatencyMs(), 1) << " ms I/O";
+        s << d->getTypeName() << "  ·  " << d->getName() << "  ·  " << (int) e.getSampleRate() << TRANS (" Hz  ·  ")
+          << d->getCurrentBufferSizeSamples() << TRANS (" smp  ·  ") << juce::String (e.getMasterLatencyMs(), 1) << TRANS (" ms I/O");
     else
-        s << "Audio engine stopped - click to open the settings";
+        s << TRANS ("Audio engine stopped - click to open the settings");
     if (ctx.learnMode)
-        s = "MIDI LEARN MODE - click a control, then move / press a MIDI control.   Esc = exit";
+        s = TRANS ("MIDI LEARN MODE - click a control, then move / press a MIDI control.   Esc = exit");
     if (demoMode) s = demoStatus;
 
     // Update available / downloading (Updater): a badge left of the tools.
@@ -387,8 +387,8 @@ void TopBar::update()
         juce::String badge;
         float progress = -1.0f;
         using S = Updater::State;
-        if (st.state == S::available && ! skipped) badge = "Update " + st.release.version;
-        else if (st.state == S::downloading) { badge = "Downloading " + juce::String (juce::roundToInt (st.progress * 100.0f)) + " %"; progress = st.progress; }
+        if (st.state == S::available && ! skipped) badge = TRANS ("Update ") + st.release.version;
+        else if (st.state == S::downloading) { badge = TRANS ("Downloading ") + juce::String (juce::roundToInt (st.progress * 100.0f)) + " %"; progress = st.progress; }
         else if (st.state == S::ready) { badge = "Installing..."; progress = 1.0f; }
         if (badge.isNotEmpty() != updateBadge.isVisible())
         {
@@ -397,8 +397,8 @@ void TopBar::update()
         }
         updateBadge.set (badge, progress);
         updateBadge.setTooltip (st.state == S::available
-            ? "Hydra Mixer " + st.release.version + (st.release.prerelease ? " (beta)" : "") + " is available. Click to see what is new and update."
-            : "Downloading the update. Hydra restarts by itself when it is done (audio stops for a few seconds).");
+            ? TRANS ("Hydra Mixer ") + st.release.version + (st.release.prerelease ? " (beta)" : "") + TRANS (" is available. Click to see what is new and update.")
+            : TRANS ("Downloading the update. Hydra restarts by itself when it is done (audio stops for a few seconds)."));
     }
     statusLink.setStatus (s, demoMode || e.getMasterDevice() != nullptr, ctx.learnMode);
 
@@ -449,10 +449,10 @@ void TopBar::paint (juce::Graphics& g)
         g.setColour (theme::text.withMultipliedAlpha (logoShown));
         const auto bold = theme::font (17.0f, true);
         g.setFont (bold);
-        g.drawText ("HYDRA", wide.withTrimmedLeft (34), juce::Justification::centredLeft);
+        g.drawText (TRANS ("HYDRA"), wide.withTrimmedLeft (34), juce::Justification::centredLeft);
         g.setColour (theme::textDim.withMultipliedAlpha (logoShown));
         g.setFont (theme::font (17.0f));
-        g.drawText ("MIXER", wide.withTrimmedLeft (34 + juce::GlyphArrangement::getStringWidthInt (bold, "HYDRA") + 8),
+        g.drawText (TRANS ("MIXER"), wide.withTrimmedLeft (34 + juce::GlyphArrangement::getStringWidthInt (bold, TRANS ("HYDRA")) + 8),
                     juce::Justification::centredLeft);
     }
 
@@ -468,7 +468,7 @@ void TopBar::paint (juce::Graphics& g)
         g.setColour (theme::learn.withAlpha (0.15f + 0.85f * midiGlow));
         g.fillEllipse (midiArea.getX() + 6.0f, (float) midiArea.getCentreY() - 4.0f, 8.0f, 8.0f);
         g.setColour (theme::textDim);
-        g.drawText ("MIDI", midiArea.withTrimmedLeft (20), juce::Justification::centredLeft);
+        g.drawText (TRANS ("MIDI"), midiArea.withTrimmedLeft (20), juce::Justification::centredLeft);
     }
 }
 
@@ -609,7 +609,7 @@ MainComponent::MainComponent (Engine& engine, MidiMapper& midi, Hotkeys& hotkeys
             if (auto* top = safe->getTopLevelComponent()) top->toFront (true);
             safe->grabKeyboardFocus();
         });
-        showToast ("Press a key or mouse button for  " + p.name + "   (Ctrl/Alt/F-keys/mouse = global,  Esc = cancel)", 30.0);
+        showToast (TRANS ("Press a key or mouse button for  ") + p.name + TRANS ("   (Ctrl/Alt/F-keys/mouse = global,  Esc = cancel)"), 30.0);
     };
 
     addAndMakeVisible (top);
@@ -659,8 +659,8 @@ MainComponent::MainComponent (Engine& engine, MidiMapper& midi, Hotkeys& hotkeys
     top.power.onClick = [this]
     {
         juce::Component::SafePointer<MainComponent> safe (this);
-        dialog::confirm (this, dialog::Kind::danger, "Shut down Hydra Mixer?",
-                         "All audio routing stops until Hydra Mixer is started again.", "Shut down",
+        dialog::confirm (this, dialog::Kind::danger, TRANS ("Shut down Hydra Mixer?"),
+                         TRANS ("All audio routing stops until Hydra Mixer is started again."), TRANS ("Shut down"),
                          [safe] { if (safe != nullptr && safe->ctx.shutdown) safe->ctx.shutdown(); });
     };
     top.tools.onClick = [this] { showToolsMenu(); };
@@ -671,14 +671,14 @@ MainComponent::MainComponent (Engine& engine, MidiMapper& midi, Hotkeys& hotkeys
     {
         if (p == nullptr) return;
         const auto maps = ctx.midi.getMappingsFor (p);
-        showToast ("MIDI mapped:  " + p->name + "  <-  " + (maps.empty() ? juce::String() : maps.back().describe()), 2.5);
+        showToast (TRANS ("MIDI mapped:  ") + p->name + "  <-  " + (maps.empty() ? juce::String() : maps.back().describe()), 2.5);
     };
 
     // Scenes recalled by MIDI / shortcut (or in the editor): short confirmation.
     session.scenes.onRecalled = [this] (int i)
     {
         auto& bank = ctx.session->scenes;
-        showToast ("Scene " + juce::String (i + 1) + ":  " + bank.get (i).name, 1.5);
+        showToast (TRANS ("Scene ") + juce::String (i + 1) + ":  " + bank.get (i).name, 1.5);
     };
 
     engine.addChangeListener (this);
@@ -748,7 +748,7 @@ void MainComponent::openDashboards()
     auto* rc = RemoteControl::get();
     if (rc == nullptr || ! rc->getServer().isRunning() || p.remoteCode.isEmpty())
     {
-        showToast ("Dashboards: the web server could not start" + (rc != nullptr && rc->getServer().getLastError().isNotEmpty()
+        showToast (TRANS ("Dashboards: the web server could not start") + (rc != nullptr && rc->getServer().getLastError().isNotEmpty()
                                                                      ? ": " + rc->getServer().getLastError() : juce::String()), 4.0);
         return;
     }
@@ -760,7 +760,7 @@ void MainComponent::openDashboards()
     const int w = juce::jlimit (900, 1600, bounds.getWidth()), h = juce::jlimit (640, 1000, bounds.getHeight());
     if (auto view = makeDashboardView (base + "&win=1" + code))
     {
-        auto& win = makeToolWindow (dashWindow, "Dashboards", view.release(), w, h, juce::DocumentWindow::allButtons);
+        auto& win = makeToolWindow (dashWindow, TRANS ("Dashboards"), view.release(), w, h, juce::DocumentWindow::allButtons);
         win.setResizeLimits (640, 420, 8000, 4000);
         win.onKey = nullptr;   // keys belong to the page (its own undo)
         win.onClose = [this] { juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<MainComponent> (this)] { if (safe != nullptr) safe->dashWindow.reset(); }); };
@@ -769,9 +769,9 @@ void MainComponent::openDashboards()
     }
     const auto url = base + code;
     const auto edge = remote::findEdge();
-    if (! (edge.existsAsFile() && edge.startAsProcess ("--app=\"" + url + "\" --window-size=" + juce::String (w) + "," + juce::String (h))))
+    if (! (edge.existsAsFile() && edge.startAsProcess ("--app=\"" + url + TRANS ("\" --window-size=") + juce::String (w) + "," + juce::String (h))))
         juce::URL (url).launchInDefaultBrowser();
-    showToast ("Dashboards open in their own window", 2.5);
+    showToast (TRANS ("Dashboards open in their own window"), 2.5);
 }
 
 void MainComponent::openCameraWindow()
@@ -780,7 +780,7 @@ void MainComponent::openCameraWindow()
     {
         auto view = makeCameraView (ctx);
         const int w = view->getWidth(), h = view->getHeight();
-        auto& win = makeToolWindow (cameraWindow, "Hydra Mixer - Phone camera", view.release(), w, h, juce::DocumentWindow::allButtons);
+        auto& win = makeToolWindow (cameraWindow, TRANS ("Hydra Mixer - Phone camera"), view.release(), w, h, juce::DocumentWindow::allButtons);
         win.setResizeLimits (820, 460, 8000, 4000);
         // Closed = gone: the phone stops filming for it (the window counts as a watcher while it exists).
         win.onClose = [this] { juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<MainComponent> (this)] { if (safe != nullptr) safe->cameraWindow.reset(); }); };
@@ -795,7 +795,7 @@ void MainComponent::openRecorderWindow()
     {
         auto* view = new RecorderWindow (ctx);
         view->onScanRequested = [this] { if (inspector.onScanRequested) inspector.onScanRequested(); };
-        auto& w = makeToolWindow (recorderWindow, "Hydra Mixer - Recorder", view, view->getWidth(), view->getHeight(), juce::DocumentWindow::allButtons);
+        auto& w = makeToolWindow (recorderWindow, TRANS ("Hydra Mixer - Recorder"), view, view->getWidth(), view->getHeight(), juce::DocumentWindow::allButtons);
         w.setResizeLimits (1000, 600, 8000, 4000);
         // Closed = gone: nothing of the window runs or holds memory while it is not used.
         w.onClose = [this] { juce::MessageManager::callAsync ([safe = juce::Component::SafePointer<MainComponent> (this)] { if (safe != nullptr) safe->recorderWindow.reset(); }); };
@@ -862,9 +862,9 @@ void MainComponent::addChannel (int group)
     const int idx = group == 0 ? e.addInput() : e.addBus (group == 2);
     if (idx < 0)
     {
-        showToast (group == 0 ? "All " + juce::String (kMaxInputs) + " inputs are in use"
-                   : group == 1 ? "All " + juce::String (kMaxHwBuses) + " hardware outputs are in use"
-                                : "All " + juce::String (kMaxVirtBuses) + " virtual outputs are in use", 2.5);
+        showToast (group == 0 ? TRANS ("All ") + juce::String (kMaxInputs) + TRANS (" inputs are in use")
+                   : group == 1 ? TRANS ("All ") + juce::String (kMaxHwBuses) + TRANS (" hardware outputs are in use")
+                                : TRANS ("All ") + juce::String (kMaxVirtBuses) + TRANS (" virtual outputs are in use"), 2.5);
         return;
     }
     rebuildStrips();
@@ -879,11 +879,11 @@ void MainComponent::removeChannel (int sel)
     const bool isInput = sel < kMaxInputs;
     const auto name = isInput ? ctx.engine.inputs[(size_t) sel].name : ctx.engine.buses[(size_t) (sel - kMaxInputs)].name;
     juce::Component::SafePointer<MainComponent> safe (this);
-    dialog::confirm (this, dialog::Kind::danger, "Remove " + channelCode (sel) + "  \"" + name + "\"?",
-                     juce::String ("Its settings, plugins, MIDI mappings and shortcuts are reset")
-                         + (isInput ? "." : ", and no input is routed to it any more.")
-                         + " The channel can be added again with the + button.",
-                     "Remove", [safe, sel] { if (safe != nullptr) safe->removeChannelNow (sel); });
+    dialog::confirm (this, dialog::Kind::danger, TRANS ("Remove ") + channelCode (sel) + "  \"" + name + "\"?",
+                     juce::String (TRANS ("Its settings, plugins, MIDI mappings and shortcuts are reset"))
+                         + (isInput ? "." : TRANS (", and no input is routed to it any more."))
+                         + TRANS (" The channel can be added again with the + button."),
+                     TRANS ("Remove"), [safe, sel] { if (safe != nullptr) safe->removeChannelNow (sel); });
 }
 
 void MainComponent::removeChannelNow (int sel)
@@ -926,7 +926,7 @@ void MainComponent::cutChannel (int sel)
     if (sel < kMaxInputs ? e.numActiveInputs() <= 1 : (isHwBus (sel - kMaxInputs) && e.numActiveBuses (false) <= 1)) return;
     clip::toClipboard (*clip::copyChannel (e, sel));
     removeChannelNow (sel);
-    showToast (channelCode (sel) + " cut  -  right-click next to the strips: Paste as new channel", 3.0);
+    showToast (channelCode (sel) + TRANS (" cut  -  right-click next to the strips: Paste as new channel"), 3.0);
 }
 
 void MainComponent::pasteNewChannel (int group)
@@ -936,7 +936,7 @@ void MainComponent::pasteNewChannel (int group)
     const int sel = clip::pasteAsNewChannel (ctx.engine, group, *x);
     if (sel < 0)
     {
-        showToast (clip::canPasteAsNew (x.get(), group) ? "No free channel left in this group" : "The clipboard holds no channel of this kind", 2.5);
+        showToast (clip::canPasteAsNew (x.get(), group) ? TRANS ("No free channel left in this group") : TRANS ("The clipboard holds no channel of this kind"), 2.5);
         return;
     }
     rebuildStrips();
@@ -954,7 +954,7 @@ void MainComponent::duplicateChannel (int sel)
     auto xml = clip::copyChannel (e, sel);
     xml->setAttribute ("name", xml->getStringAttribute ("name") + " 2");
     const int copy = clip::pasteAsNewChannel (e, group, *xml);
-    if (copy < 0) { showToast ("No free channel left in this group", 2.5); return; }
+    if (copy < 0) { showToast (TRANS ("No free channel left in this group"), 2.5); return; }
 
     // The copy goes right after its original: the channels after it move one place (with their MIDI / shortcuts).
     const int copySlot = isInput ? copy : copy - kMaxInputs;
@@ -1056,8 +1056,8 @@ void MainComponent::finishReorder()
     if (moves.empty())
     {
         rebuildStrips();
-        showToast (reorderRemoved > 0 ? juce::String (reorderRemoved) + (reorderRemoved == 1 ? " channel deleted" : " channels deleted")
-                                      : juce::String ("Order unchanged"), 2.0);
+        showToast (reorderRemoved > 0 ? juce::String (reorderRemoved) + (reorderRemoved == 1 ? TRANS (" channel deleted") : TRANS (" channels deleted"))
+                                      : juce::String (TRANS ("Order unchanged")), 2.0);
         reorderRemoved = 0;
         return;
     }
@@ -1091,27 +1091,27 @@ void MainComponent::finishReorder()
             for (auto& m : mappings)
                 if (m.param != nullptr && m.param->id.startsWith (prefix))
                 {
-                    example << "Example: " << m.describe() << " now controls " << codeOf (g, from) << " \"" << nameOf (g, from) << "\".\n"
-                            << "Follow: it controls \"" << nameOf (g, from) << "\" at its new place " << codeOf (g, to) << ".\n"
-                            << "Keep positions: it controls " << codeOf (g, from) << ", which will be \"" << nameOf (g, into) << "\".";
+                    example << "Example: " << m.describe() << TRANS (" now controls ") << codeOf (g, from) << " \"" << nameOf (g, from) << "\".\n"
+                            << TRANS ("Follow: it controls \"") << nameOf (g, from) << TRANS ("\" at its new place ") << codeOf (g, to) << ".\n"
+                            << TRANS ("Keep positions: it controls ") << codeOf (g, from) << TRANS (", which will be \"") << nameOf (g, into) << "\".";
                     break;
                 }
         }
     }
 
     juce::String what;
-    if (maps > 0) what << maps << (maps == 1 ? " MIDI assignment" : " MIDI assignments");
-    if (keys > 0) what << (maps > 0 ? " and " : "") << keys << (keys == 1 ? " keyboard shortcut" : " keyboard shortcuts");
+    if (maps > 0) what << maps << (maps == 1 ? TRANS (" MIDI assignment") : TRANS (" MIDI assignments"));
+    if (keys > 0) what << (maps > 0 ? " and " : "") << keys << (keys == 1 ? TRANS (" keyboard shortcut") : TRANS (" keyboard shortcuts"));
 
     juce::Component::SafePointer<MainComponent> safe (this);
     using Role = dialog::Button::Role;
-    dialog::show (this, dialog::Kind::question, "Apply the new order",
-                  what + (maps + keys == 1 ? " belongs" : " belong") + " to channels that move.\n\n"
-                  "Follow the channels: your controller keeps controlling the same channels "
-                  "(e.g. the fader for your mic still moves the mic).\n"
-                  "Keep positions: each control stays on its position (fader 1 controls "
-                  "whatever channel is first now).\n\n" + example,
-                  { { "Follow the channels", Role::primary }, { "Keep positions", Role::normal }, { "Back", Role::cancel } },
+    dialog::show (this, dialog::Kind::question, TRANS ("Apply the new order"),
+                  what + (maps + keys == 1 ? " belongs" : " belong") + TRANS (" to channels that move.\n\n") +
+                  TRANS ("Follow the channels: your controller keeps controlling the same channels ") +
+                  TRANS ("(e.g. the fader for your mic still moves the mic).\n") +
+                  TRANS ("Keep positions: each control stays on its position (fader 1 controls ") +
+                  TRANS ("whatever channel is first now).\n\n") + example,
+                  { { TRANS ("Follow the channels"), Role::primary }, { TRANS ("Keep positions"), Role::normal }, { TRANS ("Back"), Role::cancel } },
                   [safe, order] (int result)
                   {
                       if (safe == nullptr || ! safe->strips.isReordering()) return;
@@ -1167,12 +1167,12 @@ void MainComponent::applyReorder (const std::array<std::vector<int>, 3>& order, 
     inspector.reload();
     if (eqChannel >= 0) openEqWindow (newIndex (eqChannel), false);
     if (corrChannel >= 0) correctionView()->showOutput (newIndex (corrChannel));   // the window follows its output
-    const auto deleted = reorderRemoved > 0 ? juce::String (", ") + juce::String (reorderRemoved) + (reorderRemoved == 1 ? " channel deleted" : " channels deleted")
+    const auto deleted = reorderRemoved > 0 ? juce::String (", ") + juce::String (reorderRemoved) + (reorderRemoved == 1 ? TRANS (" channel deleted") : TRANS (" channels deleted"))
                                             : juce::String();
     reorderRemoved = 0;
-    showToast (assigned == 0 ? "New order applied" + deleted
-               : follow ? "New order applied" + deleted + "  -  MIDI assignments and shortcuts follow their channels"
-                        : "New order applied" + deleted + "  -  MIDI assignments and shortcuts stay on their positions", 3.0);
+    showToast (assigned == 0 ? TRANS ("New order applied") + deleted
+               : follow ? TRANS ("New order applied") + deleted + TRANS ("  -  MIDI assignments and shortcuts follow their channels")
+                        : TRANS ("New order applied") + deleted + TRANS ("  -  MIDI assignments and shortcuts stay on their positions"), 3.0);
 }
 
 void MainComponent::setUiScale (float scale)
@@ -1209,7 +1209,7 @@ void MainComponent::openEqWindow (int index, bool bringToFront, int instance)
 {
     if (! isFxChannel (index) || ! isChannelShown (index)) return;
     auto* editor = new EqEditor (ctx, index, instance);
-    const auto title = "Hydra Mixer - EQ " + channelCode (index) + (instance > 0 ? " (EQ " + juce::String (instance + 1) + ")" : juce::String());
+    const auto title = TRANS ("Hydra Mixer - EQ ") + channelCode (index) + (instance > 0 ? " (EQ " + juce::String (instance + 1) + ")" : juce::String());
     if (eqWindow == nullptr)
         makeToolWindow (eqWindow, title, editor, editor->getWidth(), editor->getHeight(), juce::DocumentWindow::allButtons);
     else
@@ -1234,7 +1234,7 @@ void MainComponent::openCorrectionWindow (int index, bool measure)
     if (corrWindow == nullptr)
     {
         auto* view = new CorrectionView (ctx);
-        makeToolWindow (corrWindow, "Hydra Mixer - Room Correction", view, view->getWidth(), view->getHeight(), juce::DocumentWindow::allButtons);
+        makeToolWindow (corrWindow, TRANS ("Hydra Mixer - Room Correction"), view, view->getWidth(), view->getHeight(), juce::DocumentWindow::allButtons);
         corrWindow->setResizeLimits (1100, 820, 8000, 4000);
     }
     auto* view = correctionView();
@@ -1350,7 +1350,7 @@ void MainComponent::restartAudioEngine()
     juce::SharedResourcePointer<midi::InputHub>()->reopenAll();   // and MIDI devices (drum modules, controllers)
     const auto err = ctx.engine.setMasterConfig (cfg);
     refreshAll();
-    showToast (err.isEmpty() ? juce::String ("Audio engine restarted") : "Restart failed: " + err, 3.5);
+    showToast (err.isEmpty() ? juce::String (TRANS ("Audio engine restarted")) : TRANS ("Restart failed: ") + err, 3.5);
 }
 
 void MainComponent::showToolsMenu()
@@ -1359,43 +1359,43 @@ void MainComponent::showToolsMenu()
     juce::Component::SafePointer<MainComponent> safe (this);
     auto run = [safe] (void (MainComponent::*fn)()) { return [safe, fn] { if (safe != nullptr) (safe.getComponent()->*fn)(); }; };
     juce::PopupMenu m;
-    m.addSectionHeader ("Tools");
-    m.addItem ("Scenes   (Ctrl+Alt+S)", true, scenePanelOpen(), run (&MainComponent::toggleSceneEditor));
-    m.addItem ("Effect Browser   (Ctrl+Alt+B)", true, browserOpen(), run (&MainComponent::toggleEffectBrowser));
+    m.addSectionHeader (TRANS ("Tools"));
+    m.addItem (TRANS ("Scenes   (Ctrl+Alt+S)"), true, scenePanelOpen(), run (&MainComponent::toggleSceneEditor));
+    m.addItem (TRANS ("Effect Browser   (Ctrl+Alt+B)"), true, browserOpen(), run (&MainComponent::toggleEffectBrowser));
     m.addItem ("Soundboard...", run (&MainComponent::openSoundboard));
     m.addSeparator();
-    m.addItem ("MIDI Learn Mode", true, ctx.learnMode, run (&MainComponent::toggleLearnMode));
-    m.addItem ("MIDI Map...", run (&MainComponent::openMidiMap));
-    m.addItem ("MIDI faders stop at 0 dB", true, ctx.midi.getFaderTopAt0dB(), [safe]
+    m.addItem (TRANS ("MIDI Learn Mode"), true, ctx.learnMode, run (&MainComponent::toggleLearnMode));
+    m.addItem (TRANS ("MIDI Map..."), run (&MainComponent::openMidiMap));
+    m.addItem (TRANS ("MIDI faders stop at 0 dB"), true, ctx.midi.getFaderTopAt0dB(), [safe]
     {
         // The range of every fader mapping ends at 0 dB (off again: back to the full range). Same as in Settings > MIDI.
         if (safe == nullptr) return;
         auto& midi = safe->ctx.midi;
         midi.setFaderTopAt0dB (! midi.getFaderTopAt0dB());
-        safe->showToast (midi.getFaderTopAt0dB() ? "MIDI faders now stop at 0 dB" : "MIDI faders use their full range again", 2.5);
+        safe->showToast (midi.getFaderTopAt0dB() ? TRANS ("MIDI faders now stop at 0 dB") : TRANS ("MIDI faders use their full range again"), 2.5);
     });
     m.addSeparator();
-    m.addItem ("Latency Finder...", run (&MainComponent::openLatencyFinder));
-    m.addItem ("Sync Delay...", run (&MainComponent::openSyncDelay));
-    m.addItem ("DSP Load...", run (&MainComponent::openDspView));
+    m.addItem (TRANS ("Latency Finder..."), run (&MainComponent::openLatencyFinder));
+    m.addItem (TRANS ("Sync Delay..."), run (&MainComponent::openSyncDelay));
+    m.addItem (TRANS ("DSP Load..."), run (&MainComponent::openDspView));
     if (ctx.session != nullptr && ctx.session->prefs.cameraEnabled)
-        m.addItem ("Phone camera...", run (&MainComponent::openCameraWindow));
+        m.addItem (TRANS ("Phone camera..."), run (&MainComponent::openCameraWindow));
     m.addItem ("Dashboards...", run (&MainComponent::openDashboards));
     // Room Correction (its effect block), the Cable Manager (Settings > Virtual Cables) and the recorder
     // (top bar / inspector) open where they belong, not from here.
     m.addSeparator();
-    m.addItem ("Restart Audio Engine", run (&MainComponent::restartAudioEngine));
+    m.addItem (TRANS ("Restart Audio Engine"), run (&MainComponent::restartAudioEngine));
     m.addSeparator();
     {
         juce::PopupMenu help;
         Tour::Kind kind;
         int step = 0;
         if (ctx.session != nullptr && Tour::parseState (ctx.session->prefs.tour, kind, step))
-            help.addItem ("Continue the tour (step " + juce::String (step + 1) + ")", [safe, kind, step] { if (safe != nullptr) safe->startTour (kind, step); });
-        help.addItem ("Full tour (2 min)", [safe] { if (safe != nullptr) safe->startTour (Tour::Kind::full, 0); });
-        help.addItem ("Coming from Voicemeeter (1 min)", [safe] { if (safe != nullptr) safe->startTour (Tour::Kind::voicemeeter, 0); });
-        m.addSubMenu ("Guided tour", help);
-        m.addItem ("Setup wizard...", [safe] { if (safe != nullptr) safe->startWelcome(); });
+            help.addItem (TRANS ("Continue the tour (step ") + juce::String (step + 1) + ")", [safe, kind, step] { if (safe != nullptr) safe->startTour (kind, step); });
+        help.addItem (TRANS ("Full tour (2 min)"), [safe] { if (safe != nullptr) safe->startTour (Tour::Kind::full, 0); });
+        help.addItem (TRANS ("Coming from Voicemeeter (1 min)"), [safe] { if (safe != nullptr) safe->startTour (Tour::Kind::voicemeeter, 0); });
+        m.addSubMenu (TRANS ("Guided tour"), help);
+        m.addItem (TRANS ("Setup wizard..."), [safe] { if (safe != nullptr) safe->startWelcome(); });
     }
     m.addSeparator();
     m.addItem ("Wiki (hydra-mixer.de)", [] { juce::URL ("https://hydra-mixer.de/#docs").launchInDefaultBrowser(); });
@@ -1416,9 +1416,9 @@ void MainComponent::openSettings (int tab)
             refreshAll();
             closePanelWindow();
             inspector.reload();
-            showToast ("Settings loaded", 2.5);
+            showToast (TRANS ("Settings loaded"), 2.5);
         };
-        makeToolWindow (settingsWindow, "Hydra Mixer - Settings", panel, 1120, 760);
+        makeToolWindow (settingsWindow, TRANS ("Hydra Mixer - Settings"), panel, 1120, 760);
     }
     if (auto* p = dynamic_cast<SettingsPanel*> (settingsWindow->getContentComponent()))
     {
@@ -1434,7 +1434,7 @@ void MainComponent::openSettings (int tab)
 void MainComponent::openMidiMap()
 {
     if (midiWindow == nullptr)
-        makeToolWindow (midiWindow, "Hydra Mixer - MIDI Mapping", new MidiMapPanel (ctx), 1180, 560);
+        makeToolWindow (midiWindow, TRANS ("Hydra Mixer - MIDI Mapping"), new MidiMapPanel (ctx), 1180, 560);
     midiWindow->setVisible (true);
     midiWindow->toFront (true);
 }
@@ -1442,7 +1442,7 @@ void MainComponent::openMidiMap()
 void MainComponent::openLatencyFinder()
 {
     if (latencyWindow == nullptr)
-        makeToolWindow (latencyWindow, "Hydra Mixer - Latency Finder", new LatencyView (ctx), 1000, 640);
+        makeToolWindow (latencyWindow, TRANS ("Hydra Mixer - Latency Finder"), new LatencyView (ctx), 1000, 640);
     latencyWindow->setResizeLimits (640, 360, 8000, 4000);
     latencyWindow->setVisible (true);
     latencyWindow->toFront (true);
@@ -1451,7 +1451,7 @@ void MainComponent::openLatencyFinder()
 void MainComponent::openDspView()
 {
     if (dspWindow == nullptr)
-        makeToolWindow (dspWindow, "Hydra Mixer - DSP Load", new DspView (ctx), 1100, 720);
+        makeToolWindow (dspWindow, TRANS ("Hydra Mixer - DSP Load"), new DspView (ctx), 1100, 720);
     dspWindow->setResizeLimits (760, 480, 8000, 4000);
     dspWindow->setVisible (true);
     dspWindow->toFront (true);
@@ -1461,7 +1461,7 @@ void MainComponent::openSoundboard()
 {
     if (soundboardWindow == nullptr)
     {
-        makeToolWindow (soundboardWindow, "Hydra Mixer - Soundboard", new SoundboardView (ctx), 1180, 760);
+        makeToolWindow (soundboardWindow, TRANS ("Hydra Mixer - Soundboard"), new SoundboardView (ctx), 1180, 760);
         soundboardWindow->setResizeLimits (760, 560, 8000, 4000);
     }
     soundboardWindow->setVisible (true);
@@ -1471,7 +1471,7 @@ void MainComponent::openSoundboard()
 void MainComponent::openSyncDelay()
 {
     if (syncWindow == nullptr)
-        makeToolWindow (syncWindow, "Hydra Mixer - Sync Delay", new SyncDelayView (ctx), 1180, 640);
+        makeToolWindow (syncWindow, TRANS ("Hydra Mixer - Sync Delay"), new SyncDelayView (ctx), 1180, 640);
     syncWindow->setResizeLimits (720, 360, 8000, 4000);
     syncWindow->setVisible (true);
     syncWindow->toFront (true);
@@ -1486,7 +1486,7 @@ void MainComponent::openCableManager()
         {
             if (safe != nullptr && safe->cableWindow != nullptr) safe->cableWindow->setVisible (false);
         };
-        makeToolWindow (cableWindow, "Hydra Mixer - Cable Manager", manager, 1100, 560);
+        makeToolWindow (cableWindow, TRANS ("Hydra Mixer - Cable Manager"), manager, 1100, 560);
     }
     cableWindow->setResizeLimits (860, 320, 8000, 4000);
     cableWindow->setVisible (true);
@@ -1537,8 +1537,8 @@ void MainComponent::assignCapturedKey (const juce::KeyPress& k)
     for (auto& b : ctx.hotkeys.getBindings())
         if (b.param == p) registered = registered || b.global;
     showToast (p->name + "  <-  " + Hotkeys::describe (k)
-               + (! global ? "   (works while Hydra has focus)"
-                           : registered ? "   (global)" : "   (taken by another app - only while Hydra has focus)"), 3.0);
+               + (! global ? TRANS ("   (works while Hydra has focus)")
+                           : registered ? "   (global)" : TRANS ("   (taken by another app - only while Hydra has focus)")), 3.0);
 }
 
 bool MainComponent::handleUndoKey (const juce::KeyPress& k)
@@ -1629,7 +1629,7 @@ void MainComponent::timerCallback()
     if (pluginScan != nullptr && ! pluginScan->isThreadRunning())
     {
         pluginScan.reset();
-        showToast ("Plugin scan done: " + juce::String (ctx.engine.pluginHost.known.getNumTypes()) + " plugins found", 3.0);
+        showToast (TRANS ("Plugin scan done: ") + juce::String (ctx.engine.pluginHost.known.getNumTypes()) + TRANS (" plugins found"), 3.0);
         inspector.reload();
     }
 
@@ -1774,7 +1774,7 @@ void UpdateBadge::set (const juce::String& t, float p)
 
 int UpdateBadge::idealWidth() const
 {
-    return juce::jmax (120, juce::GlyphArrangement::getStringWidthInt (theme::font (12.5f, true), "Downloading 100 %") + 44);
+    return juce::jmax (120, juce::GlyphArrangement::getStringWidthInt (theme::font (12.5f, true), TRANS ("Downloading 100 %")) + 44);
 }
 
 void UpdateBadge::paint (juce::Graphics& g)
@@ -1840,8 +1840,8 @@ void MainComponent::tickUpdates()
     else if (st.state == Updater::State::failed && installWhenReady)
     {
         installWhenReady = false;
-        dialog::message (this, dialog::Kind::warning, "Update failed", st.error + "\n\nHydra keeps running as it is. Try again later "
-                         "(the update badge stays) or download it from the website.");
+        dialog::message (this, dialog::Kind::warning, TRANS ("Update failed"), st.error + TRANS ("\n\nHydra keeps running as it is. Try again later ") +
+                         TRANS ("(the update badge stays) or download it from the website."));
     }
 }
 
@@ -1852,8 +1852,8 @@ void MainComponent::showUpdateDialog()
     juce::Component::SafePointer<MainComponent> safe (this);
     if (st.state == Updater::State::downloading)
     {
-        dialog::confirm (this, dialog::Kind::question, "Cancel the update?", "The download stops. You can start it again with the badge.",
-                         "Cancel download", [safe]
+        dialog::confirm (this, dialog::Kind::question, TRANS ("Cancel the update?"), TRANS ("The download stops. You can start it again with the badge."),
+                         TRANS ("Cancel download"), [safe]
                          {
                              if (safe == nullptr || safe->ctx.updater == nullptr) return;
                              safe->installWhenReady = false;
@@ -1876,10 +1876,10 @@ void MainComponent::showUpdateDialog()
     auto text = lines.joinIntoString ("\n");
     if (text.length() > 1100) text = text.substring (0, 1100) + "...";
     const auto v = st.release.version;
-    dialog::show (this, dialog::Kind::info, "Hydra Mixer " + v + (st.release.prerelease ? " (beta)" : "") + " is available",
-                  (text.isNotEmpty() ? text + "\n\n" : juce::String()) + "You are using " + install::currentVersion()
-                      + ". Updating downloads it, saves your settings and restarts Hydra (audio stops for a few seconds).",
-                  { { "Update now", dialog::Button::Role::primary }, { "Later", dialog::Button::Role::cancel }, { "Skip this version" } },
+    dialog::show (this, dialog::Kind::info, TRANS ("Hydra Mixer ") + v + (st.release.prerelease ? " (beta)" : "") + TRANS (" is available"),
+                  (text.isNotEmpty() ? text + "\n\n" : juce::String()) + TRANS ("You are using ") + install::currentVersion()
+                      + TRANS (". Updating downloads it, saves your settings and restarts Hydra (audio stops for a few seconds)."),
+                  { { TRANS ("Update now"), dialog::Button::Role::primary }, { TRANS ("Later"), dialog::Button::Role::cancel }, { TRANS ("Skip this version") } },
                   [safe, v] (int choice)
                   {
                       if (safe == nullptr || safe->ctx.updater == nullptr) return;
@@ -1916,7 +1916,7 @@ void MainComponent::startWelcome()
         if (pluginScan != nullptr) return;
         pluginScan = std::make_unique<PluginScanJob> (ctx.engine);
         pluginScan->startThread (juce::Thread::Priority::low);
-        showToast ("Looking for VST3 plugins in the background...", 3.0);
+        showToast (TRANS ("Looking for VST3 plugins in the background..."), 3.0);
     };
     welcome->onDone = [this] (WelcomeWizard::Tour t)
     {
@@ -1977,7 +1977,7 @@ void MainComponent::startTour (Tour::Kind kind, int step)
             if (safe == nullptr) return;
             safe->tour.reset();
             safe->grabKeyboardFocus();
-            if (finished) safe->showToast ("Tour finished. Watch it again any time: Tools > Guided tour", 3.5);
+            if (finished) safe->showToast (TRANS ("Tour finished. Watch it again any time: Tools > Guided tour"), 3.5);
             else safe->showTourResume();
         });
     };
@@ -1988,7 +1988,7 @@ void MainComponent::showTourResume()
     Tour::Kind kind;
     int step = 0;
     if (ctx.session == nullptr || ! Tour::parseState (ctx.session->prefs.tour, kind, step) || tour != nullptr || welcome != nullptr) return;
-    tourResume = std::make_unique<TourResumeCard> ("Tour paused at step " + juce::String (step + 1)
+    tourResume = std::make_unique<TourResumeCard> (TRANS ("Tour paused at step ") + juce::String (step + 1)
                                                    + (kind == Tour::Kind::voicemeeter ? " (Voicemeeter)" : ""));
     tourResume->onChoice = [this, kind, step] (int choice)
     {
@@ -1999,7 +1999,7 @@ void MainComponent::showTourResume()
             safe->tourResume.reset();
             if (choice == 0) safe->startTour (kind, step);
             else if (choice == 1) safe->startTour (kind, 0);
-            else safe->showToast ("Continue the tour any time: Tools > Guided tour", 3.0);
+            else safe->showToast (TRANS ("Continue the tour any time: Tools > Guided tour"), 3.0);
         });
     };
     addAndMakeVisible (*tourResume);

@@ -52,10 +52,10 @@ class Transfer final : public juce::Component, public juce::SettableTooltipClien
 public:
     Transfer (SaturationFx& f, const Live& l) : fx (f), live (l)
     {
-        setTooltip ("Input (right) against output (up). Dashed: nothing changes. Coloured line: the curve at these settings. "
-                    "Dots: your signal right now - the further they leave the dashed line, the more the saturator works. "
-                    "When the dots draw a loop instead of a line, the stage has memory: TAPE's filters, TUBE's bias that "
-                    "loud peaks push away. The view zooms to the loudest peaks");
+        setTooltip (TRANS ("Input (right) against output (up). Dashed: nothing changes. Coloured line: the curve at these settings. ") +
+                    TRANS ("Dots: your signal right now - the further they leave the dashed line, the more the saturator works. ") +
+                    TRANS ("When the dots draw a loop instead of a line, the stage has memory: TAPE's filters, TUBE's bias that ") +
+                    TRANS ("loud peaks push away. The view zooms to the loudest peaks"));
     }
     void paint (juce::Graphics& g) override
     {
@@ -118,18 +118,18 @@ public:
 
         g.setFont (theme::font (9.5f, true));
         g.setColour (theme::textDim);
-        g.drawText ("IN", juce::Rectangle<float> (plot.getRight() - 30.0f, plot.getBottom() + 2.0f, 30.0f, 12.0f), juce::Justification::centredRight);
-        g.drawText ("OUT", juce::Rectangle<float> (plot.getX() - 26.0f, plot.getY(), 24.0f, 12.0f), juce::Justification::centredRight);
+        g.drawText (TRANS ("IN"), juce::Rectangle<float> (plot.getRight() - 30.0f, plot.getBottom() + 2.0f, 30.0f, 12.0f), juce::Justification::centredRight);
+        g.drawText (TRANS ("OUT"), juce::Rectangle<float> (plot.getX() - 26.0f, plot.getY(), 24.0f, 12.0f), juce::Justification::centredRight);
         g.setFont (theme::font (9.5f));
-        g.drawText ("edges = " + juce::String (juce::roundToInt (gainToDb (R))) + " dBFS", juce::Rectangle<float> (plot.getX(), plot.getBottom() + 2.0f, 120.0f, 12.0f),
+        g.drawText (TRANS ("edges = ") + juce::String (juce::roundToInt (gainToDb (R))) + " dBFS", juce::Rectangle<float> (plot.getX(), plot.getBottom() + 2.0f, 120.0f, 12.0f),
                     juce::Justification::centredLeft);
         if (s.mode == SS::tube && live.shift > 0.004f)
-            g.drawText ("faint: pushed by grid current", plot.withTrimmedBottom (plot.getHeight() - 14.0f).reduced (4.0f, 0.0f), juce::Justification::centredRight);
+            g.drawText (TRANS ("faint: pushed by grid current"), plot.withTrimmedBottom (plot.getHeight() - 14.0f).reduced (4.0f, 0.0f), juce::Justification::centredRight);
         if (! live.flowing)
         {
             g.setColour (theme::textDim);
             g.setFont (theme::font (11.0f));
-            g.drawText (fx.on->isOn() ? "waiting for audio" : "effect is off", plot.withTrimmedTop (plot.getHeight() * 0.62f), juce::Justification::centredTop);
+            g.drawText (fx.on->isOn() ? TRANS ("waiting for audio") : TRANS ("effect is off"), plot.withTrimmedTop (plot.getHeight() * 0.62f), juce::Justification::centredTop);
         }
     }
 
@@ -167,8 +167,8 @@ class Spectrum final : public juce::Component, public juce::SettableTooltipClien
 public:
     Spectrum (SaturationFx& f, const Live& l) : fx (f), live (l)
     {
-        setTooltip ("Grey: the input. Line: the output. Coloured: the difference - the harmonics and changes the saturator "
-                    "adds (TAPE also shows its bump and top here). Play a single note or tone to see the harmonics clearly");
+        setTooltip (TRANS ("Grey: the input. Line: the output. Coloured: the difference - the harmonics and changes the saturator ") +
+                    TRANS ("adds (TAPE also shows its bump and top here). Play a single note or tone to see the harmonics clearly"));
     }
     void paint (juce::Graphics& g) override
     {
@@ -190,7 +190,7 @@ public:
         {
             g.setColour (theme::textDim);
             g.setFont (theme::font (11.0f));
-            g.drawText (fx.on->isOn() ? "waiting for audio" : "effect is off", r, juce::Justification::centred);
+            g.drawText (fx.on->isOn() ? TRANS ("waiting for audio") : TRANS ("effect is off"), r, juce::Justification::centred);
             return;
         }
         const int nb = (int) live.specIn.size();
@@ -238,7 +238,7 @@ public:
 
         g.setFont (theme::font (9.5f, true));
         g.setColour (theme::textDim);
-        g.drawText ("grey in   line out   colour = added", r.withHeight (14.0f).reduced (4.0f, 0.0f), juce::Justification::centredRight);
+        g.drawText (TRANS ("grey in   line out   colour = added"), r.withHeight (14.0f).reduced (4.0f, 0.0f), juce::Justification::centredRight);
     }
 
 private:
@@ -258,7 +258,7 @@ public:
         struct Box { juce::String title, value; float bar = -1.0f; bool key = false; };
         const auto s = fx.settings();
         std::vector<Box> boxes;
-        boxes.push_back ({ "IN", live.flowing ? "peak " + dbText (live.peakIn) + " dBFS" : juce::String ("no signal") });
+        boxes.push_back ({ TRANS ("IN"), live.flowing ? "peak " + dbText (live.peakIn) + " dBFS" : juce::String (TRANS ("no signal")) });
         const juce::String drive = (s.driveDb >= 0 ? "+" : "") + juce::String (s.driveDb, 1) + " dB";
         const juce::String warm = juce::String (juce::roundToInt (s.warmth * 100.0f)) + " %";
         if (s.mode == SS::tape)
@@ -266,27 +266,27 @@ public:
             static const char* tau[] = { "70 us IEC", "50 us NAB", "17.5 us AES" };
             static const char* ips[] = { "7.5 ips", "15 ips", "30 ips" };
             const auto h = dsp::TapeSaturator::headEq (s.speed, s.warmth, kViewSr);
-            boxes.push_back ({ "RECORD EQ", "highs up to +6 dB, " + juce::String (tau[juce::jlimit (0, 2, s.speed)]) });
-            boxes.push_back ({ "MAGNETIC TAPE", juce::String (ips[juce::jlimit (0, 2, s.speed)]) + ", drive " + drive, -1.0f, true });
-            boxes.push_back ({ "PLAYBACK EQ", "highs back down: level flat" });
-            boxes.push_back ({ "HEAD", "bump " + juce::String (juce::roundToInt (h.bumpHz)) + " Hz +" + juce::String (h.bumpDb, 1) + " dB, top "
+            boxes.push_back ({ TRANS ("RECORD EQ"), TRANS ("highs up to +6 dB, ") + juce::String (tau[juce::jlimit (0, 2, s.speed)]) });
+            boxes.push_back ({ TRANS ("MAGNETIC TAPE"), juce::String (ips[juce::jlimit (0, 2, s.speed)]) + TRANS (", drive ") + drive, -1.0f, true });
+            boxes.push_back ({ TRANS ("PLAYBACK EQ"), TRANS ("highs back down: level flat") });
+            boxes.push_back ({ TRANS ("HEAD"), "bump " + juce::String (juce::roundToInt (h.bumpHz)) + TRANS (" Hz +") + juce::String (h.bumpDb, 1) + TRANS (" dB, top ")
                                        + (h.lpHz > 0 ? juce::String (h.lpHz / 1000.0, 1) + " kHz" : juce::String ("open")) });
         }
         else if (s.mode == SS::tube)
         {
             const double b = dsp::TubeSaturator::biasOf (s);
-            boxes.push_back ({ "GRID", "less sub bass and top drive it" });
-            boxes.push_back ({ "TRIODE", "bias " + juce::String (b, 2) + (live.shift > 0.004f ? " -> " + juce::String (b - live.shift, 2) : juce::String()),
+            boxes.push_back ({ TRANS ("GRID"), TRANS ("less sub bass and top drive it") });
+            boxes.push_back ({ TRANS ("TRIODE"), "bias " + juce::String (b, 2) + (live.shift > 0.004f ? " -> " + juce::String (b - live.shift, 2) : juce::String()),
                                (float) (live.shift / dsp::TubeSaturator::maxShift()), true });
-            boxes.push_back ({ "TRANSFORMER", "loud bass gets denser" });
+            boxes.push_back ({ TRANS ("TRANSFORMER"), TRANS ("loud bass gets denser") });
         }
         else
         {
-            boxes.push_back ({ "HIGHS -4 dB", "only into the curve" });
-            boxes.push_back ({ "SOFT CURVE", "drive " + drive + ", warmth " + warm, -1.0f, true });
+            boxes.push_back ({ TRANS ("HIGHS -4 dB"), TRANS ("only into the curve") });
+            boxes.push_back ({ TRANS ("SOFT CURVE"), "drive " + drive + TRANS (", warmth ") + warm, -1.0f, true });
         }
-        boxes.push_back ({ "ADDED", live.flowing && live.rmsIn > 1.0e-6f ? dbText (live.rmsAdd / live.rmsIn) + " dB vs signal" : juce::String ("-") });
-        boxes.push_back ({ "MIX / OUT", juce::String (juce::roundToInt (s.mix * 100.0f)) + " %, " + (s.outputDb >= 0 ? "+" : "") + juce::String (s.outputDb, 1) + " dB" });
+        boxes.push_back ({ TRANS ("ADDED"), live.flowing && live.rmsIn > 1.0e-6f ? dbText (live.rmsAdd / live.rmsIn) + TRANS (" dB vs signal") : juce::String ("-") });
+        boxes.push_back ({ TRANS ("MIX / OUT"), juce::String (juce::roundToInt (s.mix * 100.0f)) + " %, " + (s.outputDb >= 0 ? "+" : "") + juce::String (s.outputDb, 1) + " dB" });
 
         const auto col = fx.on->isOn() ? theme::fxSaturation : theme::textFaint;
         auto r = getLocalBounds().toFloat();
@@ -339,9 +339,9 @@ class Response final : public juce::Component, public juce::SettableTooltipClien
 public:
     explicit Response (SaturationFx& f) : fx (f)
     {
-        setTooltip ("Dashed: how hard each frequency is driven into the curve (higher = saturates earlier). TAPE drives the "
-                    "highs harder (record EQ), TUBE and CLEAN the highs softer. Solid: what the effect does to the tone of "
-                    "quiet signals - flat except TAPE (head bump, top)");
+        setTooltip (TRANS ("Dashed: how hard each frequency is driven into the curve (higher = saturates earlier). TAPE drives the ") +
+                    TRANS ("highs harder (record EQ), TUBE and CLEAN the highs softer. Solid: what the effect does to the tone of ") +
+                    TRANS ("quiet signals - flat except TAPE (head bump, top)"));
     }
     void paint (juce::Graphics& g) override
     {
@@ -383,7 +383,7 @@ public:
         g.strokePath (curve (false), juce::PathStrokeType (2.0f));
         g.setFont (theme::font (9.5f, true));
         g.setColour (theme::textDim);
-        g.drawText ("solid tone   dashed drive", r.withHeight (14.0f).reduced (4.0f, 0.0f), juce::Justification::centredRight);
+        g.drawText (TRANS ("solid tone   dashed drive"), r.withHeight (14.0f).reduced (4.0f, 0.0f), juce::Justification::centredRight);
     }
 
 private:
@@ -397,11 +397,11 @@ class Panel final : public AdvancedPanel
 public:
     Panel (UiContext& c, SaturationFx& f)
         : fx (f), scope (f.openScope()), transfer (f, live), spectrum (f, live), path (f, live), response (f),
-          on (c, *f.on, "ON", theme::fxSaturation),
-          mode (c, *f.mode, theme::fxSaturation, { "CLEAN", "TAPE", "TUBE" }),
-          speed (c, *f.speed, theme::fxSaturation, { "7.5 IPS", "15 IPS", "30 IPS" }),
-          drive (c, *f.drive, "DRIVE", theme::fxSaturation), warmth (c, *f.warmth, "WARMTH", theme::fxSaturation),
-          mix (c, *f.mix, "MIX", theme::fxSaturation), output (c, *f.output, "OUTPUT", theme::fxSaturation)
+          on (c, *f.on, TRANS ("ON"), theme::fxSaturation),
+          mode (c, *f.mode, theme::fxSaturation, { TRANS ("CLEAN"), TRANS ("TAPE"), TRANS ("TUBE") }),
+          speed (c, *f.speed, theme::fxSaturation, { TRANS ("7.5 IPS"), TRANS ("15 IPS"), TRANS ("30 IPS") }),
+          drive (c, *f.drive, TRANS ("DRIVE"), theme::fxSaturation), warmth (c, *f.warmth, TRANS ("WARMTH"), theme::fxSaturation),
+          mix (c, *f.mix, TRANS ("MIX"), theme::fxSaturation), output (c, *f.output, TRANS ("OUTPUT"), theme::fxSaturation)
     {
         scope.views.fetch_add (1);
         showValues ({ &drive, &warmth, &mix, &output });
@@ -411,13 +411,13 @@ public:
         hann.resize ((size_t) Live::kN);
         for (int i = 0; i < Live::kN; ++i) hann[(size_t) i] = 0.5f - 0.5f * std::cos (juce::MathConstants<float>::twoPi * (float) i / (float) (Live::kN - 1));
         fftBuf.resize ((size_t) Live::kN * 2);
-        info.setText ("Saturation\nA saturator bends loud parts of the signal a little (the curve on the left). That bending adds "
-                      "harmonics - new tones at 2x, 3x, 4x ... the frequency - and makes peaks denser. Quiet parts stay as they are.\n\n"
-                      "CLEAN: a neutral soft curve.\nTAPE: a tape machine. The highs are boosted into the tape and taken back on "
-                      "playback, so they saturate first (softer cymbals and transients), mostly the 3rd harmonic, plus the "
-                      "machine's head bump and top.\nTUBE: a triode stage. Warm 2nd harmonic, loud peaks push the tube's "
-                      "operating point (the faint curve), the transformer thickens loud bass.\n\n"
-                      "Play a single note to see the harmonics in the spectrum.");
+        info.setText (TRANS ("Saturation\nA saturator bends loud parts of the signal a little (the curve on the left). That bending adds ") +
+                      TRANS ("harmonics - new tones at 2x, 3x, 4x ... the frequency - and makes peaks denser. Quiet parts stay as they are.\n\n") +
+                      TRANS ("CLEAN: a neutral soft curve.\nTAPE: a tape machine. The highs are boosted into the tape and taken back on ") +
+                      TRANS ("playback, so they saturate first (softer cymbals and transients), mostly the 3rd harmonic, plus the ") +
+                      TRANS ("machine's head bump and top.\nTUBE: a triode stage. Warm 2nd harmonic, loud peaks push the tube's ") +
+                      TRANS ("operating point (the faint curve), the transformer thickens loud bass.\n\n") +
+                      TRANS ("Play a single note to see the harmonics in the spectrum."));
         setSize (920, 2 * kPad + kTop + kGap + kPath + kGap + kBottom);
     }
     ~Panel() override { scope.views.fetch_sub (1); }
@@ -429,19 +429,19 @@ public:
         {
             auto top = r.removeFromTop (kTop);
             const auto left = top.removeFromLeft (310);
-            transfer.setBounds (card (left, "Curve: input -> output").withTrimmedTop (2));
+            transfer.setBounds (card (left, TRANS ("Curve: input -> output")).withTrimmedTop (2));
             top.removeFromLeft (kGap);
-            spectrum.setBounds (card (top, "Spectrum").withTrimmedTop (2));
+            spectrum.setBounds (card (top, TRANS ("Spectrum")).withTrimmedTop (2));
             info.setBounds (captionSlot (top, 20).withSizeKeepingCentre (InfoButton::kSize, InfoButton::kSize));
         }
         r.removeFromTop (kGap);
-        path.setBounds (card (r.removeFromTop (kPath), "Signal path (live)").withTrimmedTop (2));
+        path.setBounds (card (r.removeFromTop (kPath), TRANS ("Signal path (live)")).withTrimmedTop (2));
         r.removeFromTop (kGap);
         auto bottom = r.removeFromTop (kBottom);
         const auto left = bottom.removeFromLeft (380);
-        response.setBounds (card (left, "By frequency").withTrimmedTop (2));
+        response.setBounds (card (left, TRANS ("By frequency")).withTrimmedTop (2));
         bottom.removeFromLeft (kGap);
-        auto set = card (bottom, "Settings");
+        auto set = card (bottom, TRANS ("Settings"));
         on.setBounds (captionSlot (bottom, 44));
         auto bar = set.removeFromTop (22).withTrimmedTop (2);
         speed.setVisible (shownMode == SS::tape);
@@ -551,21 +551,21 @@ class SaturationUnit final : public juce::Component, public ShownTimer
 public:
     SaturationUnit (UiContext& c, ChannelFx& s, SaturationFx& f, const juce::String& title)
         : section (title, theme::fxSaturation), ctx (c), strip (s), fx (f),
-          on (c, *f.on, "ON", theme::fxSaturation),
-          mode (c, *f.mode, theme::fxSaturation, { "CLEAN", "TAPE", "TUBE" }),
+          on (c, *f.on, TRANS ("ON"), theme::fxSaturation),
+          mode (c, *f.mode, theme::fxSaturation, { TRANS ("CLEAN"), TRANS ("TAPE"), TRANS ("TUBE") }),
           speed (c, *f.speed, theme::fxSaturation, { "7.5", "15", "30" }),
-          drive (c, *f.drive, "DRIVE", theme::fxSaturation),
-          warmth (c, *f.warmth, "WARMTH", theme::fxSaturation), mix (c, *f.mix, "MIX", theme::fxSaturation),
-          output (c, *f.output, "OUTPUT", theme::fxSaturation)
+          drive (c, *f.drive, TRANS ("DRIVE"), theme::fxSaturation),
+          warmth (c, *f.warmth, TRANS ("WARMTH"), theme::fxSaturation), mix (c, *f.mix, TRANS ("MIX"), theme::fxSaturation),
+          output (c, *f.output, TRANS ("OUTPUT"), theme::fxSaturation)
     {
         addAndMakeVisible (section);
         for (juce::Component* x : std::initializer_list<juce::Component*> { &on, &mode, &speed, &drive, &warmth, &mix, &output }) section.addAndMakeVisible (x);
-        mode.setTooltip ("CLEAN: a neutral soft curve. TAPE: a tape machine (highs and transients saturate first and get softer, "
-                         "mostly 3rd harmonic, head bump in the bass). TUBE: a triode stage (warm 2nd harmonic, loud peaks bloom "
-                         "and sag, the output transformer thickens the bass). All without latency");
-        speed.setTooltip ("Tape speed in inches per second. 7.5: low head bump, dull top, saturates earliest. 15: the classic studio "
-                          "sound. 30: tight bass, bump higher up, open top, the cleanest");
-        mix.setTooltip ("Blend of the dry and the saturated signal");
+        mode.setTooltip (TRANS ("CLEAN: a neutral soft curve. TAPE: a tape machine (highs and transients saturate first and get softer, ") +
+                         TRANS ("mostly 3rd harmonic, head bump in the bass). TUBE: a triode stage (warm 2nd harmonic, loud peaks bloom ") +
+                         TRANS ("and sag, the output transformer thickens the bass). All without latency"));
+        speed.setTooltip (TRANS ("Tape speed in inches per second. 7.5: low head bump, dull top, saturates earliest. 15: the classic studio ") +
+                          TRANS ("sound. 30: tight bass, bump higher up, open top, the cleanest"));
+        mix.setTooltip (TRANS ("Blend of the dry and the saturated signal"));
         section.enableGear ([this, title] { ctx.openPanel (std::make_unique<satui::Panel> (ctx, fx), title + "  -  " + nameOf (ctx.engine, strip)); });
         update();
         startTimerHz (5);
@@ -598,19 +598,19 @@ private:
         shownMode = m;
         if (m == dsp::SaturatorSettings::tape)
         {
-            drive.setTooltip ("How hot the tape is hit: at 0 dB a -6 dBFS tone reaches the tape's limit (3 % distortion). Highs "
-                              "saturate first. Quiet parts keep their level");
-            warmth.setTooltip ("More head bump in the bass and a darker top (like an older machine). 30 % = the machine as specified");
+            drive.setTooltip (TRANS ("How hot the tape is hit: at 0 dB a -6 dBFS tone reaches the tape's limit (3 % distortion). Highs ") +
+                              TRANS ("saturate first. Quiet parts keep their level"));
+            warmth.setTooltip (TRANS ("More head bump in the bass and a darker top (like an older machine). 30 % = the machine as specified"));
         }
         else if (m == dsp::SaturatorSettings::tube)
         {
-            drive.setTooltip ("How hard the tube is driven: more = denser, more harmonics, loud peaks bloom. Quiet parts keep their level");
-            warmth.setTooltip ("Operating point of the tube: more = more 2nd harmonic and earlier, asymmetric clipping (warmer)");
+            drive.setTooltip (TRANS ("How hard the tube is driven: more = denser, more harmonics, loud peaks bloom. Quiet parts keep their level"));
+            warmth.setTooltip (TRANS ("Operating point of the tube: more = more 2nd harmonic and earlier, asymmetric clipping (warmer)"));
         }
         else
         {
-            drive.setTooltip ("How hard the signal is driven into the soft curve: more = denser and more harmonics. Quiet parts keep their level");
-            warmth.setTooltip ("0 % = symmetric (odd harmonics, brighter), more = asymmetric (even harmonics, warmer)");
+            drive.setTooltip (TRANS ("How hard the signal is driven into the soft curve: more = denser and more harmonics. Quiet parts keep their level"));
+            warmth.setTooltip (TRANS ("0 % = symmetric (odd harmonics, brighter), more = asymmetric (even harmonics, warmer)"));
         }
         resized();
     }

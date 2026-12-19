@@ -121,7 +121,7 @@ private:
             if (! on) { g.setColour (theme::outline); g.drawRoundedRectangle (r, 5.0f, 1.0f); }
             g.setColour (on ? theme::bg : theme::textDim);
             g.setFont (theme::font (juce::jmin (11.5f, r.getHeight() * 0.6f), true));
-            g.drawText ("ON", r, juce::Justification::centred);
+            g.drawText (TRANS ("ON"), r, juce::Justification::centred);
         }
         void mouseUp (const juce::MouseEvent& e) override { if (e.mouseWasClicked() && ! e.mods.isPopupMenu() && onClick) onClick(); }
         void mouseEnter (const juce::MouseEvent&) override { hover = true; repaint(); }
@@ -180,13 +180,13 @@ class RackHead final : public juce::Component
 public:
     RackHead (UiContext& c, int ch, PluginChain& pc, int r, juce::Colour col)
         : ctx (c), channel (ch), chain (pc), rack (r), colour (col),
-          on (c, *pc.rackOn[(size_t) r], "ON", col)
+          on (c, *pc.rackOn[(size_t) r], TRANS ("ON"), col)
     {
         const auto& info = chain.racks[(size_t) rack];
         addAndMakeVisible (grip);
-        grip.setTooltip ("Drag to move the whole rack. Double-click the name to rename it. Right-click: rack menu");
+        grip.setTooltip (TRANS ("Drag to move the whole rack. Double-click the name to rename it. Right-click: rack menu"));
         addAndMakeVisible (on);
-        on.setTooltip ("Switch every effect of this rack on / off");
+        on.setTooltip (TRANS ("Switch every effect of this rack on / off"));
         fold.draw = [this] (juce::Graphics& g, juce::Rectangle<float> rr, juce::Colour cc)
         {
             const bool folded = chain.racks[(size_t) rack].folded;
@@ -197,14 +197,14 @@ public:
             g.setColour (cc);
             g.strokePath (p, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         };
-        fold.setTooltip (info.folded ? "Show the rack's effects" : "Fold the rack: only its header and macros stay");
+        fold.setTooltip (info.folded ? TRANS ("Show the rack's effects") : TRANS ("Fold the rack: only its header and macros stay"));
         addAndMakeVisible (fold);
         menu.draw = [] (juce::Graphics& g, juce::Rectangle<float> rr, juce::Colour cc)
         {
             g.setColour (cc);
             for (int k = -1; k <= 1; ++k) g.fillEllipse (juce::Rectangle<float> (3.0f, 3.0f).withCentre (rr.getCentre().translated (4.5f * (float) k, 0.0f)));
         };
-        menu.setTooltip ("Rack menu: rename, macros, save as preset, ungroup ...");
+        menu.setTooltip (TRANS ("Rack menu: rename, macros, save as preset, ungroup ..."));
         addAndMakeVisible (menu);
         if (info.showMacros)
             for (int m = 0; m < kMacros; ++m)
@@ -223,7 +223,7 @@ public:
     juce::String macroName (int m) const
     {
         const auto& n = chain.racks[(size_t) rack].macroNames[(size_t) m];
-        return n.isNotEmpty() ? n : "Macro " + juce::String (m + 1);
+        return n.isNotEmpty() ? n : TRANS ("Macro ") + juce::String (m + 1);
     }
 
     /** Macros without links are drawn faint. */
@@ -250,7 +250,7 @@ public:
             if (auto* s = chain.getSlot (i); s->rack == rack)
                 for (auto& l : s->links)
                     if (l.macro == m) lines.add ("turns " + ctx.engine.linkName (channel, i, l));
-        if (lines.size() == 1) lines.add ("Turns nothing yet: right-click a knob of an effect in this rack > Map to macro");
+        if (lines.size() == 1) lines.add (TRANS ("Turns nothing yet: right-click a knob of an effect in this rack > Map to macro"));
         return lines.joinIntoString ("\n");
     }
 
@@ -279,7 +279,7 @@ public:
         {
             auto* s = chain.getSlot (i);
             const auto name = s->isPlugin() ? s->instance->getName()
-                                            : fxName (s->builtin) + (s->fxInstance > 0 ? " " + juce::String (s->fxInstance + 1) : juce::String());
+                                            : TRANS (fxName (s->builtin)) + (s->fxInstance > 0 ? " " + juce::String (s->fxInstance + 1) : juce::String());
             g.setColour (chain.rackOff (*s) ? theme::textFaint : theme::textDim);
             g.drawFittedText (name, list.removeFromTop (16.0f).toNearestInt(), juce::Justification::centredLeft, 1, 0.8f);
         }
@@ -325,7 +325,7 @@ class RackEnd final : public juce::Component
 public:
     explicit RackEnd (juce::Colour c) : plus (c)
     {
-        plus.setTooltip ("Add an effect at the end of this rack");
+        plus.setTooltip (TRANS ("Add an effect at the end of this rack"));
         addAndMakeVisible (plus);
     }
     void resized() override { plus.setBounds (getLocalBounds().withSizeKeepingCentre (getWidth() - 4, 30)); }
@@ -354,7 +354,7 @@ public:
         row.onMenu = [this] { showChainMenu(); };
         plus.colour = colour;
         plus.card = true;
-        plus.setTooltip ("Add an effect or a VST3 plugin at the end of the chain");
+        plus.setTooltip (TRANS ("Add an effect or a VST3 plugin at the end of the chain"));
         plus.onClick = [this] { showAddMenu (plus); };
         plus.setComponentID ("fx.add");
         row.addAndMakeVisible (plus);
@@ -363,12 +363,12 @@ public:
         addChip.onClick = [this] { showAddMenu (addChip); };
         row.addAndMakeVisible (addChip);
         row.addAndMakeVisible (emptyInfo);
-        emptyInfo.setText ("Effect chain\nEverything here runs left to right, with no added buffering, before the fader (PRE) "
-                           "or after it (POST, next to BYPASS). "
-                           "Add built-in effects (EQ, gate, compressor, utility, ...) as often as you like and VST3 plugins in any order; "
-                           "drag a header or a card to move it, or drag effects and presets in from the effect browser (right edge).\n\n"
-                           "Click a block to select it, Ctrl+click / Shift+click for several: Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D, Delete. "
-                           "Right-click a block: copy, cut, paste, duplicate, delete, presets. Right-click the empty space: the whole chain, chain presets.");
+        emptyInfo.setText (TRANS ("Effect chain\nEverything here runs left to right, with no added buffering, before the fader (PRE) ") +
+                           TRANS ("or after it (POST, next to BYPASS). ") +
+                           TRANS ("Add built-in effects (EQ, gate, compressor, utility, ...) as often as you like and VST3 plugins in any order; ") +
+                           TRANS ("drag a header or a card to move it, or drag effects and presets in from the effect browser (right edge).\n\n") +
+                           TRANS ("Click a block to select it, Ctrl+click / Shift+click for several: Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D, Delete. ") +
+                           TRANS ("Right-click a block: copy, cut, paste, duplicate, delete, presets. Right-click the empty space: the whole chain, chain presets."));
         row.paintOver = [this] (juce::Graphics& g) { paintVoiceStripes (g); paintSelection (g); };
         row.paintBehind = [this] (juce::Graphics& g) { paintGlow (g); };
         row.addMouseListener (this, true);
@@ -799,7 +799,7 @@ private:
             g.setColour (theme::textFaint);
             g.drawRoundedRectangle (r.reduced (1.0f), 8.0f, 1.5f);
             g.setFont (theme::font (11.5f, true));
-            g.drawFittedText ("Already the most\nof this effect", r.reduced (8.0f).toNearestInt(), juce::Justification::centred, 2);
+            g.drawFittedText (TRANS ("Already the most\nof this effect"), r.reduced (8.0f).toNearestInt(), juce::Justification::centred, 2);
         }
     }
 
@@ -838,7 +838,7 @@ private:
         auto removed = std::make_shared<clip::Removed> (clip::removeBlocks (e, channel, std::move (slots)));
         if (removed->clip == nullptr || ctx.undo == nullptr) return;
         const int ch = channel;
-        ctx.undo->addEdit ({ "Remove " + what + " (" + channelCode (ch) + ")",
+        ctx.undo->addEdit ({ TRANS ("Remove ") + what + " (" + channelCode (ch) + ")",
                              [&e, ch, removed] { clip::restoreBlocks (e, ch, *removed); },
                              [&e, ch, removed] { clip::removeAgain (e, ch, *removed); } });
     }
@@ -855,8 +855,8 @@ private:
             r.selection.clear();
             for (int k = 0; k < n; ++k) r.selection.push_back (at + k);
             if (n < clip::numBlocks (copy.get()))
-                dialog::message (&r, dialog::Kind::info, n == 0 ? "Nothing was added" : "Some effects were left out",
-                                 "This channel cannot have all of them (an effect it cannot have, the most instances reached or a plugin that does not load).");
+                dialog::message (&r, dialog::Kind::info, n == 0 ? TRANS ("Nothing was added") : TRANS ("Some effects were left out"),
+                                 TRANS ("This channel cannot have all of them (an effect it cannot have, the most instances reached or a plugin that does not load)."));
         });
     }
 
@@ -883,12 +883,12 @@ private:
         if (v.empty()) return;
         if (chain.freeRack() < 0)
         {
-            dialog::message (this, dialog::Kind::info, "No more racks", "A chain can have " + juce::String (kRacks) + " racks: ungroup or delete one first.");
+            dialog::message (this, dialog::Kind::info, TRANS ("No more racks"), TRANS ("A chain can have ") + juce::String (kRacks) + TRANS (" racks: ungroup or delete one first."));
             return;
         }
         later ([v] (FxRack& r)
         {
-            const int rack = r.chain.groupIntoRack (v, "Rack");
+            const int rack = r.chain.groupIntoRack (v, TRANS ("Rack"));
             if (rack < 0) return;
             const auto range = r.chain.rackRange (rack);
             r.selection.clear();
@@ -909,7 +909,7 @@ private:
     void renameRack (int r)
     {
         juce::Component::SafePointer<FxRack> safe (this);
-        dialog::askText (this, "Rename rack", {}, chain.racks[(size_t) r].name, "Rename", [safe, r] (juce::String name)
+        dialog::askText (this, TRANS ("Rename rack"), {}, chain.racks[(size_t) r].name, TRANS ("Rename"), [safe, r] (juce::String name)
         {
             if (safe == nullptr || name.trim().isEmpty()) return;
             safe->chain.racks[(size_t) r].name = name.trim();
@@ -933,23 +933,23 @@ private:
         if (chain.isVoiceRack (r))
         {
             auto& v = ctx.engine.fxOf (channel).voices[0];
-            m.addSectionHeader ("Studio Voice   (" + juce::String (range.getLength()) + " effects)");
-            m.addItem (v.showFx->isOn() ? "Hide its effects" : "Show its effects", [&v] { v.showFx->toggle(); });
-            m.addItem (v.on->isOn() ? "Switch off" : "Switch on", [&v] { v.on->toggle(); });
+            m.addSectionHeader (TRANS ("Studio Voice   (") + juce::String (range.getLength()) + " effects)");
+            m.addItem (v.showFx->isOn() ? TRANS ("Hide its effects") : TRANS ("Show its effects"), [&v] { v.showFx->toggle(); });
+            m.addItem (v.on->isOn() ? TRANS ("Switch off") : TRANS ("Switch on"), [&v] { v.on->toggle(); });
             m.addSeparator();
-            m.addItem ("Copy   (Ctrl+C)", [this] { copySelection(); });
-            m.addItem ("Save as preset...", [this, r] { savePreset (clip::copyRack (ctx.engine, channel, r), "Studio Voice", "Studio Voice with its effects"); });
+            m.addItem (TRANS ("Copy   (Ctrl+C)"), [this] { copySelection(); });
+            m.addItem (TRANS ("Save as preset..."), [this, r] { savePreset (clip::copyRack (ctx.engine, channel, r), TRANS ("Studio Voice"), TRANS ("Studio Voice with its effects")); });
             m.addSeparator();
-            m.addItem ("Split: keep its effects without Studio Voice", [this] { splitVoice(); });
-            m.addItem ("Delete with its effects   (Del)", [this] { deleteSelection(); });
+            m.addItem (TRANS ("Split: keep its effects without Studio Voice"), [this] { splitVoice(); });
+            m.addItem (TRANS ("Delete with its effects   (Del)"), [this] { deleteSelection(); });
             m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
             return;
         }
         m.addSectionHeader (info.name + "   (rack, " + juce::String (range.getLength() + 1) + " effects)");
         m.addItem ("Rename...", [this, r] { renameRack (r); });
-        m.addItem (on != nullptr && on->isOn() ? "Switch off (all its effects)" : "Switch on", [on] { if (on != nullptr) on->toggle(); });
-        m.addItem (info.folded ? "Unfold (show its effects)" : "Fold (only the header)", [this, r] { chain.racks[(size_t) r].folded = ! chain.racks[(size_t) r].folded; changedRack(); });
-        m.addItem (info.showMacros ? "Hide the macros" : "Show the macros", [this, r] { chain.racks[(size_t) r].showMacros = ! chain.racks[(size_t) r].showMacros; changedRack(); });
+        m.addItem (on != nullptr && on->isOn() ? TRANS ("Switch off (all its effects)") : TRANS ("Switch on"), [on] { if (on != nullptr) on->toggle(); });
+        m.addItem (info.folded ? TRANS ("Unfold (show its effects)") : TRANS ("Fold (only the header)"), [this, r] { chain.racks[(size_t) r].folded = ! chain.racks[(size_t) r].folded; changedRack(); });
+        m.addItem (info.showMacros ? TRANS ("Hide the macros") : TRANS ("Show the macros"), [this, r] { chain.racks[(size_t) r].showMacros = ! chain.racks[(size_t) r].showMacros; changedRack(); });
         // Plugins can't be right-clicked for their parameters: map them from here.
         juce::PopupMenu plug;
         for (int i = range.getStart(); i <= range.getEnd(); ++i)
@@ -963,28 +963,28 @@ private:
                 juce::PopupMenu macros;
                 for (int mm = 0; mm < kMacros; ++mm)
                     macros.addItem (macroName (r, mm), [this, i, pi, mm] { ctx.engine.linkPluginToMacro (channel, i, pi, mm); rebuild(); });
-                params.addSubMenu (ps[pi]->getName (40).isEmpty() ? "Parameter " + juce::String (pi + 1) : ps[pi]->getName (40), macros);
+                params.addSubMenu (ps[pi]->getName (40).isEmpty() ? TRANS ("Parameter ") + juce::String (pi + 1) : ps[pi]->getName (40), macros);
             }
             plug.addSubMenu (s->instance->getName(), params, ps.size() > 0);
         }
-        if (plug.getNumItems() > 0) m.addSubMenu ("Map a plugin parameter to a macro", plug);
+        if (plug.getNumItems() > 0) m.addSubMenu (TRANS ("Map a plugin parameter to a macro"), plug);
         m.addSeparator();
-        m.addItem ("Copy rack   (Ctrl+C)", [this] { copySelection(); });
-        m.addItem ("Duplicate rack   (Ctrl+D)", [this] { duplicateSelection(); });
-        m.addItem ("Save rack as preset...", [this, r]
+        m.addItem (TRANS ("Copy rack   (Ctrl+C)"), [this] { copySelection(); });
+        m.addItem (TRANS ("Duplicate rack   (Ctrl+D)"), [this] { duplicateSelection(); });
+        m.addItem (TRANS ("Save rack as preset..."), [this, r]
         {
-            savePreset (clip::copyRack (ctx.engine, channel, r), chain.racks[(size_t) r].name, "the rack");
+            savePreset (clip::copyRack (ctx.engine, channel, r), chain.racks[(size_t) r].name, TRANS ("the rack"));
         });
         m.addSeparator();
-        m.addItem ("Ungroup (keep its effects)   (Ctrl+Shift+G)", [this, r] { later ([r] (FxRack& f) { f.chain.ungroup (r); }); });
-        m.addItem ("Delete rack with its effects   (Del)", [this] { deleteSelection(); });
+        m.addItem (TRANS ("Ungroup (keep its effects)   (Ctrl+Shift+G)"), [this, r] { later ([r] (FxRack& f) { f.chain.ungroup (r); }); });
+        m.addItem (TRANS ("Delete rack with its effects   (Del)"), [this] { deleteSelection(); });
         m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
     }
 
     juce::String macroName (int r, int m) const
     {
         const auto& n = chain.racks[(size_t) r].macroNames[(size_t) m];
-        return n.isNotEmpty() ? n : "Macro " + juce::String (m + 1);
+        return n.isNotEmpty() ? n : TRANS ("Macro ") + juce::String (m + 1);
     }
 
     /** Right-click on a macro knob: what it turns (each with its range), rename. */
@@ -1022,12 +1022,12 @@ private:
                     ctx.engine.updateRackMacros (true);
                 };
                 juce::PopupMenu sub;
-                sub.addItem ("Set 0 % to its current value", [edit, current] { const float v = current(); edit ([v] (MacroLink& x) { x.lo = v; }); });
-                sub.addItem ("Set 100 % to its current value", [edit, current] { const float v = current(); edit ([v] (MacroLink& x) { x.hi = v; }); });
-                sub.addItem ("Full range", [edit] { edit ([] (MacroLink& x) { x.lo = 0.0f; x.hi = 1.0f; }); });
-                sub.addItem ("Invert", [edit] { edit ([] (MacroLink& x) { std::swap (x.lo, x.hi); }); });
+                sub.addItem (TRANS ("Set 0 % to its current value"), [edit, current] { const float v = current(); edit ([v] (MacroLink& x) { x.lo = v; }); });
+                sub.addItem (TRANS ("Set 100 % to its current value"), [edit, current] { const float v = current(); edit ([v] (MacroLink& x) { x.hi = v; }); });
+                sub.addItem (TRANS ("Full range"), [edit] { edit ([] (MacroLink& x) { x.lo = 0.0f; x.hi = 1.0f; }); });
+                sub.addItem (TRANS ("Invert"), [edit] { edit ([] (MacroLink& x) { std::swap (x.lo, x.hi); }); });
                 sub.addSeparator();
-                sub.addItem ("Remove", [this, i, key = l.key]
+                sub.addItem (TRANS ("Remove"), [this, i, key = l.key]
                 {
                     if (auto* slot = chain.getSlot (i))
                         slot->links.erase (std::remove_if (slot->links.begin(), slot->links.end(), [&] (const MacroLink& x) { return x.key == key; }), slot->links.end());
@@ -1038,19 +1038,19 @@ private:
                                    + juce::String (juce::roundToInt (l.hi * 100.0f)) + " %)", sub);
             }
         }
-        if (count == 0) pm.addItem ("(nothing yet: right-click a knob of an effect in the rack > Map to macro)", false, false, nullptr);
+        if (count == 0) pm.addItem (TRANS ("(nothing yet: right-click a knob of an effect in the rack > Map to macro)"), false, false, nullptr);
         pm.addSeparator();
-        pm.addItem ("Rename macro...", [this, r, m]
+        pm.addItem (TRANS ("Rename macro..."), [this, r, m]
         {
             juce::Component::SafePointer<FxRack> safe (this);
-            dialog::askText (this, "Rename macro", {}, macroName (r, m), "Rename", [safe, r, m] (juce::String name)
+            dialog::askText (this, TRANS ("Rename macro"), {}, macroName (r, m), TRANS ("Rename"), [safe, r, m] (juce::String name)
             {
                 if (safe == nullptr) return;
                 safe->chain.racks[(size_t) r].macroNames[(size_t) m] = name.trim();
                 safe->changedRack();
             });
         });
-        pm.addItem ("Remove all it turns", count > 0, false, [this, r, m]
+        pm.addItem (TRANS ("Remove all it turns"), count > 0, false, [this, r, m]
         {
             for (int i = 0; i < chain.size(); ++i)
                 if (auto* slot = chain.getSlot (i); slot->rack == r)
@@ -1073,18 +1073,18 @@ private:
         if (clipXml == nullptr) return;
         std::shared_ptr<juce::XmlElement> x (clipXml.release());
         juce::Component::SafePointer<FxRack> safe (this);
-        dialog::askText (this, "Save " + what + " as preset", "The preset appears in the add menu and in the effect browser.",
-                         suggested, "Save", [safe, x] (juce::String name)
+        dialog::askText (this, TRANS ("Save ") + what + TRANS (" as preset"), TRANS ("The preset appears in the add menu and in the effect browser."),
+                         suggested, TRANS ("Save"), [safe, x] (juce::String name)
         {
             auto write = [safe, x, name]
             {
                 juce::String err;
                 if (! presets::save (*x, name, err) && safe != nullptr)
-                    dialog::message (safe.getComponent(), dialog::Kind::warning, "Preset not saved", err);
+                    dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Preset not saved"), err);
             };
             if (presets::fileFor (*x, name).existsAsFile())
-                dialog::confirm (safe.getComponent(), dialog::Kind::question, "Replace the preset \"" + name + "\"?",
-                                 "A preset with this name already exists.", "Replace", write);
+                dialog::confirm (safe.getComponent(), dialog::Kind::question, TRANS ("Replace the preset \"") + name + "\"?",
+                                 TRANS ("A preset with this name already exists."), TRANS ("Replace"), write);
             else
                 write();
         });
@@ -1122,7 +1122,7 @@ private:
         auto* s = chain.getSlot (i);
         if (s == nullptr) return {};
         if (s->isPlugin()) return s->instance->getName();
-        return fxName (s->builtin) + (s->fxInstance > 0 ? " " + juce::String (s->fxInstance + 1) : juce::String());
+        return TRANS (fxName (s->builtin)) + (s->fxInstance > 0 ? " " + juce::String (s->fxInstance + 1) : juce::String());
     }
 
     void rebuild()
@@ -1280,7 +1280,7 @@ private:
     void voiceHeadControls (Section& s, int r)
     {
         s.onMenu = [this, r] { showRackMenu (r); };
-        s.remove.setTooltip ("Remove Studio Voice with its effects (Ctrl+Z brings it back)");
+        s.remove.setTooltip (TRANS ("Remove Studio Voice with its effects (Ctrl+Z brings it back)"));
         s.remove.onClick = [this, r]
         {
             later ([r] (FxRack& f)
@@ -1300,7 +1300,7 @@ private:
         later ([safe] (FxRack& f)
         {
             const auto err = f.ctx.engine.convertVoice (f.channel, 0);
-            if (err.isNotEmpty()) dialog::message (&f, dialog::Kind::info, "Studio Voice not split", err);
+            if (err.isNotEmpty()) dialog::message (&f, dialog::Kind::info, TRANS ("Studio Voice not split"), err);
         });
     }
 
@@ -1479,7 +1479,7 @@ private:
             {
                 if (safe == nullptr) return;
                 if (auto x = presets::load (p)) safe->insertClip (*x, index, rack);
-                else dialog::message (safe.getComponent(), dialog::Kind::warning, "Preset not found", "The preset file is gone or cannot be read.");
+                else dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Preset not found"), TRANS ("The preset file is gone or cannot be read."));
             };
         };
         const auto rs = presets::racks();
@@ -1487,22 +1487,22 @@ private:
         {
             juce::PopupMenu sub;
             for (auto& p : rs) sub.addItem (p.name + "   (" + juce::String (p.blocks) + ")", insertPreset (p));
-            m.addSubMenu ("Rack presets", sub);
+            m.addSubMenu (TRANS ("Rack presets"), sub);
         }
         if (const auto cs = presets::chains(); ! cs.empty())
         {
             juce::PopupMenu sub;
             for (auto& p : cs) sub.addItem (p.name + "   (" + juce::String (p.blocks) + ")", insertPreset (p));
-            m.addSubMenu ("Chain presets", sub);
+            m.addSubMenu (TRANS ("Chain presets"), sub);
         }
         if (m.getNumItems() > 0) m.addSeparator();
-        m.addSectionHeader ("Built-in effects");
+        m.addSectionHeader (TRANS ("Built-in effects"));
         for (auto f : ctx.engine.typicalFx (channel))   // the effects made for this kind of channel (the browser has all)
         {
             int used = 0;
             for (int k = 0; k < Engine::maxInstances (f); ++k) used += chain.hasBuiltin (f, k) ? 1 : 0;
             const bool full = used >= Engine::maxInstances (f);
-            const auto label = fxName (f) + (f == Fx::stems ? "  (beta)" : "") + (full ? "   (" + juce::String (used) + " in the chain, the most possible)" : juce::String());
+            const auto label = TRANS (fxName (f)) + (f == Fx::stems ? "  (beta)" : "") + (full ? "   (" + juce::String (used) + TRANS (" in the chain, the most possible)") : juce::String());
             auto add = [safe, f, index, rack]
             {
                 if (safe == nullptr) return;
@@ -1523,7 +1523,7 @@ private:
                 continue;
             }
             juce::PopupMenu sub;
-            sub.addSectionHeader ("Presets");
+            sub.addSectionHeader (TRANS ("Presets"));
             for (auto& p : ps) sub.addItem (p.name, insertPreset (p));
             addClickableSubMenu (m, label, std::move (sub), add);
         }
@@ -1543,7 +1543,7 @@ private:
                 auto inst = eng.pluginHost.create (d, eng.getSampleRate(), eng.getBlockSize(), err);
                 if (inst == nullptr)
                 {
-                    dialog::message (safe.getComponent(), dialog::Kind::warning, "Plugin could not be loaded", d.name + "\n" + err);
+                    dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Plugin could not be loaded"), d.name + "\n" + err);
                     return;
                 }
                 const int at = index < 0 ? safe->chain.size() : index;
@@ -1556,7 +1556,7 @@ private:
                 if (juce::isPositiveAndBelow (at, (int) safe->units.size()))
                     if (auto* card = dynamic_cast<PluginCard*> (safe->units[(size_t) at].comp.get())) card->openEditor();
             };
-            auto& vendorMenu = (d.isInstrument ? instruments : byVendor)[d.manufacturerName.isEmpty() ? juce::String ("Unknown") : d.manufacturerName];
+            auto& vendorMenu = (d.isInstrument ? instruments : byVendor)[d.manufacturerName.isEmpty() ? juce::String (TRANS ("Unknown")) : d.manufacturerName];
             const auto ps = presets::forPlugin (d);
             if (ps.empty())
             {
@@ -1564,22 +1564,22 @@ private:
                 continue;
             }
             juce::PopupMenu sub;
-            sub.addSectionHeader ("Presets");
+            sub.addSectionHeader (TRANS ("Presets"));
             for (auto& p : ps) sub.addItem (p.name, insertPreset (p));
             addClickableSubMenu (vendorMenu, d.name, std::move (sub), create);
         }
         if (! instruments.empty())
         {
-            m.addSectionHeader ("Instruments (played by MIDI)");
+            m.addSectionHeader (TRANS ("Instruments (played by MIDI)"));
             for (auto& [vendor, sub] : instruments)
                 m.addSubMenu (vendor, sub);
         }
-        m.addSectionHeader ("VST3 plugins");
+        m.addSectionHeader (TRANS ("VST3 plugins"));
         for (auto& [vendor, sub] : byVendor)
             m.addSubMenu (vendor, sub);
         if (byVendor.empty())
-            m.addItem ("(no plugins found yet)", false, false, nullptr);
-        m.addItem ("Scan for VST3 plugins...", [safe] { if (safe != nullptr && safe->onScan) safe->onScan(); });
+            m.addItem (TRANS ("(no plugins found yet)"), false, false, nullptr);
+        m.addItem (TRANS ("Scan for VST3 plugins..."), [safe] { if (safe != nullptr && safe->onScan) safe->onScan(); });
         return m;
     }
 
@@ -1606,18 +1606,18 @@ private:
         {
             const auto n = juce::String ((int) sel.size()) + " effects";
             m.addSectionHeader (n + " selected");
-            m.addItem ("Copy " + n + "   (Ctrl+C)", [this] { copySelection(); });
-            m.addItem ("Cut " + n + "   (Ctrl+X)", [this] { copySelection(); deleteSelection(); });
-            m.addItem ("Paste" + (heldBlocks > 0 ? "  " + (heldBlocks > 1 ? juce::String (heldBlocks) + " effects" : heldName) + "  (after them)" : juce::String()),
+            m.addItem (TRANS ("Copy ") + n + "   (Ctrl+C)", [this] { copySelection(); });
+            m.addItem (TRANS ("Cut ") + n + "   (Ctrl+X)", [this] { copySelection(); deleteSelection(); });
+            m.addItem (TRANS ("Paste") + (heldBlocks > 0 ? "  " + (heldBlocks > 1 ? juce::String (heldBlocks) + " effects" : heldName) + TRANS ("  (after them)") : juce::String()),
                        heldBlocks > 0, false, [this] { pasteAfterSelection(); });
-            m.addItem ("Duplicate " + n + "   (Ctrl+D)", [this] { duplicateSelection(); });
-            m.addItem ("Delete " + n + "   (Del)", [this] { deleteSelection(); });
+            m.addItem (TRANS ("Duplicate ") + n + "   (Ctrl+D)", [this] { duplicateSelection(); });
+            m.addItem (TRANS ("Delete ") + n + "   (Del)", [this] { deleteSelection(); });
             m.addSeparator();
-            m.addItem ("Group into a rack   (Ctrl+G)", chain.freeRack() >= 0, false, [this] { groupSelection(); });
+            m.addItem (TRANS ("Group into a rack   (Ctrl+G)"), chain.freeRack() >= 0, false, [this] { groupSelection(); });
             m.addSeparator();
-            m.addItem ("Save " + n + " as chain preset...", [this]
+            m.addItem (TRANS ("Save ") + n + TRANS (" as chain preset..."), [this]
             {
-                savePreset (selectionClip(), channelName() + " effects", "the selected effects");
+                savePreset (selectionClip(), channelName() + " effects", TRANS ("the selected effects"));
             });
             m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
             return;
@@ -1627,35 +1627,35 @@ private:
         const bool isOn = slot->isPlugin() ? ! slot->bypassed.load() : (e.fxOnParam (channel, slot->builtin, slot->fxInstance) != nullptr
                                                                          && e.fxOnParam (channel, slot->builtin, slot->fxInstance)->isOn());
         m.addSectionHeader (blockName (i));
-        m.addItem ("Copy   (Ctrl+C)", [this, i] { if (auto x = clip::copyBlock (ctx.engine, channel, i)) clip::toClipboard (*x); });
-        m.addItem ("Cut   (Ctrl+X)", [this, i]
+        m.addItem (TRANS ("Copy   (Ctrl+C)"), [this, i] { if (auto x = clip::copyBlock (ctx.engine, channel, i)) clip::toClipboard (*x); });
+        m.addItem (TRANS ("Cut   (Ctrl+X)"), [this, i]
         {
             if (auto x = clip::copyBlock (ctx.engine, channel, i)) clip::toClipboard (*x);
             later ([i] (FxRack& r) { r.removeBlocks ({ i }); });
         });
-        m.addItem ("Paste" + (heldBlocks > 0 ? "  " + (heldBlocks > 1 ? juce::String (heldBlocks) + " effects" : heldName) + "  (after this)" : juce::String()),
+        m.addItem (TRANS ("Paste") + (heldBlocks > 0 ? "  " + (heldBlocks > 1 ? juce::String (heldBlocks) + " effects" : heldName) + TRANS ("  (after this)") : juce::String()),
                    heldBlocks > 0 && (clip::whatOf (held.get()) != clip::What::fx || clip::canInsertBlock (e, held.get(), channel)), false,
                    [this] { pasteAfterSelection(); });
         if (clip::canPasteSettings (e, held.get(), channel, i))
-            m.addItem ("Paste settings from the copied " + heldName,
+            m.addItem (TRANS ("Paste settings from the copied ") + heldName,
                        [this, i] { later ([i] (FxRack& r) { if (auto x = clip::fromClipboard()) clip::pasteSettings (r.ctx.engine, r.channel, i, *x); }); });
-        m.addItem ("Duplicate   (Ctrl+D)", canDuplicate, false, [this, i] { later ([i] (FxRack& r) { clip::duplicateBlock (r.ctx.engine, r.channel, i); r.selection = { i + 1 }; }); });
-        m.addItem ("Delete   (Del)", [this, i] { later ([i] (FxRack& r) { r.removeBlocks ({ i }); }); });
+        m.addItem (TRANS ("Duplicate   (Ctrl+D)"), canDuplicate, false, [this, i] { later ([i] (FxRack& r) { clip::duplicateBlock (r.ctx.engine, r.channel, i); r.selection = { i + 1 }; }); });
+        m.addItem (TRANS ("Delete   (Del)"), [this, i] { later ([i] (FxRack& r) { r.removeBlocks ({ i }); }); });
         m.addSeparator();
-        m.addItem (isOn ? "Switch off (bypass)" : "Switch on", [this, i, isOn]
+        m.addItem (isOn ? TRANS ("Switch off (bypass)") : TRANS ("Switch on"), [this, i, isOn]
         {
             auto* s = chain.getSlot (i);
             if (s == nullptr) return;
             if (s->isPlugin()) { s->bypassed = isOn; rebuild(); }
             else if (auto* on = ctx.engine.fxOnParam (channel, s->builtin, s->fxInstance)) on->set (isOn ? 0.0f : 1.0f);
         });
-        m.addSubMenu ("Insert after this", addMenu (i + 1, i + 1 <= chain.rackRange (slot->rack).getEnd() || slot->rack < 0 ? -1 : slot->rack));
+        m.addSubMenu (TRANS ("Insert after this"), addMenu (i + 1, i + 1 <= chain.rackRange (slot->rack).getEnd() || slot->rack < 0 ? -1 : slot->rack));
         if (slot->rack < 0)
-            m.addItem ("Group into a rack   (Ctrl+G)", chain.freeRack() >= 0, false, [this] { groupSelection(); });
+            m.addItem (TRANS ("Group into a rack   (Ctrl+G)"), chain.freeRack() >= 0, false, [this] { groupSelection(); });
         else
         {
             const int r = slot->rack;
-            m.addItem ("Take out of the rack \"" + chain.racks[(size_t) r].name + "\"", [this, i, r]
+            m.addItem (TRANS ("Take out of the rack \"") + chain.racks[(size_t) r].name + "\"", [this, i, r]
             {
                 later ([i, r] (FxRack& f)
                 {
@@ -1669,17 +1669,17 @@ private:
             });
         }
         if (! slot->isPlugin() && slot->builtin == Fx::voice)
-            m.addItem ("Split into effects (to fine-tune)", [this, k = slot->fxInstance]
+            m.addItem (TRANS ("Split into effects (to fine-tune)"), [this, k = slot->fxInstance]
             {
                 later ([k] (FxRack& r)
                 {
                     const auto err = r.ctx.engine.convertVoice (r.channel, k);
-                    if (err.isNotEmpty()) dialog::message (&r, dialog::Kind::info, "Studio Voice not split", err);
+                    if (err.isNotEmpty()) dialog::message (&r, dialog::Kind::info, TRANS ("Studio Voice not split"), err);
                 });
             });
         m.addSeparator();
         const auto name = blockName (i);
-        m.addItem ("Save as preset...", [this, i, name]
+        m.addItem (TRANS ("Save as preset..."), [this, i, name]
         {
             const auto* s = chain.getSlot (i);
             savePreset (clip::copyBlock (ctx.engine, channel, i), s != nullptr && s->isPlugin() ? name + " " + channelName() : channelName() + " " + name, name);
@@ -1694,7 +1694,7 @@ private:
                     if (auto x = presets::load (p)) clip::pasteSettings (r.ctx.engine, r.channel, i, *x);
                 });
             });
-        m.addSubMenu ("Load preset", load, ! ps.empty());
+        m.addSubMenu (TRANS ("Load preset"), load, ! ps.empty());
         m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
     }
 
@@ -1706,25 +1706,25 @@ private:
         const auto w = clip::whatOf (held.get());
         juce::ignoreUnused (e);
         juce::PopupMenu m;
-        m.addSectionHeader ("Effect chain of " + channelCode (channel));
-        m.addItem ("Copy effect chain", chain.size() > 0, false, [this] { clip::toClipboard (*clip::copyChain (ctx.engine, channel)); });
-        m.addItem (w == clip::What::channel ? "Paste effect chain (from the copied channel)" : "Paste effect chain (replaces this one)",
+        m.addSectionHeader (TRANS ("Effect chain of ") + channelCode (channel));
+        m.addItem (TRANS ("Copy effect chain"), chain.size() > 0, false, [this] { clip::toClipboard (*clip::copyChain (ctx.engine, channel)); });
+        m.addItem (w == clip::What::channel ? TRANS ("Paste effect chain (from the copied channel)") : TRANS ("Paste effect chain (replaces this one)"),
                    w == clip::What::chain || w == clip::What::channel, false,
                    [this] { later ([] (FxRack& r) { if (auto x = clip::fromClipboard()) clip::pasteChain (r.ctx.engine, r.channel, *x); }); });
         if (clip::numBlocks (held.get()) > 0)
-            m.addItem ("Paste  " + (w == clip::What::fx ? clip::describe (held.get()) : juce::String (clip::numBlocks (held.get())) + " effects") + "  (at the end)",
+            m.addItem (TRANS ("Paste  ") + (w == clip::What::fx ? clip::describe (held.get()) : juce::String (clip::numBlocks (held.get())) + " effects") + TRANS ("  (at the end)"),
                        w != clip::What::fx || clip::canInsertBlock (ctx.engine, held.get(), channel), false,
                        [this] { if (auto x = clip::fromClipboard()) insertClip (*x, -1); });
         m.addSeparator();
-        m.addSubMenu ("Add effect", addMenu (-1));
-        m.addItem ("Select all effects   (Ctrl+A)", chain.size() > 0, false, [this]
+        m.addSubMenu (TRANS ("Add effect"), addMenu (-1));
+        m.addItem (TRANS ("Select all effects   (Ctrl+A)"), chain.size() > 0, false, [this]
         {
             selection.clear();
             for (int i = 0; i < chain.size(); ++i) selection.push_back (i);
             showSelection();
             grabKeyboardFocus();
         });
-        m.addItem ("Delete all effects", chain.size() > 0, false, [this]
+        m.addItem (TRANS ("Delete all effects"), chain.size() > 0, false, [this]
         {
             later ([] (FxRack& r)
             {
@@ -1734,9 +1734,9 @@ private:
             });
         });
         m.addSeparator();
-        m.addItem ("Save chain as preset...", chain.size() > 0, false, [this]
+        m.addItem (TRANS ("Save chain as preset..."), chain.size() > 0, false, [this]
         {
-            savePreset (clip::copyChain (ctx.engine, channel), channelName() + " chain", "the effect chain");
+            savePreset (clip::copyChain (ctx.engine, channel), channelName() + " chain", TRANS ("the effect chain"));
         });
         juce::PopupMenu load;
         for (auto& p : presets::chains())
@@ -1744,9 +1744,9 @@ private:
             {
                 later ([p] (FxRack& r) { if (auto x = presets::load (p)) clip::pasteChain (r.ctx.engine, r.channel, *x); });
             });
-        m.addSubMenu ("Replace with chain preset", load, load.getNumItems() > 0);
-        m.addItem ("Export effect chain...", chain.size() > 0, false, [this] { exportChain(); });
-        m.addItem ("Import effect chain...", [this] { importChain(); });
+        m.addSubMenu (TRANS ("Replace with chain preset"), load, load.getNumItems() > 0);
+        m.addItem (TRANS ("Export effect chain..."), chain.size() > 0, false, [this] { exportChain(); });
+        m.addItem (TRANS ("Import effect chain..."), [this] { importChain(); });
         m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
     }
 
@@ -1757,7 +1757,7 @@ private:
         x->setAttribute ("preset", channelName() + " chain");
         std::shared_ptr<juce::XmlElement> xml (x.release());
         juce::Component::SafePointer<FxRack> safe (this);
-        chooser = std::make_unique<juce::FileChooser> ("Export effect chain",
+        chooser = std::make_unique<juce::FileChooser> (TRANS ("Export effect chain"),
             juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile (juce::File::createLegalFileName (channelName() + " chain") + presets::kExtension),
             juce::String ("*") + presets::kExtension);
         chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting, [safe, xml] (const juce::FileChooser& fc)
@@ -1765,7 +1765,7 @@ private:
             const auto f = fc.getResult();
             if (f == juce::File() || safe == nullptr) return;
             if (! xml->writeTo (f.withFileExtension (presets::kExtension)))
-                dialog::message (safe.getComponent(), dialog::Kind::warning, "Export failed", "Could not write " + f.getFullPathName());
+                dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Export failed"), TRANS ("Could not write ") + f.getFullPathName());
         });
     }
 
@@ -1814,7 +1814,7 @@ private:
     Row row;
     std::vector<Unit> units;
     PlusButton plus;
-    Chip addChip { "+  Add effect", theme::text };
+    Chip addChip { TRANS ("+  Add effect"), theme::text };
     InfoButton emptyInfo;
     int dragIndex = -1, dropIndex = -1, grabX = 0;   // unit being dragged, place it would land at
     std::vector<int> dragUnits;                       // units moving with it (a rack: all of it)
@@ -1838,16 +1838,16 @@ PluginCard::PluginCard (UiContext& c, PluginChain& chain, PluginSlot& s, juce::C
     : section (s.instance->getName(), a), slot (s), accent (a)
 {
     addAndMakeVisible (section);
-    section.tag = s.description.isInstrument || s.instance->getTotalNumInputChannels() == 0 ? "INSTRUMENT" : "VST3";
+    section.tag = s.description.isInstrument || s.instance->getTotalNumInputChannels() == 0 ? TRANS ("INSTRUMENT") : "VST3";
     section.enableGear ([this] { openEditor(); });
-    section.gear.setTooltip ("Open the plugin's window (or double-click the block)");
+    section.gear.setTooltip (TRANS ("Open the plugin's window (or double-click the block)"));
     bool fresh = false;
     if (auto* p = chain.switchFor (s, &fresh))
     {
         // A switch that just came to this plugin may still carry the MIDI / key of a plugin removed before.
         if (fresh) { c.midi.removeMappingsFor (p); c.hotkeys.remove (p); }
-        onToggle = std::make_unique<Toggle> (c, *p, "ON", a);
-        onToggle->setTooltip ("Switch the plugin on / off (bypass). Right-click: MIDI Learn, keyboard shortcut");
+        onToggle = std::make_unique<Toggle> (c, *p, TRANS ("ON"), a);
+        onToggle->setTooltip (TRANS ("Switch the plugin on / off (bypass). Right-click: MIDI Learn, keyboard shortcut"));
         section.addAndMakeVisible (*onToggle);
     }
     else
@@ -1855,18 +1855,18 @@ PluginCard::PluginCard (UiContext& c, PluginChain& chain, PluginSlot& s, juce::C
         bypass.colour = a;
         bypass.isOn = [this] { return ! slot.bypassed.load(); };
         bypass.onClick = [this] { slot.bypassed = ! slot.bypassed.load(); refresh(); };
-        bypass.setTooltip ("Switch the plugin on / off (bypass)");
+        bypass.setTooltip (TRANS ("Switch the plugin on / off (bypass)"));
         section.addAndMakeVisible (bypass);
     }
     section.addAndMakeVisible (plate);
-    plate.setTooltip ("Click: open the plugin's window. Drag: move it in the chain. Right-click: copy, cut, paste, duplicate, delete.");
+    plate.setTooltip (TRANS ("Click: open the plugin's window. Drag: move it in the chain. Right-click: copy, cut, paste, duplicate, delete."));
     refresh();
 }
 
 void PluginCard::refresh()
 {
     auto& p = *slot.instance;
-    plate.vendor = slot.description.manufacturerName.isNotEmpty() ? slot.description.manufacturerName : juce::String ("Unknown maker");
+    plate.vendor = slot.description.manufacturerName.isNotEmpty() ? slot.description.manufacturerName : juce::String (TRANS ("Unknown maker"));
     const double lat = p.getSampleRate() > 0 ? 1000.0 * p.getLatencySamples() / p.getSampleRate() : 0.0;
     plate.facts = pluginFacts (p.getTotalNumInputChannels(), p.getTotalNumOutputChannels(), p.acceptsMidi(), lat);
     bypass.repaint();
@@ -1923,7 +1923,7 @@ void drawPluginPlate (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour 
     g.setColour (hover ? c : theme::textFaint);
     g.setFont (theme::font (10.5f, true));
     const float s = 4.0f;
-    const float labelW = juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), "OPEN PLUGIN");
+    const float labelW = juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), TRANS ("OPEN PLUGIN"));
     const float x0 = foot.getCentreX() - (2.0f * s + 8.0f + labelW) * 0.5f;
     const auto ic = juce::Point<float> (x0 + s, foot.getCentreY());
     juce::Path p;
@@ -1931,7 +1931,7 @@ void drawPluginPlate (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour 
     p.startNewSubPath (ic.x + s - 3.0f, ic.y - s); p.lineTo (ic.x + s, ic.y - s); p.lineTo (ic.x + s, ic.y - s + 3.0f);
     p.startNewSubPath (ic.x - s, ic.y + s - 3.0f); p.lineTo (ic.x - s, ic.y + s); p.lineTo (ic.x - s + 3.0f, ic.y + s);
     g.strokePath (p, juce::PathStrokeType (1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-    g.drawText ("OPEN PLUGIN", juce::Rectangle<float> (x0 + 2.0f * s + 8.0f, foot.getY(), labelW + 4.0f, foot.getHeight()), juce::Justification::centredLeft);
+    g.drawText (TRANS ("OPEN PLUGIN"), juce::Rectangle<float> (x0 + 2.0f * s + 8.0f, foot.getY(), labelW + 4.0f, foot.getHeight()), juce::Justification::centredLeft);
 }
 
 /** "stereo  ·  MIDI  ·  3.2 ms latency" */
@@ -1940,9 +1940,9 @@ juce::String pluginFacts (int ins, int outs, bool midi, double latencyMs)
     juce::StringArray f;
     if (ins == 0) f.add (juce::String (outs) + " out");
     else f.add (ins == outs ? (ins == 1 ? juce::String ("mono") : ins == 2 ? juce::String ("stereo") : juce::String (ins) + " ch")
-                            : juce::String (ins) + " in / " + juce::String (outs) + " out");
-    if (midi) f.add ("MIDI");
-    if (latencyMs > 0.05) f.add (juce::String (latencyMs, 1) + " ms latency");
+                            : juce::String (ins) + TRANS (" in / ") + juce::String (outs) + " out");
+    if (midi) f.add (TRANS ("MIDI"));
+    if (latencyMs > 0.05) f.add (juce::String (latencyMs, 1) + TRANS (" ms latency"));
     return f.joinIntoString (juce::String (juce::CharPointer_UTF8 ("  \xc2\xb7  ")));   // middle dot
 }
 
@@ -2004,12 +2004,12 @@ void addRackParamMenu (UiContext& ctx, Param& p, juce::PopupMenu& m)
         for (int mm = 0; mm < kMacros; ++mm)
         {
             const auto& n = chain.racks[(size_t) r].macroNames[(size_t) mm];
-            sub.addItem (n.isNotEmpty() ? n : "Macro " + juce::String (mm + 1), true, linked == mm, [&e, ch, pp = &p, mm] { e.linkToMacro (ch, *pp, mm); });
+            sub.addItem (n.isNotEmpty() ? n : TRANS ("Macro ") + juce::String (mm + 1), true, linked == mm, [&e, ch, pp = &p, mm] { e.linkToMacro (ch, *pp, mm); });
         }
         m.addSeparator();
-        m.addSubMenu ("Map to macro of \"" + chain.racks[(size_t) r].name + "\"", sub);
+        m.addSubMenu (TRANS ("Map to macro of \"") + chain.racks[(size_t) r].name + "\"", sub);
         if (linked >= 0)
-            m.addItem ("Remove from macro " + juce::String (linked + 1), [&e, ch, i, key]
+            m.addItem (TRANS ("Remove from macro ") + juce::String (linked + 1), [&e, ch, i, key]
             {
                 if (auto* slot = e.chainFor (ch).getSlot (i))
                     slot->links.erase (std::remove_if (slot->links.begin(), slot->links.end(), [&] (const MacroLink& x) { return x.key == key; }), slot->links.end());
@@ -2054,7 +2054,7 @@ juce::Image renderFxBlock (UiContext& ctx, const juce::var& d, float pixelScale,
         const auto& chain = ctx.engine.chainFor (ch);
         int k = 0;
         for (int i = 0; i < Engine::maxInstances (f); ++i) if (! chain.hasBuiltin (f, i)) { k = i; break; }
-        const auto title = kind == "preset" ? d.getProperty ("name", {}).toString() : fxName (f);
+        const auto title = kind == "preset" ? d.getProperty ("name", {}).toString() : TRANS (fxName (f));
         if (auto made = makeBuiltinUnit (ctx, ch, f, k, colour, title))
         {
             made->section->enableChainControls ([] {});
@@ -2108,19 +2108,19 @@ juce::Image renderFxBlock (UiContext& ctx, const juce::var& d, float pixelScale,
             juce::Colour accent;
             juce::String vendor, facts;
         } block (d.getProperty ("name", {}).toString(), colour);
-        block.section.tag = pd.isInstrument || pd.numInputChannels == 0 ? "INSTRUMENT" : "VST3";
+        block.section.tag = pd.isInstrument || pd.numInputChannels == 0 ? TRANS ("INSTRUMENT") : "VST3";
         block.section.enableGear ([] {});
         block.section.enableChainControls ([] {});
-        block.vendor = pd.manufacturerName.isNotEmpty() ? pd.manufacturerName : juce::String ("Unknown maker");
+        block.vendor = pd.manufacturerName.isNotEmpty() ? pd.manufacturerName : juce::String (TRANS ("Unknown maker"));
         block.facts = pluginFacts (pd.numInputChannels, pd.numOutputChannels, false, 0.0);
         return snapshot (block, juce::jlimit (200, 260, block.section.minimumWidth()));
     }
     card.accent = colour;
     card.name = d.getProperty ("name", {}).toString();
     if (kind == "plugin") { card.tag = "VST3"; }
-    else if ((bool) d.getProperty ("rack", false)) { card.tag = "EFFECT RACK"; card.sub = "preset"; card.accent = theme::fx; }
-    else if ((bool) d.getProperty ("chain", false)) { card.tag = "EFFECT CHAIN"; card.sub = "preset"; card.accent = theme::fx; }
-    else { card.tag = "VST3 PRESET"; }
+    else if ((bool) d.getProperty ("rack", false)) { card.tag = TRANS ("EFFECT RACK"); card.sub = "preset"; card.accent = theme::fx; }
+    else if ((bool) d.getProperty ("chain", false)) { card.tag = TRANS ("EFFECT CHAIN"); card.sub = "preset"; card.accent = theme::fx; }
+    else { card.tag = TRANS ("VST3 PRESET"); }
     return snapshot (card, 190);
 }
 } // namespace hydra

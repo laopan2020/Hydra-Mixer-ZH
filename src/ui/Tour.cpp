@@ -114,7 +114,7 @@ bool paintMoreArt (juce::Graphics& g, juce::Rectangle<float> a, int art, float t
             const float x = a.getX() + 12.0f + (float) i * ((a.getWidth() - 24.0f) / 4.0f);
             const float w = (a.getWidth() - 24.0f) / 4.0f - 10.0f;
             const juce::Rectangle<float> p (x, a.getY() + 8.0f, w, 24.0f);
-            pill (g, p, theme::accentIn, src[i].name, 1.0f, src[i].icon);
+            pill (g, p, theme::accentIn, TRANS (src[i].name), 1.0f, src[i].icon);
             const juce::Rectangle<float> s (p.getCentreX() - 14.0f, a.getY() + 52.0f, 28.0f, a.getHeight() - 58.0f);
             juce::Path line;
             line.startNewSubPath (p.getCentreX(), p.getBottom() + 2.0f);
@@ -143,7 +143,7 @@ bool paintMoreArt (juce::Graphics& g, juce::Rectangle<float> a, int art, float t
             g.fillRoundedRectangle (col, 6.0f);
             g.setColour (active ? theme::accentIn : theme::textFaint);
             g.setFont (theme::font (11.0f, true));
-            g.drawText (juce::String (c + 1) + "  " + titles[c], col.withHeight (16.0f).translated (6.0f, 2.0f), juce::Justification::centredLeft);
+            g.drawText (juce::String (c + 1) + "  " + TRANS (titles[c]), col.withHeight (16.0f).translated (6.0f, 2.0f), juce::Justification::centredLeft);
             for (int r = 0; r < 3; ++r)
             {
                 const auto row = juce::Rectangle<float> (col.getX() + 4.0f, col.getY() + 22.0f + (float) r * 26.0f, col.getWidth() - 8.0f, 22.0f);
@@ -152,7 +152,7 @@ bool paintMoreArt (juce::Graphics& g, juce::Rectangle<float> a, int art, float t
                 g.fillRoundedRectangle (row, 5.0f);
                 g.setColour (chosen ? theme::text : theme::textDim);
                 g.setFont (theme::font (11.5f, chosen));
-                g.drawText (rows[c][r], row.withTrimmedLeft (8.0f), juce::Justification::centredLeft, true);
+                g.drawText (TRANS (rows[c][r]), row.withTrimmedLeft (8.0f), juce::Justification::centredLeft, true);
             }
             if (c < 2)
             {
@@ -208,14 +208,14 @@ bool paintMoreArt (juce::Graphics& g, juce::Rectangle<float> a, int art, float t
                 g.drawRoundedRectangle (mid.x - 9.0f, mid.y - 5.0f, 18.0f, 10.0f, 3.0f, 1.0f);
             }
             flowDots (g, p, col, t + (float) i * 0.25f, 14.0f, 2.0f);
-            pill (g, d, col, dst[i].name, 1.0f, dst[i].icon);
+            pill (g, d, col, TRANS (dst[i].name), 1.0f, dst[i].icon);
             if (! virt) waves (g, { d.getRight() + 4.0f, d.getCentreY() }, col, t + (float) i * 0.3f, 8.0f);
         }
         if (virt)
         {
             g.setColour (theme::textDim);
             g.setFont (theme::font (11.0f));
-            g.drawText ("apps choose it as their microphone", a.withTrimmedTop (a.getHeight() - 16.0f).withTrimmedLeft (80.0f), juce::Justification::centredLeft);
+            g.drawText (TRANS ("apps choose it as their microphone"), a.withTrimmedTop (a.getHeight() - 16.0f).withTrimmedLeft (80.0f), juce::Justification::centredLeft);
         }
         return true;
     }
@@ -226,7 +226,7 @@ bool paintMoreArt (juce::Graphics& g, juce::Rectangle<float> a, int art, float t
         const juce::Rectangle<float> mic (a.getX() + 10.0f, a.getCentreY() - 14.0f, 104.0f, 28.0f);
         const juce::Rectangle<float> btn (a.getCentreX() - 22.0f, a.getCentreY() - 14.0f, 44.0f, 28.0f);
         const juce::Rectangle<float> hp (a.getRight() - 130.0f, a.getCentreY() - 14.0f, 112.0f, 28.0f);
-        pill (g, mic, theme::accentIn, "Your mic", 1.0f, "headset");
+        pill (g, mic, theme::accentIn, TRANS ("Your mic"), 1.0f, "headset");
         juce::Path in, out;
         in.startNewSubPath (mic.getRight() + 4.0f, mic.getCentreY());
         in.lineTo (btn.getX() - 4.0f, btn.getCentreY());
@@ -244,11 +244,11 @@ bool paintMoreArt (juce::Graphics& g, juce::Rectangle<float> a, int art, float t
         g.setColour (on ? theme::text : theme::textDim);
         g.setFont (theme::font (13.0f, true));
         g.drawText ("H1", btn, juce::Justification::centred);
-        pill (g, hp, theme::accentHw, "Headphones", on ? 1.0f : 0.45f, "headphones");
+        pill (g, hp, theme::accentHw, TRANS ("Headphones"), on ? 1.0f : 0.45f, "headphones");
         if (on) waves (g, { hp.getRight() + 4.0f, hp.getCentreY() }, theme::accentHw, t, 10.0f);
         g.setColour (on ? theme::good : theme::textFaint);
         g.setFont (theme::font (11.5f, true));
-        g.drawText (on ? "you hear yourself" : "silent", a.withTrimmedTop (a.getHeight() - 22.0f), juce::Justification::centred);
+        g.drawText (on ? TRANS ("you hear yourself") : "silent", a.withTrimmedTop (a.getHeight() - 22.0f), juce::Justification::centred);
         return true;
     }
     if (art == Art::fader)
@@ -285,13 +285,13 @@ bool paintMoreArt (juce::Graphics& g, juce::Rectangle<float> a, int art, float t
             }
         }
         const float db = pos >= zero - 0.001f ? 0.0f : -40.0f * (zero - pos) / (zero - low) * 0.5f;
-        const juce::String readout = db == 0.0f ? "0.0 dB" : juce::String (db, 1) + " dB";
+        const juce::String readout = db == 0.0f ? TRANS ("0.0 dB") : juce::String (db, 1) + " dB";
         g.setColour (db == 0.0f ? theme::good : theme::text);
         g.setFont (theme::font (20.0f, true));
         g.drawText (readout, juce::Rectangle<float> (track.getRight() + 40.0f, a.getCentreY() - 26.0f, 130.0f, 28.0f), juce::Justification::centredLeft);
         g.setColour (theme::textDim);
         g.setFont (theme::font (12.0f));
-        g.drawText (cycle < 0.6f ? "drag" : "double-click: 0 dB", juce::Rectangle<float> (track.getRight() + 40.0f, a.getCentreY() + 2.0f, 180.0f, 20.0f),
+        g.drawText (cycle < 0.6f ? "drag" : TRANS ("double-click: 0 dB"), juce::Rectangle<float> (track.getRight() + 40.0f, a.getCentreY() + 2.0f, 180.0f, 20.0f),
                     juce::Justification::centredLeft);
         return true;
     }
@@ -313,7 +313,7 @@ bool paintMoreArt (juce::Graphics& g, juce::Rectangle<float> a, int art, float t
             g.fillRoundedRectangle (b, 4.0f);
             g.setColour (lit ? theme::bg : theme::textDim);
             g.setFont (theme::font (10.5f, true));
-            g.drawText (solo ? "SOLO" : "MUTE", b, juce::Justification::centred);
+            g.drawText (solo ? TRANS ("SOLO") : TRANS ("MUTE"), b, juce::Justification::centred);
         }
         return true;
     }
@@ -342,7 +342,7 @@ bool paintMoreArt (juce::Graphics& g, juce::Rectangle<float> a, int art, float t
             theme::drawCard (g, r, theme::panel2, theme::cardLine, blocks[i].c.withAlpha (alpha));
             g.setColour (blocks[i].c);
             g.setFont (theme::font (10.5f, true));
-            g.drawText (blocks[i].name, r.withHeight (18.0f).translated (6.0f, 4.0f), juce::Justification::centredLeft);
+            g.drawText (TRANS (blocks[i].name), r.withHeight (18.0f).translated (6.0f, 4.0f), juce::Justification::centredLeft);
             g.setColour (theme::raised);
             g.fillEllipse (r.getCentreX() - 11.0f, r.getCentreY() - 4.0f, 22.0f, 22.0f);
             g.setColour (blocks[i].c.withAlpha (0.8f));
@@ -393,7 +393,7 @@ bool paintMoreArt (juce::Graphics& g, juce::Rectangle<float> a, int art, float t
         const char* captions[] = { "+ adds an effect or a VST3 plugin", "drag a block to change the order", "the expand symbol opens all settings" };
         g.setColour (theme::text);
         g.setFont (theme::font (12.0f, true));
-        g.drawText (captions[phase], a.withHeight (20.0f).translated (12.0f, 2.0f), juce::Justification::centredLeft);
+        g.drawText (TRANS (captions[phase]), a.withHeight (20.0f).translated (12.0f, 2.0f), juce::Justification::centredLeft);
         return true;
     }
     return false;
@@ -431,7 +431,7 @@ public:
         stepCount = count;
         done = taskDone;
         backBtn.setVisible (index > 0);
-        nextBtn.setText (index == count - 1 ? "Finish" : (s.task.isNotEmpty() && ! taskDone ? "Skip" : "Next"));
+        nextBtn.setText (index == count - 1 ? TRANS ("Finish") : (s.task.isNotEmpty() && ! taskDone ? TRANS ("Skip") : TRANS ("Next")));
         nextBtn.spec.role = (s.task.isNotEmpty() && ! taskDone) ? dialog::Button::Role::normal : dialog::Button::Role::primary;
         layoutContent();
         repaint();
@@ -598,7 +598,7 @@ private:
                     g.drawRoundedRectangle (r.reduced (0.5f), 6.0f, 1.0f);
                     g.setColour (theme::text);
                     g.setFont (theme::font (11.5f, true));
-                    g.drawText (text, r, juce::Justification::centred);
+                    g.drawText (TRANS (text), r, juce::Justification::centred);
                 }
             }
             theme::drawLogo (g, logo);
@@ -607,7 +607,7 @@ private:
         {
             // A1 -> H1, B1 -> V1 (Voicemeeter's names next to Hydra's).
             const struct { const char* from; const char* to; const char* what; juce::Colour c; } rows[] = {
-                { "A1", "H1", "hardware outputs", theme::accentHw }, { "B1", "V1", "virtual outputs", theme::accentVirt } };
+                { "A1", "H1", TRANS ("hardware outputs"), theme::accentHw }, { "B1", "V1", TRANS ("virtual outputs"), theme::accentVirt } };
             for (int i = 0; i < 2; ++i)
             {
                 const float y = a.getY() + 18.0f + (float) i * 44.0f;
@@ -680,7 +680,7 @@ private:
             const float ang = t * 2.0f;
             g.drawLine (c.x, c.y, c.x + 22.0f * std::sin (ang), c.y - 22.0f * std::cos (ang), 2.0f);
             g.setFont (theme::font (11.0f, true));
-            g.drawText ("MASTER", juce::Rectangle<float> (c.x - 40.0f, c.y + 31.0f, 80.0f, 14.0f), juce::Justification::centred);
+            g.drawText (TRANS ("MASTER"), juce::Rectangle<float> (c.x - 40.0f, c.y + 31.0f, 80.0f, 14.0f), juce::Justification::centred);
             const char* devs[] = { "USB headset", "Virtual cable", "Other interface" };
             for (int i = 0; i < 3; ++i)
             {
@@ -695,7 +695,7 @@ private:
                 g.fillRoundedRectangle (d, 6.0f);
                 g.setColour (theme::textDim);
                 g.setFont (theme::font (11.5f));
-                g.drawText (devs[i], d, juce::Justification::centred);
+                g.drawText (TRANS (devs[i]), d, juce::Justification::centred);
             }
         }
     }
@@ -707,7 +707,7 @@ private:
     double phase = 0.0;
     juce::TextLayout title, body, taskLayout;
     juce::Rectangle<int> closeArea;
-    dialog::ActionButton backBtn { { "Back" }, theme::accentIn }, nextBtn { { "Next", dialog::Button::Role::primary }, theme::accentIn };
+    dialog::ActionButton backBtn { { TRANS ("Back") }, theme::accentIn }, nextBtn { { TRANS ("Next"), dialog::Button::Role::primary }, theme::accentIn };
 };
 
 //==============================================================================
@@ -841,56 +841,56 @@ void Tour::buildFull()
         return pickerSeen && ! open;
     };
 
-    steps.push_back ({ "Welcome to Hydra",
-                       "Hydra takes the sound of your sources and mixes it for each output: headphones, speakers, Discord, a stream. "
-                       "Two minutes, mostly you clicking. Esc pauses the tour.", {}, {}, 0, {}, {}, Art::flow });
+    steps.push_back ({ TRANS ("Welcome to Hydra"),
+                       TRANS ("Hydra takes the sound of your sources and mixes it for each output: headphones, speakers, Discord, a stream. ") +
+                       TRANS ("Two minutes, mostly you clicking. Esc pauses the tour."), {}, {}, 0, {}, {}, Art::flow });
 
-    steps.push_back ({ "Inputs",
-                       "Every channel here is one source: your microphone, a game, Spotify, a virtual cable. Add more with +.", {},
+    steps.push_back ({ TRANS ("Inputs"),
+                       TRANS ("Every channel here is one source: your microphone, a game, Spotify, a virtual cable. Add more with +."), {},
                        [this] { return std::vector<juce::Rectangle<int>> { groupRect (0), rectOf ("add.in") }; }, 0, {}, {}, Art::sources });
 
-    steps.push_back ({ "What an input hears",
-                       "The source of a channel is shown at its top. Click it to choose another one.",
-                       "Click the source of " + inName + ".",
+    steps.push_back ({ TRANS ("What an input hears"),
+                       TRANS ("The source of a channel is shown at its top. Click it to choose another one."),
+                       TRANS ("Click the source of ") + inName + ".",
                        [this, si] { return std::vector<juce::Rectangle<int>> { rectOf ("in" + si + ".source") }; }, 1,
                        [this] { if (host.reveal) host.reveal (in); },
                        [this] { return host.windowOpen != nullptr && host.windowOpen ("device"); } });
 
-    steps.push_back ({ "Choosing a source",
-                       "1. the kind of connection: hardware, a Windows device, an app (only its sound), a cable or another Hydra. "
-                       "2. the device. 3. its channels. A click takes it at once, a double-click also closes the window.",
-                       "Pick a source (or keep it) and close the window.",
+    steps.push_back ({ TRANS ("Choosing a source"),
+                       TRANS ("1. the kind of connection: hardware, a Windows device, an app (only its sound), a cable or another Hydra. ") +
+                       TRANS ("2. the device. 3. its channels. A click takes it at once, a double-click also closes the window."),
+                       TRANS ("Pick a source (or keep it) and close the window."),
                        [this, si] { return std::vector<juce::Rectangle<int>> { rectOf ("in" + si + ".source") }; }, 0,
                        [this] { pickerSeen = false; }, pickerClosed, Art::picker });
 
-    steps.push_back ({ "Hardware outputs (H)",
-                       "Your speakers, headphones and audio interfaces. Each H output plays its own mix to one device.", {},
+    steps.push_back ({ TRANS ("Hardware outputs (H)"),
+                       TRANS ("Your speakers, headphones and audio interfaces. Each H output plays its own mix to one device."), {},
                        [this] { return std::vector<juce::Rectangle<int>> { groupRect (1), rectOf ("add.hw") }; }, 0, {}, {}, Art::outputs });
 
-    steps.push_back ({ "Where an output plays",
-                       "The device of an output is shown at its top, like on the inputs.",
-                       "Click the device of " + hwName + ".",
+    steps.push_back ({ TRANS ("Where an output plays"),
+                       TRANS ("The device of an output is shown at its top, like on the inputs."),
+                       TRANS ("Click the device of ") + hwName + ".",
                        [this, sh] { return std::vector<juce::Rectangle<int>> { rectOf ("bus" + sh + ".output") }; }, 1,
                        [this] { if (host.reveal) host.reveal (busSelectIndex (hw)); },
                        [this] { return host.windowOpen != nullptr && host.windowOpen ("device"); } });
 
-    steps.push_back ({ "Choosing an output device",
-                       "The same window: connection, device, channels. Hardware outputs list your interfaces and Windows playback devices; "
-                       "a channel pair like 3 / 4 is e.g. the headphone output of an interface.",
-                       "Pick a device (or keep it) and close the window.",
+    steps.push_back ({ TRANS ("Choosing an output device"),
+                       TRANS ("The same window: connection, device, channels. Hardware outputs list your interfaces and Windows playback devices; ") +
+                       TRANS ("a channel pair like 3 / 4 is e.g. the headphone output of an interface."),
+                       TRANS ("Pick a device (or keep it) and close the window."),
                        [this, sh] { return std::vector<juce::Rectangle<int>> { rectOf ("bus" + sh + ".output") }; }, 0,
                        [this] { pickerSeen = false; }, pickerClosed, Art::pickerOut });
 
     if (virt >= 0)
-        steps.push_back ({ "Virtual outputs (V)",
-                           "Mixes for other apps: Discord, OBS, a recording. Each plays into a virtual cable, and the app picks that cable as its microphone.", {},
+        steps.push_back ({ TRANS ("Virtual outputs (V)"),
+                           TRANS ("Mixes for other apps: Discord, OBS, a recording. Each plays into a virtual cable, and the app picks that cable as its microphone."), {},
                            [this] { return std::vector<juce::Rectangle<int>> { groupRect (2), rectOf ("add.virt") }; }, 0, {}, {}, Art::virtualOut });
 
-    steps.push_back ({ "Routing: hear yourself",
-                       "These buttons send " + inName + " to the outputs. Lit = it plays there. Switch on " + hwLabel
-                           + " and you hear " + inName + " on " + hwName + " (watch the path).",
-                       route->isOn() ? "It is on: click " + hwLabel + " to switch it off, then on again."
-                                     : "Click " + hwLabel + " on " + inName + ".",
+    steps.push_back ({ TRANS ("Routing: hear yourself"),
+                       TRANS ("These buttons send ") + inName + TRANS (" to the outputs. Lit = it plays there. Switch on ") + hwLabel
+                           + TRANS (" and you hear ") + inName + " on " + hwName + TRANS (" (watch the path)."),
+                       route->isOn() ? TRANS ("It is on: click ") + hwLabel + TRANS (" to switch it off, then on again.")
+                                     : TRANS ("Click ") + hwLabel + " on " + inName + ".",
                        [this] { const juce::String r = "in" + juce::String (in) + ".route." + juce::String (hw);
                                 return std::vector<juce::Rectangle<int>> { rectOf (r), rectOf ("bus" + juce::String (hw)) }; }, 1,
                        [this, route] { if (host.reveal) host.reveal (in); routeWas = route->isOn(); sawOff = false; },
@@ -900,23 +900,23 @@ void Tour::buildFull()
                            return route->isOn() && (! routeWas || sawOff);
                        }, Art::hearYourself, 2 });
 
-    steps.push_back ({ "One source, many mixes",
-                       "Switch on as many routes as you like: your mic to your headphones, to Discord and to the recording, "
-                       "each with its own level (SEL on an output).", {},
+    steps.push_back ({ TRANS ("One source, many mixes"),
+                       TRANS ("Switch on as many routes as you like: your mic to your headphones, to Discord and to the recording, ") +
+                       TRANS ("each with its own level (SEL on an output)."), {},
                        [this] { const auto r = rectOf ("in" + juce::String (in));
                                 return std::vector<juce::Rectangle<int>> { r, groupRect (1), groupRect (2) }; }, 1,
                        {}, {}, Art::flow, 1 });
 
-    steps.push_back ({ "Level",
-                       "Drag the fader up or down. The meter beside it shows what comes in. A click on the value lets you type one.",
-                       "Move the fader of " + inName + ".",
+    steps.push_back ({ TRANS ("Level"),
+                       TRANS ("Drag the fader up or down. The meter beside it shows what comes in. A click on the value lets you type one."),
+                       TRANS ("Move the fader of ") + inName + ".",
                        [this, si] { return std::vector<juce::Rectangle<int>> { rectOf ("in" + si + ".fader") }; }, 1,
                        [this, gain] { gainVersion = gain->getVersion(); },
                        [this, gain] { return gain->getVersion() != gainVersion; }, Art::fader });
 
-    steps.push_back ({ "Back to 0 dB",
-                       "A double-click puts any fader or knob back to its default, here 0 dB.",
-                       "Double-click the fader.",
+    steps.push_back ({ TRANS ("Back to 0 dB"),
+                       TRANS ("A double-click puts any fader or knob back to its default, here 0 dB."),
+                       TRANS ("Double-click the fader."),
                        [this, si] { return std::vector<juce::Rectangle<int>> { rectOf ("in" + si + ".fader") }; }, 1,
                        [this, gain] { sawAway = std::abs (gain->get() - gain->defaultValue) > 0.01f; },
                        [this, gain]
@@ -926,88 +926,88 @@ void Tour::buildFull()
                            return atDefault && sawAway;
                        }, Art::fader });
 
-    steps.push_back ({ "Mute and solo",
-                       "MUTE silences the channel, SOLO plays only it (Shift + click: several).", {},
+    steps.push_back ({ TRANS ("Mute and solo"),
+                       TRANS ("MUTE silences the channel, SOLO plays only it (Shift + click: several)."), {},
                        [this, si] { return std::vector<juce::Rectangle<int>> { rectOf ("in" + si + ".mute"), rectOf ("in" + si + ".solo") }; }, 2,
                        {}, {}, Art::muteSolo });
 
-    steps.push_back ({ "Effects of a channel",
-                       "Each channel has its own effects. They show for the selected channel.",
-                       "Click " + inName + " to select it.",
+    steps.push_back ({ TRANS ("Effects of a channel"),
+                       TRANS ("Each channel has its own effects. They show for the selected channel."),
+                       TRANS ("Click ") + inName + TRANS (" to select it."),
                        [this, si] { return std::vector<juce::Rectangle<int>> { rectOf ("in" + si) }; }, 1,
                        [this] { if (host.reveal) host.reveal (in); },
                        [this] { return ctx.selected == in; } });
 
-    steps.push_back ({ "The effect chain",
-                       "The sound runs from left to right through these blocks. Add effects, edit them with their knobs or open "
-                       "all settings, drag them into another order.", {},
+    steps.push_back ({ TRANS ("The effect chain"),
+                       TRANS ("The sound runs from left to right through these blocks. Add effects, edit them with their knobs or open ") +
+                       TRANS ("all settings, drag them into another order."), {},
                        [this] { return std::vector<juce::Rectangle<int>> { rectOf ("inspector") }; }, 1, {}, {}, Art::fxChain });
 
-    steps.push_back ({ "Add an effect",
-                       "+ adds EQ, denoiser, gate, compressor, limiter, stems, transpose or a VST3 plugin.",
-                       "Click + and pick one (or skip).",
+    steps.push_back ({ TRANS ("Add an effect"),
+                       TRANS ("+ adds EQ, denoiser, gate, compressor, limiter, stems, transpose or a VST3 plugin."),
+                       TRANS ("Click + and pick one (or skip)."),
                        [this] { return std::vector<juce::Rectangle<int>> { rectOf ("fx.add") }; }, 1,
                        [this] { chainWas = chainVersion(); },
                        [this] { return chainVersion() != chainWas; } });
 
-    steps.push_back ({ "Settings and tools",
-                       "Status and latency of the audio engine, the tools (scenes, Latency Finder, MIDI learn, recorder) and the settings.", {},
+    steps.push_back ({ TRANS ("Settings and tools"),
+                       TRANS ("Status and latency of the audio engine, the tools (scenes, Latency Finder, MIDI learn, recorder) and the settings."), {},
                        [this] { return std::vector<juce::Rectangle<int>> { rectOf ("top.status"), rectOf ("top.tools"), rectOf ("top.settings") }; }, 0,
                        {}, {}, Art::clock });
 
-    steps.push_back ({ "Right-click anything",
-                       "Every knob, fader and button: MIDI learn, a keyboard shortcut, reset. Right-click a strip to rename, copy or reorder.",
+    steps.push_back ({ TRANS ("Right-click anything"),
+                       TRANS ("Every knob, fader and button: MIDI learn, a keyboard shortcut, reset. Right-click a strip to rename, copy or reorder."),
                        {}, {}, 0, {}, {}, Art::rightClick });
 
-    steps.push_back ({ "That's it",
-                       "Have fun mixing. You can watch this tour again any time: Tools > Guided tour.", {}, {}, 0, {}, {}, Art::flow });
+    steps.push_back ({ TRANS ("That's it"),
+                       TRANS ("Have fun mixing. You can watch this tour again any time: Tools > Guided tour."), {}, {}, 0, {}, {}, Art::flow });
 }
 
 void Tour::buildVoicemeeter()
 {
     auto* route = ctx.engine.inputs[(size_t) in].route[(size_t) hw];
     const juce::String si (in);
-    steps.push_back ({ "Coming from Voicemeeter",
-                       "Most of it will feel familiar. Here is what is different, in one minute.", {}, {}, 0, {}, {}, Art::rename });
+    steps.push_back ({ TRANS ("Coming from Voicemeeter"),
+                       TRANS ("Most of it will feel familiar. Here is what is different, in one minute."), {}, {}, 0, {}, {}, Art::rename });
 
-    steps.push_back ({ "A and B are now H and V",
-                       "A1, A2 ... are hardware outputs H1-H8, B1, B2 ... are virtual outputs V1-V8. Your import already uses them.", {},
+    steps.push_back ({ TRANS ("A and B are now H and V"),
+                       TRANS ("A1, A2 ... are hardware outputs H1-H8, B1, B2 ... are virtual outputs V1-V8. Your import already uses them."), {},
                        [this] { return std::vector<juce::Rectangle<int>> { groupRect (1), groupRect (2) }; }, 0, {}, {}, Art::rename });
 
-    steps.push_back ({ "Inputs are all the same",
-                       "No fixed hardware and virtual strips: up to 16 inputs, and each can be any source. Add one with +.", {},
+    steps.push_back ({ TRANS ("Inputs are all the same"),
+                       TRANS ("No fixed hardware and virtual strips: up to 16 inputs, and each can be any source. Add one with +."), {},
                        [this] { return std::vector<juce::Rectangle<int>> { groupRect (0), rectOf ("add.in") }; }, 0, {}, {}, Art::sources });
 
-    steps.push_back ({ "Apps without a cable",
-                       "A source can be an app directly (Spotify, a game): Hydra hears only that app, no virtual cable needed. "
-                       "Choose Application in the first column.",
-                       "Click the source of a channel.",
+    steps.push_back ({ TRANS ("Apps without a cable"),
+                       TRANS ("A source can be an app directly (Spotify, a game): Hydra hears only that app, no virtual cable needed. ") +
+                       TRANS ("Choose Application in the first column."),
+                       TRANS ("Click the source of a channel."),
                        [this, si] { return std::vector<juce::Rectangle<int>> { rectOf ("in" + si + ".source") }; }, 1,
                        [this] { if (host.reveal) host.reveal (in); },
                        [this] { return host.windowOpen != nullptr && host.windowOpen ("device"); }, Art::picker });
 
-    steps.push_back ({ "Routing as you know it",
-                       "The buttons work like A1 / B1 in Voicemeeter, there are just as many as you have outputs.",
-                       "Click " + busLabel (hw) + ".",
+    steps.push_back ({ TRANS ("Routing as you know it"),
+                       TRANS ("The buttons work like A1 / B1 in Voicemeeter, there are just as many as you have outputs."),
+                       TRANS ("Click ") + busLabel (hw) + ".",
                        [this] { const juce::String r = "in" + juce::String (in) + ".route." + juce::String (hw);
                                 return std::vector<juce::Rectangle<int>> { rectOf (r), rectOf ("bus" + juce::String (hw)) }; }, 1,
                        [this, route] { if (host.reveal) host.reveal (in); routeWas = route->isOn(); },
                        [this, route] { return route->isOn() != routeWas; }, Art::hearYourself, 2 });
 
-    steps.push_back ({ "Effects per channel",
-                       "Every channel and output has its own chain, in any order, with VST3 plugins. Your EQ, gate, compressor and denoiser were imported as blocks.",
+    steps.push_back ({ TRANS ("Effects per channel"),
+                       TRANS ("Every channel and output has its own chain, in any order, with VST3 plugins. Your EQ, gate, compressor and denoiser were imported as blocks."),
                        {}, [this] { return std::vector<juce::Rectangle<int>> { rectOf ("inspector") }; }, 1, {}, {}, Art::fxChain });
 
-    steps.push_back ({ "One clock",
-                       "The master device (top) is the clock, like A1 in Voicemeeter. Every other device is synced to it automatically, ASIO or not.",
+    steps.push_back ({ TRANS ("One clock"),
+                       TRANS ("The master device (top) is the clock, like A1 in Voicemeeter. Every other device is synced to it automatically, ASIO or not."),
                        {}, [this] { return std::vector<juce::Rectangle<int>> { rectOf ("top.status") }; }, 0, {}, {}, Art::clock });
 
-    steps.push_back ({ "Tools",
-                       "Scenes recall whole mixes, the Latency Finder shows the delay of every path. Right-click any control for MIDI learn: your Voicemeeter MIDI map was imported.",
+    steps.push_back ({ TRANS ("Tools"),
+                       TRANS ("Scenes recall whole mixes, the Latency Finder shows the delay of every path. Right-click any control for MIDI learn: your Voicemeeter MIDI map was imported."),
                        {}, [this] { return std::vector<juce::Rectangle<int>> { rectOf ("top.tools") }; }, 0, {}, {}, Art::rightClick });
 
-    steps.push_back ({ "Ready",
-                       "That's the difference. The full tour is in Tools > Guided tour if you want to see more.", {}, {}, 0, {}, {}, Art::flow });
+    steps.push_back ({ TRANS ("Ready"),
+                       TRANS ("That's the difference. The full tour is in Tools > Guided tour if you want to see more."), {}, {}, 0, {}, {}, Art::flow });
 }
 
 uint32_t Tour::chainVersion() const

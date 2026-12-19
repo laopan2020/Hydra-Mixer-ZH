@@ -83,11 +83,11 @@ private:
     UiContext& ctx;
     State& state;
     ParamEq& eq;
-    Chip source { "CHOOSE ...", theme::fxMatch },
-         captureRef { "CAPTURE", theme::fxMatch }, clearRef { "CLEAR", theme::textDim },
-         captureSrc { "CAPTURE", theme::fxMatch }, clearSrc { "CLEAR", theme::textDim },
-         fullRange { "FULL RANGE", theme::textDim }, intoBands { "INTO BANDS ...", theme::fxMatch },
-         convert { "CONVERT", theme::fxMatch }, cancel { "CANCEL", theme::textDim };
+    Chip source { TRANS ("CHOOSE ..."), theme::fxMatch },
+         captureRef { TRANS ("CAPTURE"), theme::fxMatch }, clearRef { TRANS ("CLEAR"), theme::textDim },
+         captureSrc { TRANS ("CAPTURE"), theme::fxMatch }, clearSrc { TRANS ("CLEAR"), theme::textDim },
+         fullRange { TRANS ("FULL RANGE"), theme::textDim }, intoBands { TRANS ("INTO BANDS ..."), theme::fxMatch },
+         convert { TRANS ("CONVERT"), theme::fxMatch }, cancel { TRANS ("CANCEL"), theme::textDim };
     Toggle onToggle, separate;
     uint32_t seenSplit = 0;
     Knob smooth, amount, bandCount;

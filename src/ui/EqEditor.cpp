@@ -10,8 +10,8 @@ using namespace fxui;
 EqGraph::EqGraph (UiContext& c, ParamEq& e, juce::Colour col, bool lg) : ctx (c), eq (e), colour (col), large (lg)
 {
     ParamPoller::attach (this);
-    setTooltip ("Click an empty spot to add a band. Drag a point: frequency / gain (Q for cut, notch, band pass). "
-                "Mouse wheel: Q. Double-click or right-click a point: remove / change type.");
+    setTooltip (TRANS ("Click an empty spot to add a band. Drag a point: frequency / gain (Q for cut, notch, band pass). ") +
+                TRANS ("Mouse wheel: Q. Double-click or right-click a point: remove / change type."));
 }
 
 EqGraph::~EqGraph() { ParamPoller::detach (this); }
@@ -401,7 +401,7 @@ void EqGraph::paint (juce::Graphics& g)
                 g.setFont (theme::font (10.5f, true));
                 g.drawText (name, lg.removeFromLeft (46.0f), juce::Justification::centredLeft);
             };
-            const juce::String n0 = ms ? "MID" : "LEFT", n1 = ms ? "SIDE" : "RIGHT";
+            const juce::String n0 = ms ? TRANS ("MID") : TRANS ("LEFT"), n1 = ms ? TRANS ("SIDE") : TRANS ("RIGHT");
             if (bothSides()) { item (n0, curveColour, false); item (n1, secondColour, false); }
             else { item (mainSide() == 0 ? n0 : n1, curveColour, false); item (mainSide() == 0 ? n1 : n0, graphDim, true); }
         }
@@ -506,7 +506,7 @@ void EqGraph::paint (juce::Graphics& g)
     {
         g.setColour (theme::textFaint);
         g.setFont (theme::font (large ? 13.0f : 11.0f));
-        g.drawText ("Click to add a band", plot.withTrimmedBottom (plot.getHeight() * 0.5f + 8.0f), juce::Justification::centredBottom);
+        g.drawText (TRANS ("Click to add a band"), plot.withTrimmedBottom (plot.getHeight() * 0.5f + 8.0f), juce::Justification::centredBottom);
     }
 }
 
@@ -558,16 +558,16 @@ void EqGraph::removeBand (int k)
 void EqGraph::showBandMenu (int k)
 {
     juce::PopupMenu m;
-    m.addSectionHeader ("Band " + juce::String (k + 1));
+    m.addSectionHeader (TRANS ("Band ") + juce::String (k + 1));
     const auto names = ParamEq::typeNames();
     const int cur = juce::roundToInt (eq.type[(size_t) k]->get());
     juce::Component::SafePointer<EqGraph> safe (this);
     for (int t = 0; t < names.size(); ++t)
-        m.addItem (names[t], true, t == cur, [safe, k, t] { if (safe != nullptr) safe->eq.type[(size_t) k]->set ((float) t); });
+        m.addItem (TRANS (names[t]), true, t == cur, [safe, k, t] { if (safe != nullptr) safe->eq.type[(size_t) k]->set ((float) t); });
     m.addSeparator();
     const bool en = eq.enabled[(size_t) k]->isOn();
-    m.addItem (en ? "Switch band off" : "Switch band on", [safe, k, en] { if (safe != nullptr) safe->eq.enabled[(size_t) k]->set (en ? 0.0f : 1.0f); });
-    m.addItem ("Remove band", [safe, k] { if (safe != nullptr) safe->removeBand (k); });
+    m.addItem (en ? TRANS ("Switch band off") : TRANS ("Switch band on"), [safe, k, en] { if (safe != nullptr) safe->eq.enabled[(size_t) k]->set (en ? 0.0f : 1.0f); });
+    m.addItem (TRANS ("Remove band"), [safe, k] { if (safe != nullptr) safe->removeBand (k); });
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withMousePosition());
 }
 
@@ -688,32 +688,32 @@ struct EqEditor::BandColumn final : public juce::Component, private ParamPoller:
     BandColumn (EqEditor& o, int k)
         : owner (o), band (k), colour (theme::bandColour (k)),
           typeBar (o.ctx, *o.eq.type[(size_t) k], colour),
-          gain (o.ctx, *o.eq.gain[(size_t) k], "GAIN", colour),
-          freq (o.ctx, *o.eq.freq[(size_t) k], "FREQ", colour),
+          gain (o.ctx, *o.eq.gain[(size_t) k], TRANS ("GAIN"), colour),
+          freq (o.ctx, *o.eq.freq[(size_t) k], TRANS ("FREQ"), colour),
           q (o.ctx, *o.eq.q[(size_t) k], "Q", colour),
-          enabled (o.ctx, *o.eq.enabled[(size_t) k], "ON", colour)
+          enabled (o.ctx, *o.eq.enabled[(size_t) k], TRANS ("ON"), colour)
     {
         for (juce::Component* c : std::initializer_list<juce::Component*> { &typeBar, &removeChip, &gain, &freq, &q, &enabled })
             addAndMakeVisible (c);
         addChildComponent (sideChip);
         sideChip.centred = true;
         sideChip.showArrow = false;
-        sideChip.setTooltip ("The side this band works on (Left / Right or Mid / Side mode)");
+        sideChip.setTooltip (TRANS ("The side this band works on (Left / Right or Mid / Side mode)"));
         sideChip.onClick = [this]
         {
             const bool ms = owner.eq.modeIndex() == ParamEq::midSide;
             const int cur = owner.eq.bandSide (band);
             juce::PopupMenu m;
-            m.addItem (ms ? "Mid and side" : "Left and right", true, cur == ParamEq::both, [this] { owner.eq.chan[(size_t) band]->set ((float) ParamEq::both); });
-            m.addItem (ms ? "Mid only" : "Left only", true, cur == ParamEq::first, [this] { owner.eq.chan[(size_t) band]->set ((float) ParamEq::first); });
-            m.addItem (ms ? "Side only" : "Right only", true, cur == ParamEq::second, [this] { owner.eq.chan[(size_t) band]->set ((float) ParamEq::second); });
+            m.addItem (ms ? TRANS ("Mid and side") : TRANS ("Left and right"), true, cur == ParamEq::both, [this] { owner.eq.chan[(size_t) band]->set ((float) ParamEq::both); });
+            m.addItem (ms ? TRANS ("Mid only") : TRANS ("Left only"), true, cur == ParamEq::first, [this] { owner.eq.chan[(size_t) band]->set ((float) ParamEq::first); });
+            m.addItem (ms ? TRANS ("Side only") : TRANS ("Right only"), true, cur == ParamEq::second, [this] { owner.eq.chan[(size_t) band]->set ((float) ParamEq::second); });
             m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&sideChip));
         };
         for (auto* kn : { &gain, &freq, &q }) kn->alwaysShowValue = true;
-        enabled.setTooltip ("Switch this band on or off (off keeps its settings)");
+        enabled.setTooltip (TRANS ("Switch this band on or off (off keeps its settings)"));
         removeChip.showArrow = false;
         removeChip.centred = true;
-        removeChip.setTooltip ("Remove this band");
+        removeChip.setTooltip (TRANS ("Remove this band"));
         removeChip.onClick = [this]
         {
             juce::Component::SafePointer<EqEditor> o (&owner);
@@ -787,13 +787,13 @@ struct EqEditor::BandColumn final : public juce::Component, private ParamPoller:
         g.fillEllipse (head.removeFromLeft (10).withSizeKeepingCentre (10, 10).toFloat());
         head.removeFromLeft (8);
         g.setFont (theme::font (12.5f, true));
-        g.drawText ("BAND " + juce::String (band + 1), head, juce::Justification::centredLeft);
+        g.drawText (TRANS ("BAND ") + juce::String (band + 1), head, juce::Justification::centredLeft);
 
         if (! use)
         {
             g.setColour (theme::textFaint);
             g.setFont (theme::font (12.0f));
-            g.drawText ("+  Add band", getLocalBounds(), juce::Justification::centred);
+            g.drawText (TRANS ("+  Add band"), getLocalBounds(), juce::Justification::centred);
             return;
         }
         g.setColour (theme::textDim);
@@ -811,7 +811,7 @@ struct EqEditor::BandColumn final : public juce::Component, private ParamPoller:
         enabled.setBounds (head.removeFromRight (42));
         if (sideChip.isVisible())   // right after the band's name
         {
-            const int nameW = juce::GlyphArrangement::getStringWidthInt (theme::font (12.5f, true), "BAND " + juce::String (band + 1));
+            const int nameW = juce::GlyphArrangement::getStringWidthInt (theme::font (12.5f, true), TRANS ("BAND ") + juce::String (band + 1));
             sideChip.setBounds (head.getX() + 18 + nameW + 8, head.getY(), 38, head.getHeight());
         }
         r.removeFromTop (8);
@@ -875,8 +875,8 @@ class EqModeButton final : public juce::Component, public juce::SettableTooltipC
 public:
     explicit EqModeButton (ParamEq& e) : eq (e)
     {
-        setTooltip ("Channel mode of this EQ. Stereo: every band and the match work on both channels. Left / Right or "
-                    "Mid / Side: each band (and the match) can work on one side; switch the side shown with the button next to it");
+        setTooltip (TRANS ("Channel mode of this EQ. Stereo: every band and the match work on both channels. Left / Right or ") +
+                    TRANS ("Mid / Side: each band (and the match) can work on one side; switch the side shown with the button next to it"));
         setMouseCursor (juce::MouseCursor::PointingHandCursor);
         ParamPoller::attach (this);
     }
@@ -891,7 +891,7 @@ public:
         const char* names[] = { "Stereo", "Left / Right", "Mid / Side" };
         const int cur = eq.modeIndex();
         for (int i = 0; i < 3; ++i)
-            m.addItem (names[i], true, i == cur, [this, i] { eq.mode->set ((float) i); });
+            m.addItem (TRANS (names[i]), true, i == cur, [this, i] { eq.mode->set ((float) i); });
         m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this));
     }
     void paint (juce::Graphics& g) override
@@ -912,7 +912,7 @@ public:
         const char* names[] = { "STEREO", "LEFT / RIGHT", "MID / SIDE" };
         g.setColour (theme::text);
         g.setFont (theme::font (11.0f, true));
-        g.drawText (names[eq.modeIndex()], inner, juce::Justification::centredLeft);
+        g.drawText (TRANS (names[eq.modeIndex()]), inner, juce::Justification::centredLeft);
     }
 
 private:
@@ -927,9 +927,9 @@ class EqSideSwitch final : public juce::Component, public juce::SettableTooltipC
 public:
     explicit EqSideSwitch (ParamEq& e) : eq (e)
     {
-        setTooltip ("The side shown and edited. L+R (M+S): both sides at once, new bands work on both, both curves are shown. "
-                    "L or R alone: new bands go to that side, the other side's curve is dashed. "
-                    "A capture always records both sides, and the match always works on both");
+        setTooltip (TRANS ("The side shown and edited. L+R (M+S): both sides at once, new bands work on both, both curves are shown. ") +
+                    TRANS ("L or R alone: new bands go to that side, the other side's curve is dashed. ") +
+                    TRANS ("A capture always records both sides, and the match always works on both"));
         setMouseCursor (juce::MouseCursor::PointingHandCursor);
     }
     std::function<void (int)> onChange;
@@ -974,7 +974,7 @@ EqEditor::EqEditor (UiContext& c, int sel, int k)
     : ctx (c), selectIndex (sel), instance (k),
       eq (c.engine.fxOf (sel).eqs[(size_t) k]),
       colour (channelColour (sel)),
-      onToggle (c, *eq.on, "EQ ON", theme::fxEq), graph (c, eq, colour, true),
+      onToggle (c, *eq.on, TRANS ("EQ ON"), theme::fxEq), graph (c, eq, colour, true),
       matchState (eqmatch::stateFor (sel, k)),
       tap (c.engine.fxOf (sel).spectrum),
       fft (std::make_unique<juce::dsp::FFT> (kFftOrder))
@@ -990,38 +990,38 @@ EqEditor::EqEditor (UiContext& c, int sel, int k)
     tap.users.fetch_add (1);
 
     title = channelCode (sel) + "   " + c.engine.channelName (sel);
-    if (k > 0) title << "   -   EQ " << (k + 1);
+    if (k > 0) title << TRANS ("   -   EQ ") << (k + 1);
     addAndMakeVisible (onToggle);
     addAndMakeVisible (graph);
     addAndMakeVisible (menu);
     addAndMakeVisible (info);
     menu.showArrow = false;
     menu.centred = true;
-    menu.setTooltip ("Import or export this EQ, remove all bands");
+    menu.setTooltip (TRANS ("Import or export this EQ, remove all bands"));
     menu.onClick = [this] { showEqMenu (ctx, selectIndex, instance, menu); };
-    info.setText ("Using the EQ\nClick: add a band.  Drag a point: frequency / gain.  Mouse wheel: Q.\n"
-                  "Double-click a point: remove it.  Right-click: type, switch off, remove.\n"
-                  "Click a value under a knob to type it (e.g. 2.5k, -3).  Ctrl+Z / Ctrl+Y: undo / redo.\n\n"
-                  "Background: live spectrum after the EQ (dBFS scale on the right). \"Show input\" adds the spectrum "
-                  "before the EQ in grey behind it, so you see what the EQ changes.\n\n"
-                  "MATCH: capture how this channel sounds and what it should sound like; the difference becomes "
-                  "ordinary bands of this EQ that you can keep editing.");
+    info.setText (TRANS ("Using the EQ\nClick: add a band.  Drag a point: frequency / gain.  Mouse wheel: Q.\n") +
+                  TRANS ("Double-click a point: remove it.  Right-click: type, switch off, remove.\n") +
+                  TRANS ("Click a value under a knob to type it (e.g. 2.5k, -3).  Ctrl+Z / Ctrl+Y: undo / redo.\n\n") +
+                  TRANS ("Background: live spectrum after the EQ (dBFS scale on the right). \"Show input\" adds the spectrum ") +
+                  TRANS ("before the EQ in grey behind it, so you see what the EQ changes.\n\n") +
+                  TRANS ("MATCH: capture how this channel sounds and what it should sound like; the difference becomes ") +
+                  TRANS ("ordinary bands of this EQ that you can keep editing."));
     modeButton = std::make_unique<EqModeButton> (eq);
     auto sw = std::make_unique<EqSideSwitch> (eq);
     sw->onChange = [this] (int s) { setViewSide (s); };
     sideSwitch = std::move (sw);
-    deltaToggle = std::make_unique<Toggle> (ctx, *eq.delta, "DELTA", theme::warn);
-    deltaToggle->setTooltip ("Delta: hear only what this EQ changes (output minus input), e.g. what the match adds or takes away");
+    deltaToggle = std::make_unique<Toggle> (ctx, *eq.delta, TRANS ("DELTA"), theme::warn);
+    deltaToggle->setTooltip (TRANS ("Delta: hear only what this EQ changes (output minus input), e.g. what the match adds or takes away"));
     addAndMakeVisible (*modeButton);
     addChildComponent (*sideSwitch);
     addAndMakeVisible (*deltaToggle);
     addAndMakeVisible (matchChip);
     matchChip.centred = true;
     matchChip.showArrow = false;
-    matchChip.setTooltip ("Match: make this channel sound like a reference (another channel, this channel at another time, "
-                          "an audio file, standard speech). Works at high resolution; on request it becomes normal bands");
+    matchChip.setTooltip (TRANS ("Match: make this channel sound like a reference (another channel, this channel at another time, ") +
+                          TRANS ("an audio file, standard speech). Works at high resolution; on request it becomes normal bands"));
     matchChip.onClick = [this] { setMatchShown (! matchShown); };
-    showInput.setTooltip ("Grey spectrum of the signal before this EQ, behind the coloured one (after the EQ)");
+    showInput.setTooltip (TRANS ("Grey spectrum of the signal before this EQ, behind the coloured one (after the EQ)"));
     showInput.onClick = [this]
     {
         if (ctx.session != nullptr) { ctx.session->prefs.eqShowInput = showInput.getToggleState(); ctx.session->prefsVersion.fetch_add (1); }

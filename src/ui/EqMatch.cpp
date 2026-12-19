@@ -26,7 +26,7 @@ State::State (int ch, int inst) : channel (ch), instance (inst)
 {
     juce::StringArray counts;
     for (int i = 1; i <= ParamEq::kBands; ++i) counts.add (juce::String (i));
-    bands = &reg.addChoice ("bands", "Bands", counts, 7);
+    bands = &reg.addChoice ("bands", TRANS ("Bands"), counts, 7);
 }
 
 void State::feedPre (const float* l, const float* r, int n)
@@ -114,7 +114,7 @@ struct Panel::Thumb final : juce::Component
         if (capturing)
         {
             g.setColour (colour);
-            g.drawText ("LISTENING  " + juce::String (owner.state.analyzer.totalSeconds(), 0) + " s", caption, juce::Justification::centredLeft);
+            g.drawText (TRANS ("LISTENING  ") + juce::String (owner.state.analyzer.totalSeconds(), 0) + " s", caption, juce::Justification::centredLeft);
         }
         else if (! curve.empty())
             g.drawText (name.toUpperCase(), caption, juce::Justification::centredLeft);
@@ -122,9 +122,9 @@ struct Panel::Thumb final : juce::Component
         {
             g.setFont (theme::font (10.5f));
             g.setColour (theme::textFaint);
-            const auto hint = reference ? (owner.state.listenTo >= 0 ? "Press Capture while " + channelLabel (owner.ctx, owner.state.listenTo) + " plays"
-                                                                     : juce::String ("Choose what this channel should sound like"))
-                                        : juce::String ("Let this channel play, then press Capture");
+            const auto hint = reference ? (owner.state.listenTo >= 0 ? TRANS ("Press Capture while ") + channelLabel (owner.ctx, owner.state.listenTo) + " plays"
+                                                                     : juce::String (TRANS ("Choose what this channel should sound like")))
+                                        : juce::String (TRANS ("Let this channel play, then press Capture"));
             g.drawFittedText (hint, getLocalBounds().reduced (8), juce::Justification::centred, 2, 0.9f);
         }
     }
@@ -136,9 +136,9 @@ struct Panel::Thumb final : juce::Component
 //==============================================================================
 Panel::Panel (UiContext& c, State& s, ParamEq& e)
     : ctx (c), state (s), eq (e),
-      onToggle (c, *e.matchOn, "MATCH ON", theme::fxMatch), separate (c, *e.matchSplit, "SEPARATE L/R", theme::fxMatch),
-      smooth (c, *e.matchSmooth, "SMOOTH", theme::fxMatch), amount (c, *e.matchAmount, "AMOUNT", theme::fxMatch),
-      bandCount (c, *s.bands, "BANDS", theme::fxMatch),
+      onToggle (c, *e.matchOn, TRANS ("MATCH ON"), theme::fxMatch), separate (c, *e.matchSplit, TRANS ("SEPARATE L/R"), theme::fxMatch),
+      smooth (c, *e.matchSmooth, TRANS ("SMOOTH"), theme::fxMatch), amount (c, *e.matchAmount, TRANS ("AMOUNT"), theme::fxMatch),
+      bandCount (c, *s.bands, TRANS ("BANDS"), theme::fxMatch),
       refThumb (std::make_unique<Thumb> (*this, true)), srcThumb (std::make_unique<Thumb> (*this, false))
 {
     for (juce::Component* x : std::initializer_list<juce::Component*> { &source, &captureRef, &clearRef, &captureSrc, &clearSrc, &fullRange, &intoBands,
@@ -152,26 +152,26 @@ Panel::Panel (UiContext& c, State& s, ParamEq& e)
     }
     for (auto* k : { &smooth, &amount, &bandCount }) k->alwaysShowValue = true;
 
-    source.setTooltip ("What the reference is: this channel (before the EQ, e.g. a recording that sounded good), another "
-                       "channel (after its effects), an audio file, standard speech or flat. Choosing a channel does not "
-                       "record yet: press Capture");
-    captureRef.setTooltip ("Captures the reference while it plays; press again to stop (the curve builds up meanwhile)");
-    captureSrc.setTooltip ("Captures how this channel sounds before the EQ while it plays; press again to stop");
-    smooth.setTooltip ("0 = every detail of the difference (1/48 octave), 100 % = only broad strokes (1.5 octaves)");
-    amount.setTooltip ("How far this channel is moved toward the reference");
-    onToggle.setTooltip ("Switches the match on / off (compare)");
-    separate.setTooltip ("Off (default): one match from the sum of both channels, on both. On: left and right (or mid and side) "
-                         "are matched separately; the EQ switches to Left / Right if it was Stereo. Capture again after switching it on, "
-                         "so the sides are analysed");
-    fullRange.setTooltip ("Match 20 Hz .. 20 kHz again. Drag the two handles in the curve to limit the range");
-    intoBands.setTooltip ("Turns the match into normal EQ bands that you can edit. You choose how many");
-    bandCount.setTooltip ("How many EQ bands may be used (only free bands; yours stay)");
-    convert.setTooltip ("Writes the bands into the EQ and switches the high-resolution match off");
-    info.setText ("Match\n1. REFERENCE: choose what this channel should sound like and press Capture while it plays "
-                  "(or pick an audio file, standard speech or flat).\n2. THIS CHANNEL: press Capture while this channel plays.\n"
-                  "3. The difference is applied at high resolution. Shape it with SMOOTH, AMOUNT and the two range "
-                  "handles in the curve.\n4. Optional: INTO BANDS turns it into normal EQ bands.\n\n"
-                  "Orange: reference, blue: this channel, coloured area: what the match does.");
+    source.setTooltip (TRANS ("What the reference is: this channel (before the EQ, e.g. a recording that sounded good), another ") +
+                       TRANS ("channel (after its effects), an audio file, standard speech or flat. Choosing a channel does not ") +
+                       TRANS ("record yet: press Capture"));
+    captureRef.setTooltip (TRANS ("Captures the reference while it plays; press again to stop (the curve builds up meanwhile)"));
+    captureSrc.setTooltip (TRANS ("Captures how this channel sounds before the EQ while it plays; press again to stop"));
+    smooth.setTooltip (TRANS ("0 = every detail of the difference (1/48 octave), 100 % = only broad strokes (1.5 octaves)"));
+    amount.setTooltip (TRANS ("How far this channel is moved toward the reference"));
+    onToggle.setTooltip (TRANS ("Switches the match on / off (compare)"));
+    separate.setTooltip (TRANS ("Off (default): one match from the sum of both channels, on both. On: left and right (or mid and side) ") +
+                         TRANS ("are matched separately; the EQ switches to Left / Right if it was Stereo. Capture again after switching it on, ") +
+                         TRANS ("so the sides are analysed"));
+    fullRange.setTooltip (TRANS ("Match 20 Hz .. 20 kHz again. Drag the two handles in the curve to limit the range"));
+    intoBands.setTooltip (TRANS ("Turns the match into normal EQ bands that you can edit. You choose how many"));
+    bandCount.setTooltip (TRANS ("How many EQ bands may be used (only free bands; yours stay)"));
+    convert.setTooltip (TRANS ("Writes the bands into the EQ and switches the high-resolution match off"));
+    info.setText (TRANS ("Match\n1. REFERENCE: choose what this channel should sound like and press Capture while it plays ") +
+                  TRANS ("(or pick an audio file, standard speech or flat).\n2. THIS CHANNEL: press Capture while this channel plays.\n") +
+                  TRANS ("3. The difference is applied at high resolution. Shape it with SMOOTH, AMOUNT and the two range ") +
+                  TRANS ("handles in the curve.\n4. Optional: INTO BANDS turns it into normal EQ bands.\n\n") +
+                  TRANS ("Orange: reference, blue: this channel, coloured area: what the match does."));
 
     source.onClick = [this] { showSourceMenu(); };
     captureRef.onClick = [this]
@@ -205,7 +205,7 @@ Panel::Panel (UiContext& c, State& s, ParamEq& e)
     fullRange.onClick = [this] { eq.matchLow->set (20.0f); eq.matchHigh->set (20000.0f); };
     intoBands.onClick = [this]
     {
-        if (! eq.matchData.ready()) { state.say ("Capture the reference and this channel first"); repaint(); return; }
+        if (! eq.matchData.ready()) { state.say (TRANS ("Capture the reference and this channel first")); repaint(); return; }
         state.converting = true;
         previewKey = ~0ull;
         updatePreview();
@@ -227,7 +227,7 @@ Panel::Panel (UiContext& c, State& s, ParamEq& e)
         state.converting = false;
         state.preview.clear();
         ++state.previewVersion;
-        state.say (juce::String (n) + (n == 1 ? " band" : " bands") + " added; the match is off");
+        state.say (juce::String (n) + (n == 1 ? " band" : " bands") + TRANS (" added; the match is off"));
         ctx.engine.updateEqMatches();
         if (onConverted) onConverted();
     };
@@ -304,7 +304,7 @@ void Panel::resized()
 
 void Panel::paint (juce::Graphics& g)
 {
-    const juce::String heads[4] = { "REFERENCE", "THIS CHANNEL", "FINE TUNE", state.converting ? "INTO BANDS" : "RESULT" };
+    const juce::String heads[4] = { TRANS ("REFERENCE"), TRANS ("THIS CHANNEL"), TRANS ("FINE TUNE"), state.converting ? TRANS ("INTO BANDS") : TRANS ("RESULT") };
     for (int i = 0; i < 4; ++i)
     {
         g.setColour (theme::panel);
@@ -321,9 +321,9 @@ void Panel::paint (juce::Graphics& g)
         g.setFont (theme::font (10.5f));
         g.setColour (theme::textDim);
         const int wanted = juce::roundToInt (state.bands->get()) + 1;
-        juce::String text = juce::String ((int) state.preview.size()) + " bands, " + juce::String (state.previewRms, 1) + " dB from the match";
-        if (eq.matchModeIndex() != ParamEq::stereo) text = juce::String ((int) state.preview.size()) + " bands (BANDS per side), " + juce::String (state.previewRms, 1) + " dB off";
-        if (state.previewFree < wanted) text << "\n(only " << state.previewFree << " free bands)";
+        juce::String text = juce::String ((int) state.preview.size()) + " bands, " + juce::String (state.previewRms, 1) + TRANS (" dB from the match");
+        if (eq.matchModeIndex() != ParamEq::stereo) text = juce::String ((int) state.preview.size()) + TRANS (" bands (BANDS per side), ") + juce::String (state.previewRms, 1) + TRANS (" dB off");
+        if (state.previewFree < wanted) text << "\n(only " << state.previewFree << TRANS (" free bands)");
         g.drawFittedText (text, t, juce::Justification::topLeft, 2, 0.9f);
     }
     // A result or an error, a few seconds, under the cards' titles.
@@ -339,19 +339,19 @@ void Panel::refresh()
 {
     const bool conv = state.converting;
     for (juce::Component* x : std::initializer_list<juce::Component*> { &onToggle, &fullRange, &separate, &intoBands }) x->setVisible (! conv);
-    separate.text = eq.modeIndex() == ParamEq::midSide ? "SEPARATE M/S" : "SEPARATE L/R";
+    separate.text = eq.modeIndex() == ParamEq::midSide ? TRANS ("SEPARATE M/S") : TRANS ("SEPARATE L/R");
     separate.repaint();
     for (juce::Component* x : std::initializer_list<juce::Component*> { &bandCount, &convert, &cancel }) x->setVisible (conv);
 
-    source.text = state.listenTo >= 0 ? channelLabel (ctx, state.listenTo) + (state.listenTo == state.channel ? "  (before the EQ)" : "")
-                                      : juce::String ("CHOOSE ...");
+    source.text = state.listenTo >= 0 ? channelLabel (ctx, state.listenTo) + (state.listenTo == state.channel ? TRANS ("  (before the EQ)") : "")
+                                      : juce::String (TRANS ("CHOOSE ..."));
     const bool capRef = state.capture == State::Capture::reference, capSrc = state.capture == State::Capture::source;
-    captureRef.text = capRef ? "STOP" : "CAPTURE";
+    captureRef.text = capRef ? TRANS ("STOP") : TRANS ("CAPTURE");
     captureRef.active = capRef;
     const bool canRef = capRef || state.listenTo >= 0;
     captureRef.setEnabled (canRef);
     captureRef.setAlpha (canRef ? 1.0f : 0.4f);
-    captureSrc.text = capSrc ? "STOP" : "CAPTURE";
+    captureSrc.text = capSrc ? TRANS ("STOP") : TRANS ("CAPTURE");
     captureSrc.active = capSrc;
     clearRef.setAlpha (eq.matchData.reference.empty() && ! capRef ? 0.4f : 1.0f);
     clearSrc.setAlpha (eq.matchData.source.empty() && ! capSrc ? 0.4f : 1.0f);
@@ -369,7 +369,7 @@ void Panel::startCapture (State::Capture kind)
 {
     stopCapture (true);
     const int from = kind == State::Capture::source ? state.channel : state.listenTo;
-    if (from < 0) { state.say ("Choose what to listen to first"); return; }
+    if (from < 0) { state.say (TRANS ("Choose what to listen to first")); return; }
     state.tapFrom = -1;
     if (from != state.channel)
     {
@@ -378,7 +378,7 @@ void Panel::startCapture (State::Capture kind)
         SpscAudioRing* none = nullptr;
         if (! ctx.engine.fxOf (from).refTap.compare_exchange_strong (none, &state.ring))
         {
-            state.say ("Another Match is listening to " + channelCode (from) + " right now");
+            state.say (TRANS ("Another Match is listening to ") + channelCode (from) + TRANS (" right now"));
             return;
         }
         state.tapFrom = from;
@@ -402,7 +402,7 @@ void Panel::stopCapture (bool keep)
     state.capture = State::Capture::idle;
     if (! keep) return;
     if (! storeCapture (was == State::Capture::source, from, 1.0))
-        state.say ("Not enough sound heard: capture again while it plays");
+        state.say (TRANS ("Not enough sound heard: capture again while it plays"));
 }
 
 bool Panel::storeCapture (bool source, int from, double minSeconds)
@@ -413,7 +413,7 @@ bool Panel::storeCapture (bool source, int from, double minSeconds)
         if (! state.analyzer.result (c[(size_t) w], 0.0, w)) c[(size_t) w].clear();   // linked capture: the sides were not analysed
     auto& m = eq.matchData;
     m.converted = false;
-    const auto name = channelLabel (ctx, from) + (! source && from == state.channel ? " (before the EQ)" : "");
+    const auto name = channelLabel (ctx, from) + (! source && from == state.channel ? TRANS (" (before the EQ)") : "");
     if (source) { m.source = std::move (c[0]); m.sourceL = std::move (c[1]); m.sourceR = std::move (c[2]); m.sourceS = std::move (c[3]); m.sourceName = name; }
     else { m.reference = std::move (c[0]); m.referenceL = std::move (c[1]); m.referenceR = std::move (c[2]); m.referenceS = std::move (c[3]); m.referenceName = name; }
     ++m.version;
@@ -438,14 +438,14 @@ void Panel::showSourceMenu()
 {
     auto& e = ctx.engine;
     juce::PopupMenu m, others;
-    m.addItem (channelLabel (ctx, state.channel) + "  (this channel, before the EQ)", true, state.listenTo == state.channel,
+    m.addItem (channelLabel (ctx, state.channel) + TRANS ("  (this channel, before the EQ)"), true, state.listenTo == state.channel,
                [this] { state.listenTo = state.channel; refresh(); });
     for (int c = 0; c < kNumChannels; ++c)
         if (c != state.channel && isFxChannel (c) && e.isChannelActive (c))
             others.addItem (channelLabel (ctx, c), true, state.listenTo == c, [this, c] { state.listenTo = c; refresh(); });
-    m.addSubMenu ("Another channel (after its effects)", others);
+    m.addSubMenu (TRANS ("Another channel (after its effects)"), others);
     m.addSeparator();
-    m.addItem ("An audio file (a song or a voice you like) ...", [this]
+    m.addItem (TRANS ("An audio file (a song or a voice you like) ..."), [this]
     {
         chooser = std::make_unique<juce::FileChooser> ("Reference for Match", juce::File(), "*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3");
         juce::Component::SafePointer<Panel> safe (this);
@@ -459,8 +459,8 @@ void Panel::showSourceMenu()
             safe->repaint();
         });
     });
-    m.addItem ("Standard speech (a typical voice)", [this] { setReference (match::speechFine(), "Standard speech"); });
-    m.addItem ("Flat (pink noise, a balanced mix)", [this] { setReference (match::Fine ((size_t) match::kFinePoints, 0.0f), "Flat (pink noise)"); });
+    m.addItem (TRANS ("Standard speech (a typical voice)"), [this] { setReference (match::speechFine(), TRANS ("Standard speech")); });
+    m.addItem (TRANS ("Flat (pink noise, a balanced mix)"), [this] { setReference (match::Fine ((size_t) match::kFinePoints, 0.0f), TRANS ("Flat (pink noise)")); });
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&source));
 }
 
@@ -542,7 +542,7 @@ void Panel::timerCallback()
         {
             if (eq.modeIndex() == ParamEq::stereo) eq.mode->set ((float) ParamEq::leftRight);
             const bool haveSides = eq.modeIndex() == ParamEq::midSide ? ! eq.matchData.sourceS.empty() : ! eq.matchData.sourceL.empty();
-            if (eq.matchData.ready() && ! haveSides) state.say ("Capture again to analyse the sides separately");
+            if (eq.matchData.ready() && ! haveSides) state.say (TRANS ("Capture again to analyse the sides separately"));
         }
         refresh();
     }

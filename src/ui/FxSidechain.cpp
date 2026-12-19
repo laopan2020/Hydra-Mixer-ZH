@@ -12,7 +12,7 @@ namespace scui
 {
 juce::String sourceLabel (const Engine& e, int src)
 {
-    if (! Engine::isSidechainSource (src)) return "Choose the key channel";
+    if (! Engine::isSidechainSource (src)) return TRANS ("Choose the key channel");
     const auto name = e.channelName (src);
     return "Key: " + channelCode (src) + (name.isNotEmpty() && name != channelCode (src) ? "  " + name : juce::String());
 }
@@ -22,9 +22,9 @@ void showSourceMenu (UiContext& ctx, int channel, SidechainFx& sc, juce::Compone
 {
     auto& e = ctx.engine;
     juce::PopupMenu m;
-    m.addSectionHeader ("Make room for ...");
+    m.addSectionHeader (TRANS ("Make room for ..."));
     const int cur = sc.sourceChannel();
-    m.addItem ("None", true, cur < 0, [&sc] { sc.source->set (0.0f); });
+    m.addItem (TRANS ("None"), true, cur < 0, [&sc] { sc.source->set (0.0f); });
     auto addRange = [&] (int from, int to, const juce::String& header)
     {
         bool any = false;
@@ -36,8 +36,8 @@ void showSourceMenu (UiContext& ctx, int channel, SidechainFx& sc, juce::Compone
             m.addItem (channelCode (ch) + "   " + name, true, cur == ch, [&sc, ch] { sc.source->set ((float) (ch + 1)); });
         }
     };
-    addRange (0, kMaxInputs, "Inputs");
-    addRange (kMaxInputs, kMaxInputs + kMaxBuses, "Outputs");
+    addRange (0, kMaxInputs, TRANS ("Inputs"));
+    addRange (kMaxInputs, kMaxInputs + kMaxBuses, TRANS ("Outputs"));
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&target));
 }
 
@@ -147,7 +147,7 @@ public:
         {
             g.setColour (theme::textDim);
             g.setFont (theme::font (big ? 12.0f : 10.5f));
-            g.drawFittedText ("No key channel", getLocalBounds().reduced (6), juce::Justification::centred, 1);
+            g.drawFittedText (TRANS ("No key channel"), getLocalBounds().reduced (6), juce::Justification::centred, 1);
         }
     }
 
@@ -191,46 +191,46 @@ class Panel final : public AdvancedPanel
 public:
     Panel (UiContext& c, int ch, SidechainFx& f)
         : ctx (c), channel (ch), fx (f), graph (f, true),
-          on (c, *f.on, "ON", theme::fxSidechain),
-          mode (c, *f.mode, theme::fxSidechain, { "AUTO", "BANDS" }),
-          amount (c, *f.amount, "AMOUNT", theme::fxSidechain), attack (c, *f.attack, "ATTACK", theme::fxSidechain),
-          release (c, *f.release, "RELEASE", theme::fxSidechain),
-          depth (c, *f.depth, "DEPTH", theme::fxSidechain), sens (c, *f.sens, "SENSITIVITY", theme::fxSidechain),
-          lo (c, *f.lo, "LOW", theme::fxSidechain), hi (c, *f.hi, "HIGH", theme::fxSidechain)
+          on (c, *f.on, TRANS ("ON"), theme::fxSidechain),
+          mode (c, *f.mode, theme::fxSidechain, { TRANS ("AUTO"), TRANS ("BANDS") }),
+          amount (c, *f.amount, TRANS ("AMOUNT"), theme::fxSidechain), attack (c, *f.attack, TRANS ("ATTACK"), theme::fxSidechain),
+          release (c, *f.release, TRANS ("RELEASE"), theme::fxSidechain),
+          depth (c, *f.depth, TRANS ("DEPTH"), theme::fxSidechain), sens (c, *f.sens, TRANS ("SENSITIVITY"), theme::fxSidechain),
+          lo (c, *f.lo, TRANS ("LOW"), theme::fxSidechain), hi (c, *f.hi, TRANS ("HIGH"), theme::fxSidechain)
     {
         showValues ({ &amount, &attack, &release, &depth, &sens, &lo, &hi });
         for (juce::Component* x : std::initializer_list<juce::Component*> { &graph, &on, &mode, &source, &amount, &attack, &release,
                                                                            &depth, &sens, &lo, &hi, &info })
             addAndMakeVisible (x);
         source.onClick = [this] { showSourceMenu (ctx, channel, fx, source); };
-        source.setTooltip ("The channel that should be heard better (e.g. your microphone): while it is loud, this channel is turned down where it has its energy");
-        mode.setTooltip ("AUTO: cuts exactly where the key is loud right now (spectral). BANDS: up to six bands you set, each listens to the key in its own region");
-        depth.setTooltip ("Deepest cut (Auto): reached when the key is 12 dB above the sensitivity in a band");
-        sens.setTooltip ("Key level (per band) from which cutting starts. Lower = reacts to quieter keys");
-        lo.setTooltip ("Lowest frequency that may be cut (Auto)");
-        hi.setTooltip ("Highest frequency that may be cut (Auto)");
-        amount.setTooltip ("How much of it is applied: 0 % = nothing");
-        attack.setTooltip ("How fast it cuts when the key gets loud");
-        release.setTooltip ("How fast it comes back when the key gets quiet");
-        info.setText ("Sidechain EQ\nMakes room for another channel (the key): while the key is loud, this channel is turned down "
-                      "where the key has its energy, so the key can be heard better. E.g. on the music: key = your microphone.\n\n"
-                      "AUTO: 24 bands follow the key's spectrum (like Trackspacer).\nBANDS: up to six bands (bell / shelves) with their "
-                      "own frequency, Q, range and threshold; a positive range boosts instead.\n\n"
-                      "The key is taken after the key channel's effects (before its fader). Zero latency.");
+        source.setTooltip (TRANS ("The channel that should be heard better (e.g. your microphone): while it is loud, this channel is turned down where it has its energy"));
+        mode.setTooltip (TRANS ("AUTO: cuts exactly where the key is loud right now (spectral). BANDS: up to six bands you set, each listens to the key in its own region"));
+        depth.setTooltip (TRANS ("Deepest cut (Auto): reached when the key is 12 dB above the sensitivity in a band"));
+        sens.setTooltip (TRANS ("Key level (per band) from which cutting starts. Lower = reacts to quieter keys"));
+        lo.setTooltip (TRANS ("Lowest frequency that may be cut (Auto)"));
+        hi.setTooltip (TRANS ("Highest frequency that may be cut (Auto)"));
+        amount.setTooltip (TRANS ("How much of it is applied: 0 % = nothing"));
+        attack.setTooltip (TRANS ("How fast it cuts when the key gets loud"));
+        release.setTooltip (TRANS ("How fast it comes back when the key gets quiet"));
+        info.setText (TRANS ("Sidechain EQ\nMakes room for another channel (the key): while the key is loud, this channel is turned down ") +
+                      TRANS ("where the key has its energy, so the key can be heard better. E.g. on the music: key = your microphone.\n\n") +
+                      TRANS ("AUTO: 24 bands follow the key's spectrum (like Trackspacer).\nBANDS: up to six bands (bell / shelves) with their ") +
+                      TRANS ("own frequency, Q, range and threshold; a positive range boosts instead.\n\n") +
+                      TRANS ("The key is taken after the key channel's effects (before its fader). Zero latency."));
         for (int b = 0; b < dsp::SidechainEqSettings::kBands; ++b)
         {
             auto& bp = f.bands[(size_t) b];
             const auto bc = theme::bandColour (b);
             auto col = std::make_unique<BandColumn>();
-            col->on = std::make_unique<Toggle> (c, *bp.on, "ON", bc);
-            col->type = std::make_unique<ChoiceSegments> (c, *bp.type, bc, juce::StringArray { "BELL", "LOW", "HIGH" });
-            col->freq = std::make_unique<Knob> (c, *bp.freq, "FREQ", bc);
+            col->on = std::make_unique<Toggle> (c, *bp.on, TRANS ("ON"), bc);
+            col->type = std::make_unique<ChoiceSegments> (c, *bp.type, bc, juce::StringArray { TRANS ("BELL"), TRANS ("LOW"), TRANS ("HIGH") });
+            col->freq = std::make_unique<Knob> (c, *bp.freq, TRANS ("FREQ"), bc);
             col->q = std::make_unique<Knob> (c, *bp.q, "Q", bc);
-            col->range = std::make_unique<Knob> (c, *bp.range, "RANGE", bc);
-            col->thr = std::make_unique<Knob> (c, *bp.thr, "THRESH", bc);
-            col->type->setTooltip ("Bell, low shelf or high shelf; it listens to the key in the same region");
-            col->range->setTooltip ("Gain at full key: negative = cut (makes room), positive = boost");
-            col->thr->setTooltip ("Key level in this band's region from which it starts (full range 12 dB above)");
+            col->range = std::make_unique<Knob> (c, *bp.range, TRANS ("RANGE"), bc);
+            col->thr = std::make_unique<Knob> (c, *bp.thr, TRANS ("THRESH"), bc);
+            col->type->setTooltip (TRANS ("Bell, low shelf or high shelf; it listens to the key in the same region"));
+            col->range->setTooltip (TRANS ("Gain at full key: negative = cut (makes room), positive = boost"));
+            col->thr->setTooltip (TRANS ("Key level in this band's region from which it starts (full range 12 dB above)"));
             showValues ({ col->freq.get(), col->q.get(), col->range.get(), col->thr.get() });
             for (juce::Component* x : std::initializer_list<juce::Component*> { col->on.get(), col->type.get(), col->freq.get(), col->q.get(),
                                                                                col->range.get(), col->thr.get() })
@@ -249,7 +249,7 @@ public:
         auto top = r.removeFromTop (kTop);
         auto keyCard = top.removeFromLeft (330);
         {
-            auto k = card (keyCard, "Key");
+            auto k = card (keyCard, TRANS ("Key"));
             on.setBounds (captionSlot (keyCard, 44));
             info.setBounds (captionSlot (keyCard, 20, 52).withSizeKeepingCentre (InfoButton::kSize, InfoButton::kSize));
             source.setBounds (k.removeFromTop (24));
@@ -259,14 +259,14 @@ public:
             rowLayout (k.withSizeKeepingCentre (k.getWidth(), juce::jmin (k.getHeight(), kKnobs)), { &amount, &attack, &release });
         }
         top.removeFromLeft (kGap);
-        graph.setBounds (card (top, "Now"));
+        graph.setBounds (card (top, TRANS ("Now")));
         r.removeFromTop (kGap);
 
         const bool bands = shownMode == dsp::SidechainEqSettings::bandsMode;
         for (juce::Component* x : std::initializer_list<juce::Component*> { &depth, &sens, &lo, &hi }) x->setVisible (! bands);
         if (! bands)
         {
-            rowLayout (card (r.removeFromTop (kCardHeight), "Auto"), { &depth, &sens, &lo, &hi });
+            rowLayout (card (r.removeFromTop (kCardHeight), TRANS ("Auto")), { &depth, &sens, &lo, &hi });
             return;
         }
         const int n = (int) columns.size();
@@ -276,7 +276,7 @@ public:
             auto& col = *columns[(size_t) b];
             auto area = r.removeFromLeft (w);
             r.removeFromLeft (kGap);
-            auto k = card (area, "Band " + juce::String (b + 1));
+            auto k = card (area, TRANS ("Band ") + juce::String (b + 1));
             col.on->setBounds (captionSlot (area, 40));
             col.type->setBounds (k.removeFromTop (20));
             k.removeFromTop (4);
@@ -347,8 +347,8 @@ class SidechainUnit final : public juce::Component, public ShownTimer
 public:
     SidechainUnit (UiContext& c, int ch, SidechainFx& f, const juce::String& title)
         : ctx (c), channel (ch), fx (f), section (title, theme::fxSidechain), graph (f, false),
-          on (c, *f.on, "ON", theme::fxSidechain), mode (c, *f.mode, theme::fxSidechain, { "AUTO", "BANDS" }),
-          amount (c, *f.amount, "AMOUNT", theme::fxSidechain), depth (c, *f.depth, "DEPTH", theme::fxSidechain)
+          on (c, *f.on, TRANS ("ON"), theme::fxSidechain), mode (c, *f.mode, theme::fxSidechain, { TRANS ("AUTO"), TRANS ("BANDS") }),
+          amount (c, *f.amount, TRANS ("AMOUNT"), theme::fxSidechain), depth (c, *f.depth, TRANS ("DEPTH"), theme::fxSidechain)
     {
         addAndMakeVisible (section);
         for (juce::Component* x : std::initializer_list<juce::Component*> { &on, &source, &mode, &graph, &amount, &depth })
@@ -358,10 +358,10 @@ public:
             ctx.openPanel (std::make_unique<scui::Panel> (ctx, channel, fx), title + "  -  " + ctx.engine.channelName (channel));
         });
         source.onClick = [this] { scui::showSourceMenu (ctx, channel, fx, source); };
-        source.setTooltip ("The channel that should be heard better (e.g. your microphone): while it is loud, this one is turned down where it has its energy");
-        mode.setTooltip ("AUTO: cuts exactly where the key is loud (spectral). BANDS: your own dynamic bands (settings window)");
-        amount.setTooltip ("How much room it makes: 0 % = nothing");
-        depth.setTooltip ("Deepest cut (Auto)");
+        source.setTooltip (TRANS ("The channel that should be heard better (e.g. your microphone): while it is loud, this one is turned down where it has its energy"));
+        mode.setTooltip (TRANS ("AUTO: cuts exactly where the key is loud (spectral). BANDS: your own dynamic bands (settings window)"));
+        amount.setTooltip (TRANS ("How much room it makes: 0 % = nothing"));
+        depth.setTooltip (TRANS ("Deepest cut (Auto)"));
         tick();
         startTimerHz (5);
     }

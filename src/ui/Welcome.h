@@ -59,8 +59,8 @@ private:
     std::vector<Page> history;
     std::unique_ptr<PageBase> content;
     juce::Rectangle<int> card;
-    dialog::ActionButton backBtn { { "Back" }, theme::accentIn }, nextBtn { { "Continue", dialog::Button::Role::primary }, theme::accentIn },
-                         skipBtn { { "Skip setup" }, theme::accentIn };
+    dialog::ActionButton backBtn { { TRANS ("Back") }, theme::accentIn }, nextBtn { { TRANS ("Continue"), dialog::Button::Role::primary }, theme::accentIn },
+                         skipBtn { { TRANS ("Skip setup") }, theme::accentIn };
     juce::StringArray vmReport;   // shown after the Voicemeeter import
 };
 
@@ -68,7 +68,7 @@ private:
 class PluginScanJob final : public juce::Thread
 {
 public:
-    explicit PluginScanJob (Engine& e) : juce::Thread ("Plugin scan"), engine (e) {}
+    explicit PluginScanJob (Engine& e) : juce::Thread (TRANS ("Plugin scan")), engine (e) {}
     ~PluginScanJob() override { cancel = true; stopThread (15000); }
     void run() override { engine.pluginHost.scan ([] (float, const juce::String&) {}, cancel); }
 
@@ -95,11 +95,11 @@ private:
     void startUninstall();
 
     Mode mode;
-    juce::ToggleButton startMenu { "Start menu entry" }, desktop { "Desktop shortcut" },
-                       firewall { "Allow Hydra Link and phone control in the Windows Firewall (one administrator prompt)" },
-                       launch { "Start Hydra Mixer afterwards" }, keepSettings { "Keep my settings (mixer, measurements, corrections)" };
-    dialog::ActionButton primary { { "Install", dialog::Button::Role::primary }, theme::accentIn },
-                         secondary { { "Run without installing" }, theme::accentIn };
+    juce::ToggleButton startMenu { TRANS ("Start menu entry") }, desktop { TRANS ("Desktop shortcut") },
+                       firewall { TRANS ("Allow Hydra Link and phone control in the Windows Firewall (one administrator prompt)") },
+                       launch { TRANS ("Start Hydra Mixer afterwards") }, keepSettings { TRANS ("Keep my settings (mixer, measurements, corrections)") };
+    dialog::ActionButton primary { { TRANS ("Install"), dialog::Button::Role::primary }, theme::accentIn },
+                         secondary { { TRANS ("Run without installing") }, theme::accentIn };
     juce::String title, text, status;
     std::atomic<int> state { 0 };   // 0 idle, 1 working, 2 done, 3 failed
     juce::String error;

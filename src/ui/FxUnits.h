@@ -47,7 +47,7 @@ struct DragGrip final : juce::Component, juce::SettableTooltipClient
     DragGrip()
     {
         setMouseCursor (juce::MouseCursor::DraggingHandCursor);
-        setTooltip ("Drag to move this effect in the chain");
+        setTooltip (TRANS ("Drag to move this effect in the chain"));
     }
     std::function<void (const juce::MouseEvent&)> onDown, onDrag;
     std::function<void()> onDrop, onMenu;
@@ -135,7 +135,7 @@ struct Section : juce::Component
 {
     Section (juce::String t, juce::Colour c) : title (std::move (t)), colour (c)
     {
-        gear.setTooltip ("All settings in a window");
+        gear.setTooltip (TRANS ("All settings in a window"));
     }
 
     void enableGear (std::function<void()> onClick)
@@ -148,7 +148,7 @@ struct Section : juce::Component
     {
         chained = true;
         remove.onClick = std::move (onRemove);
-        remove.setTooltip ("Remove " + title + " from the chain (Ctrl+Z brings it back with its settings)");
+        remove.setTooltip (TRANS ("Remove ") + title + TRANS (" from the chain (Ctrl+Z brings it back with its settings)"));
         addAndMakeVisible (remove);
         addAndMakeVisible (grip);
         grip.onMenu = [this] { if (onMenu) onMenu(); };

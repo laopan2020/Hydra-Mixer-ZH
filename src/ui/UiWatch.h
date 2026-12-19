@@ -26,7 +26,7 @@ struct UiActivity
 class UiWatch final : private juce::Timer, private juce::Thread
 {
 public:
-    UiWatch() : juce::Thread ("Hydra UI watch")
+    UiWatch() : juce::Thread (TRANS ("Hydra UI watch"))
     {
         lastBeat.store (now());
         startTimer ((int) kBeatMs);
@@ -51,7 +51,7 @@ private:
         // Long gaps are sleep / hibernation / a debugger, not a hang.
         if (ms > 60000.0) return;
         logLine ("ui: blocked " + juce::String (juce::roundToInt (ms)) + " ms in "
-                 + juce::String (what != nullptr ? what : "unmarked work (painting, layout or JUCE)"));
+                 + juce::String (what != nullptr ? what : TRANS ("unmarked work (painting, layout or JUCE)")));
     }
 
     void run() override

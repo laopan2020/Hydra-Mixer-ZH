@@ -35,13 +35,13 @@ juce::String placesOf (Fx f)
 {
     switch (f)
     {
-        case Fx::stems:      return "Splits music into vocals, drums, bass and the rest. Made for inputs.";
-        case Fx::correction: return "Corrects speakers and room. Made for hardware outputs.";
-        case Fx::headphone:  return "Makes headphones sound neutral or like others. Made for headphone outputs.";
-        case Fx::voice:      return "One knob for a studio voice.";
-        case Fx::sidechain:  return "Makes room for another channel.";
-        case Fx::reverb:     return "Room, hall, plate.";
-        case Fx::deesser:    return "Tames sharp 's' sounds.";
+        case Fx::stems:      return TRANS ("Splits music into vocals, drums, bass and the rest. Made for inputs.");
+        case Fx::correction: return TRANS ("Corrects speakers and room. Made for hardware outputs.");
+        case Fx::headphone:  return TRANS ("Makes headphones sound neutral or like others. Made for headphone outputs.");
+        case Fx::voice:      return TRANS ("One knob for a studio voice.");
+        case Fx::sidechain:  return TRANS ("Makes room for another channel.");
+        case Fx::reverb:     return TRANS ("Room, hall, plate.");
+        case Fx::deesser:    return TRANS ("Tames sharp 's' sounds.");
         default:             return {};
     }
 }
@@ -114,7 +114,7 @@ static bool loadDescription (const juce::var& d, juce::PluginDescription& out)
 juce::String describe (const juce::var& d)
 {
     const auto kind = d.getProperty ("hydraFx", {}).toString();
-    if (kind == "builtin") return fxName (fxFromId (d.getProperty ("fx", {}).toString()));
+    if (kind == "builtin") return TRANS (fxName (fxFromId (d.getProperty ("fx", {})).toString()));
     return d.getProperty ("name", {}).toString();
 }
 
@@ -156,13 +156,13 @@ void add (UiContext& ctx, int ch, const juce::var& d, int index, juce::Component
     if (untypical && ! off.contains (fxId (f)))
     {
         const juce::String text = f == Fx::correction
-            ? "Speaker Correction is made for hardware outputs (speakers): it corrects how the room and the speakers sound "
-              "and is measured there. On this channel it can use a saved correction, but it cannot be measured here."
-            : "The Stem Separator is made for inputs (music from an app or a device). On an output it separates the whole mix "
-              "of that output, which costs a lot of GPU time and adds its latency to everything you hear there.";
+            ? TRANS ("Speaker Correction is made for hardware outputs (speakers): it corrects how the room and the speakers sound ") +
+              TRANS ("and is measured there. On this channel it can use a saved correction, but it cannot be measured here.")
+            : TRANS ("The Stem Separator is made for inputs (music from an app or a device). On an output it separates the whole mix ") +
+              TRANS ("of that output, which costs a lot of GPU time and adds its latency to everything you hear there.");
         juce::Component::SafePointer<juce::Component> safeNear (near);
-        dialog::show (near, dialog::Kind::info, fxName (f) + " on " + channelCode (ch) + "?", text,
-                      { { "Add", dialog::Button::Role::primary }, { "Add, don't ask again", dialog::Button::Role::normal }, { "Cancel", dialog::Button::Role::cancel } },
+        dialog::show (near, dialog::Kind::info, TRANS (fxName (f)) + " on " + channelCode (ch) + "?", text,
+                      { { TRANS ("Add"), dialog::Button::Role::primary }, { TRANS ("Add, don't ask again"), dialog::Button::Role::normal }, { TRANS ("Cancel"), dialog::Button::Role::cancel } },
                       [&ctx, ch, d, index, safeNear, done, f] (int r)
         {
             if (r < 0 || r == 2) return;
@@ -190,8 +190,8 @@ static void addNow (UiContext& ctx, int ch, const juce::var& d, int index, juce:
     const juce::String where = channelCode (ch) + " " + e.channelName (ch);
     if (! canAdd (e, ch, d))
     {
-        dialog::message (near, dialog::Kind::info, describe (d) + " cannot go here",
-                         where.trim() + " cannot have " + (kind == "builtin" && ! instanceFree (e, ch, fxFromId (d.getProperty ("fx", {}).toString()))
+        dialog::message (near, dialog::Kind::info, describe (d) + TRANS (" cannot go here"),
+                         where.trim() + TRANS (" cannot have ") + (kind == "builtin" && ! instanceFree (e, ch, fxFromId (d.getProperty ("fx", {}).toString()))
                                                                ? "another " + describe (d) + "." : describe (d) + "."));
         return;
     }
@@ -208,11 +208,11 @@ static void addNow (UiContext& ctx, int ch, const juce::var& d, int index, juce:
             {
                 juce::StringArray names;
                 for (int i : others) names.add (channelCode (i) + " (" + (e.channelName (i)) + ")");
-                dialog::confirm (near, dialog::Kind::warning, "The Stem Separator is already in use",
-                                 names.joinIntoString (", ") + (others.size() == 1 ? " already separates" : " already separate")
-                                 + " with the Stem Separator. Every channel with it needs its own share of the GPU. If the GPU "
-                                   "cannot keep up, parts play unseparated.\n\nThe Live mode needs much less.",
-                                 "Add anyway", run);
+                dialog::confirm (near, dialog::Kind::warning, TRANS ("The Stem Separator is already in use"),
+                                 names.joinIntoString (", ") + (others.size() == 1 ? TRANS (" already separates") : TRANS (" already separate"))
+                                 + TRANS (" with the Stem Separator. Every channel with it needs its own share of the GPU. If the GPU ") +
+                                   TRANS ("cannot keep up, parts play unseparated.\n\nThe Live mode needs much less."),
+                                 TRANS ("Add anyway"), run);
                 return;
             }
         run();
@@ -224,15 +224,15 @@ static void addNow (UiContext& ctx, int ch, const juce::var& d, int index, juce:
         if (! loadDescription (d, desc)) return;
         if (desc.isInstrument && ! juce::isPositiveAndBelow (ch, kMaxInputs))
         {
-            dialog::message (near, dialog::Kind::info, "Instruments go on inputs",
-                             desc.name + " is an instrument: put it on an input and choose a MIDI device as that input's source.");
+            dialog::message (near, dialog::Kind::info, TRANS ("Instruments go on inputs"),
+                             desc.name + TRANS (" is an instrument: put it on an input and choose a MIDI device as that input's source."));
             return;
         }
         juce::String err;
         auto inst = e.pluginHost.create (desc, e.getSampleRate(), e.getBlockSize(), err);
         if (inst == nullptr)
         {
-            dialog::message (near, dialog::Kind::warning, "Plugin could not be loaded", desc.name + "\n" + err);
+            dialog::message (near, dialog::Kind::warning, TRANS ("Plugin could not be loaded"), desc.name + "\n" + err);
             return;
         }
         chain.add (std::move (inst), desc, at);
@@ -244,16 +244,16 @@ static void addNow (UiContext& ctx, int ch, const juce::var& d, int index, juce:
         auto xml = clip::parse (juce::File (d.getProperty ("file", {}).toString()).loadFileAsString());
         if (xml == nullptr)
         {
-            dialog::message (near, dialog::Kind::warning, "Preset not found", "The preset file is gone or cannot be read.");
+            dialog::message (near, dialog::Kind::warning, TRANS ("Preset not found"), TRANS ("The preset file is gone or cannot be read."));
             presets::invalidate();
             return;
         }
         const int n = clip::insertBlocks (e, ch, *xml, at);
         const int wanted = clip::numBlocks (xml.get());
         if (n < wanted)
-            dialog::message (near, dialog::Kind::info, n == 0 ? "Nothing was added" : "Some effects were left out",
-                             juce::String (wanted - n) + " of the " + juce::String (wanted) + " effects cannot go on " + where.trim()
-                             + " (an effect it cannot have, the most instances reached or a plugin that does not load).");
+            dialog::message (near, dialog::Kind::info, n == 0 ? TRANS ("Nothing was added") : TRANS ("Some effects were left out"),
+                             juce::String (wanted - n) + TRANS (" of the ") + juce::String (wanted) + TRANS (" effects cannot go on ") + where.trim()
+                             + TRANS (" (an effect it cannot have, the most instances reached or a plugin that does not load)."));
         if (n > 0 && done) done (at, n);
     }
 }
@@ -338,12 +338,12 @@ public:
             setTooltip (entry.sub);
         else if (entry.type == Entry::Type::builtin)
             setTooltip ((entry.sub.isNotEmpty() ? entry.sub + "\n" : juce::String())
-                        + "Drag onto a channel or into the effect chain. Double-click: add to the selected channel."
-                        + juce::String (entry.expandable ? " Click: show its presets." : ""));
+                        + TRANS ("Drag onto a channel or into the effect chain. Double-click: add to the selected channel.")
+                        + juce::String (entry.expandable ? TRANS (" Click: show its presets.") : ""));
         else if (entry.type == Entry::Type::preset)
-            setTooltip (entry.preset.describe() + ". Drag onto a channel or into the effect chain; double-click: add to the selected channel. Right-click: rename, delete, export.");
+            setTooltip (entry.preset.describe() + TRANS (". Drag onto a channel or into the effect chain; double-click: add to the selected channel. Right-click: rename, delete, export."));
         else if (entry.type == Entry::Type::plugin)
-            setTooltip ("VST3 plugin. Drag onto a channel or into the effect chain; double-click: add to the selected channel.");
+            setTooltip (TRANS ("VST3 plugin. Drag onto a channel or into the effect chain; double-click: add to the selected channel."));
     }
 
     void paint (juce::Graphics& g) override
@@ -450,7 +450,7 @@ public:
         const int ch = owner.ctx.selected;
         if (ch < 0 || ch >= kRecorderSelect)
         {
-            if (owner.onMessage) owner.onMessage ("Select a channel first (click a strip)");
+            if (owner.onMessage) owner.onMessage (TRANS ("Select a channel first (click a strip)"));
             return;
         }
         fxdrag::add (owner.ctx, ch, entry.drag, -1, this);
@@ -463,7 +463,7 @@ public:
         if (! entry.drag.isVoid())
         {
             const int ch = owner.ctx.selected;
-            m.addItem ("Add to " + (ch >= 0 && ch < kRecorderSelect ? channelCode (ch) : juce::String ("the selected channel")),
+            m.addItem (TRANS ("Add to ") + (ch >= 0 && ch < kRecorderSelect ? channelCode (ch) : juce::String (TRANS ("the selected channel"))),
                        ch >= 0 && ch < kRecorderSelect, false, [safe] { if (safe != nullptr) safe->addToSelected(); });
         }
         if (entry.type == Entry::Type::preset)
@@ -474,32 +474,32 @@ public:
             m.addItem ("Rename...", [b, p]
             {
                 if (b == nullptr) return;
-                dialog::askText (b.getComponent(), "Rename preset", p.describe(), p.name, "Rename", [b, p] (juce::String name)
+                dialog::askText (b.getComponent(), TRANS ("Rename preset"), p.describe(), p.name, TRANS ("Rename"), [b, p] (juce::String name)
                 {
                     juce::String err;
-                    if (! presets::rename (p, name, err) && b != nullptr) dialog::message (b.getComponent(), dialog::Kind::warning, "Could not rename", err);
+                    if (! presets::rename (p, name, err) && b != nullptr) dialog::message (b.getComponent(), dialog::Kind::warning, TRANS ("Could not rename"), err);
                 });
             });
             m.addItem ("Export...", [b, p]
             {
                 if (b == nullptr) return;
-                b->chooser = std::make_unique<juce::FileChooser> ("Export preset",
+                b->chooser = std::make_unique<juce::FileChooser> (TRANS ("Export preset"),
                     juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile (p.file.getFileName()), juce::String ("*") + presets::kExtension);
                 b->chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting, [b, p] (const juce::FileChooser& fc)
                 {
                     const auto f = fc.getResult();
                     if (f == juce::File() || b == nullptr) return;
                     if (! presets::exportTo (p, f.withFileExtension (presets::kExtension)))
-                        dialog::message (b.getComponent(), dialog::Kind::warning, "Export failed", "Could not write " + f.getFullPathName());
-                    else if (b->onMessage) b->onMessage ("Preset exported");
+                        dialog::message (b.getComponent(), dialog::Kind::warning, TRANS ("Export failed"), TRANS ("Could not write ") + f.getFullPathName());
+                    else if (b->onMessage) b->onMessage (TRANS ("Preset exported"));
                 });
             });
-            m.addItem ("Show in Explorer", [p] { p.file.revealToUser(); });
-            m.addItem ("Delete", [b, p]
+            m.addItem (TRANS ("Show in Explorer"), [p] { p.file.revealToUser(); });
+            m.addItem (TRANS ("Delete"), [b, p]
             {
                 if (b == nullptr) return;
-                dialog::confirm (b.getComponent(), dialog::Kind::danger, "Delete preset \"" + p.name + "\"?",
-                                 "The file goes to the recycle bin.", "Delete", [p] { presets::remove (p); });
+                dialog::confirm (b.getComponent(), dialog::Kind::danger, TRANS ("Delete preset \"") + p.name + "\"?",
+                                 TRANS ("The file goes to the recycle bin."), TRANS ("Delete"), [p] { presets::remove (p); });
             });
         }
         if (m.getNumItems() > 0) m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
@@ -513,7 +513,7 @@ public:
 //==============================================================================
 EffectBrowser::EffectBrowser (UiContext& c) : ctx (c)
 {
-    search.setTextToShowWhenEmpty ("Search", theme::textFaint);
+    search.setTextToShowWhenEmpty (TRANS ("Search"), theme::textFaint);
     search.setFont (theme::font (14.0f));
     search.setColour (juce::TextEditor::backgroundColourId, theme::bg);
     search.setColour (juce::TextEditor::textColourId, theme::text);
@@ -526,7 +526,7 @@ EffectBrowser::EffectBrowser (UiContext& c) : ctx (c)
     menuChip.showArrow = false;
     menuChip.centred = true;
     addAndMakeVisible (menuChip);
-    menuChip.setTooltip ("Import presets, open the presets folder");
+    menuChip.setTooltip (TRANS ("Import presets, open the presets folder"));
     menuChip.onClick = [this] { showMenu(); };
     view.setViewedComponent (&list, false);
     view.setScrollBarsShown (true, false);
@@ -582,18 +582,18 @@ std::vector<EffectBrowser::Entry> EffectBrowser::makeEntries() const
         }
     };
 
-    header ("BUILT-IN EFFECTS");
+    header (TRANS ("BUILT-IN EFFECTS"));
     for (auto f : kBrowserOrder)
     {
         const auto ps = presets::forFx (f);
-        const bool selfMatch = matches (fxName (f));
+        const bool selfMatch = matches (TRANS (fxName (f)));
         bool presetMatch = false;
         for (auto& p : ps) presetMatch |= matches (p.name);
         if (! selfMatch && ! presetMatch) continue;
         Entry e;
         e.type = T::builtin;
         e.key = "fx:" + fxId (f);
-        e.text = fxName (f) + (f == Fx::stems ? " (beta)" : "");
+        e.text = TRANS (fxName (f)) + (f == Fx::stems ? " (beta)" : "");
         e.sub = placesOf (f);
         e.colour = fxColour (f);
         e.expandable = ! ps.empty();
@@ -606,7 +606,7 @@ std::vector<EffectBrowser::Entry> EffectBrowser::makeEntries() const
     using Groups = std::map<juce::String, std::vector<juce::PluginDescription>>;
     Groups byVendor, instruments;
     for (auto& d : ctx.engine.pluginHost.known.getTypes())
-        (d.isInstrument ? instruments : byVendor)[d.manufacturerName.isEmpty() ? juce::String ("Unknown") : d.manufacturerName].push_back (d);
+        (d.isInstrument ? instruments : byVendor)[d.manufacturerName.isEmpty() ? juce::String (TRANS ("Unknown")) : d.manufacturerName].push_back (d);
     auto vendorRows = [&] (const Groups& groups, const juce::String& keyPrefix)
     {
         for (auto& [vendor, list] : groups)
@@ -652,25 +652,25 @@ std::vector<EffectBrowser::Entry> EffectBrowser::makeEntries() const
     // Instruments (drum samplers, synths): for inputs whose source is a MIDI device; they go first in the chain.
     if (! instruments.empty())
     {
-        header ("INSTRUMENTS");
+        header (TRANS ("INSTRUMENTS"));
         vendorRows (instruments, "ivendor:");
     }
-    header ("VST3 PLUGINS");
-    if (byVendor.empty()) info ("No plugins yet", "Settings > Plugins scans for VST3 plugins.");
+    header (TRANS ("VST3 PLUGINS"));
+    if (byVendor.empty()) info (TRANS ("No plugins yet"), TRANS ("Settings > Plugins scans for VST3 plugins."));
     vendorRows (byVendor, "vendor:");
 
-    header ("EFFECT RACKS");
+    header (TRANS ("EFFECT RACKS"));
     const auto rs = presets::racks();
     bool anyRack = false;
     for (auto& p : rs) anyRack |= matches (p.name);
-    if (rs.empty()) info ("None yet", "Save one: select effects, right-click > Group into a rack, then the rack's menu > Save rack as preset.");
+    if (rs.empty()) info (TRANS ("None yet"), TRANS ("Save one: select effects, right-click > Group into a rack, then the rack's menu > Save rack as preset."));
     else if (anyRack) presetRows (rs, 0, theme::fx, false);
 
-    header ("EFFECT CHAINS");
+    header (TRANS ("EFFECT CHAINS"));
     const auto cs = presets::chains();
     bool anyChain = false;
     for (auto& p : cs) anyChain |= matches (p.name);
-    if (cs.empty()) info ("None yet", "Save one: right-click the empty space of an effect chain > Save chain as preset.");
+    if (cs.empty()) info (TRANS ("None yet"), TRANS ("Save one: right-click the empty space of an effect chain > Save chain as preset."));
     else if (anyChain) presetRows (cs, 0, theme::fx, false);
     return out;
 }
@@ -695,10 +695,10 @@ void EffectBrowser::showMenu()
 {
     juce::PopupMenu m;
     juce::Component::SafePointer<EffectBrowser> safe (this);
-    m.addItem ("Import presets...", [safe] { if (safe != nullptr) safe->importPresets(); });
-    m.addItem ("Open the presets folder", [] { auto d = presets::rootDir(); d.createDirectory(); d.startAsProcess(); });
+    m.addItem (TRANS ("Import presets..."), [safe] { if (safe != nullptr) safe->importPresets(); });
+    m.addItem (TRANS ("Open the presets folder"), [] { auto d = presets::rootDir(); d.createDirectory(); d.startAsProcess(); });
     m.addSeparator();
-    m.addItem ("Fold all in", ! open.empty(), false, [safe] { if (safe != nullptr) { safe->open.clear(); safe->rebuild(); } });
+    m.addItem (TRANS ("Fold all in"), ! open.empty(), false, [safe] { if (safe != nullptr) { safe->open.clear(); safe->rebuild(); } });
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&menuChip));
 }
 
@@ -713,8 +713,8 @@ void EffectBrowser::importPresets()
         if (safe == nullptr || fc.getResults().isEmpty()) return;
         juce::String err;
         const int n = presets::importFiles (fc.getResults(), err);
-        if (err.isNotEmpty()) dialog::message (safe.getComponent(), dialog::Kind::warning, "Some files were not imported", err);
-        if (n > 0 && safe->onMessage) safe->onMessage (juce::String (n) + (n == 1 ? " preset imported" : " presets imported"));
+        if (err.isNotEmpty()) dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Some files were not imported"), err);
+        if (n > 0 && safe->onMessage) safe->onMessage (juce::String (n) + (n == 1 ? TRANS (" preset imported") : TRANS (" presets imported")));
         safe->rebuild();
     });
 }
@@ -726,7 +726,7 @@ void EffectBrowser::paint (juce::Graphics& g)
     g.fillRoundedRectangle (r, 10.0f);
     g.setColour (theme::text);
     g.setFont (theme::font (15.0f, true));
-    g.drawText ("Effects", getLocalBounds().reduced (14, 8).removeFromTop (26), juce::Justification::centredLeft);
+    g.drawText (TRANS ("Effects"), getLocalBounds().reduced (14, 8).removeFromTop (26), juce::Justification::centredLeft);
 }
 
 void EffectBrowser::resized()

@@ -54,7 +54,7 @@ private:
     struct Row;
     UiContext& ctx;
     juce::ListBox list;
-    juce::TextButton learnButton { "Learn Mode" }, clearButton { "Clear All" };
+    juce::TextButton learnButton { TRANS ("Learn Mode") }, clearButton { TRANS ("Clear All") };
     InfoButton hint;
     std::vector<MidiMapping> rows;
     uint32_t seenVersion = ~0u;

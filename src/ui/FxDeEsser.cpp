@@ -22,8 +22,8 @@ public:
         fx.scope->views.fetch_add (1);
         startTimerHz (30);
         setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
-        setTooltip ("Grey: the signal. Coloured: what the de-esser removes. Thin line: level of the 's' band. "
-                    "Dashed: THRESHOLD (drag it, double-click = default). Top: the reduction");
+        setTooltip (TRANS ("Grey: the signal. Coloured: what the de-esser removes. Thin line: level of the 's' band. ") +
+                    TRANS ("Dashed: THRESHOLD (drag it, double-click = default). Top: the reduction"));
     }
     ~Scope() override { fx.scope->views.fetch_sub (1); }
 
@@ -111,17 +111,17 @@ public:
         g.setColour (dragging || hover ? theme::text : theme::text.withAlpha (0.75f));
         g.fillPath (dashed);
         g.setFont (theme::font (10.0f, true));
-        g.drawText ("THRESHOLD " + juce::String (fx.thr->get(), 1) + " dB", juce::Rectangle<float> (plot.getX() + 4.0f, ty - 15.0f, 160.0f, 13.0f),
+        g.drawText (TRANS ("THRESHOLD ") + juce::String (fx.thr->get(), 1) + " dB", juce::Rectangle<float> (plot.getX() + 4.0f, ty - 15.0f, 160.0f, 13.0f),
                     juce::Justification::centredLeft);
         // Reduction now.
         const float now = fx.gr.load();
         g.setColour (now > 0.05f ? col : theme::textDim);
-        g.drawText (now > 0.05f ? "GR -" + juce::String (now, 1) + " dB" : juce::String ("GR 0 dB"), juce::Rectangle<float> (plot.getRight() - 84.0f, plot.getY() + 2.0f, 80.0f, 13.0f),
+        g.drawText (now > 0.05f ? TRANS ("GR -") + juce::String (now, 1) + " dB" : juce::String (TRANS ("GR 0 dB")), juce::Rectangle<float> (plot.getRight() - 84.0f, plot.getY() + 2.0f, 80.0f, 13.0f),
                     juce::Justification::centredRight);
         if (fx.audition->isOn())
         {
             g.setColour (theme::warn);
-            g.drawText ("AUDITION: you hear only what is removed", plot.withTrimmedTop (plot.getHeight() - 14.0f), juce::Justification::centred);
+            g.drawText (TRANS ("AUDITION: you hear only what is removed"), plot.withTrimmedTop (plot.getHeight() - 14.0f), juce::Justification::centred);
         }
     }
 
@@ -169,34 +169,34 @@ class Panel final : public AdvancedPanel
 public:
     Panel (UiContext& c, DeEsserFx& f)
         : fx (f), scope (f),
-          on (c, *f.on, "ON", theme::fxDeEsser), audition (c, *f.audition, "AUDITION", theme::warn),
-          mode (c, *f.mode, theme::fxDeEsser, { "SINGLE VOCAL", "ALLROUND" }),
-          thr (c, *f.thr, "THRESHOLD", theme::fxDeEsser), range (c, *f.range, "RANGE", theme::fxDeEsser),
-          band (c, *f.split, theme::fxDeEsser, { "SPLIT", "WIDE" }),
-          lo (c, *f.lo, "LOW", theme::fxDeEsser), hi (c, *f.hi, "HIGH", theme::fxDeEsser),
-          look (c, *f.look, theme::fxDeEsser, { "OFF", "1 MS", "2 MS", "3 MS" }),
-          link (c, *f.link, "STEREO LINK", theme::fxDeEsser)
+          on (c, *f.on, TRANS ("ON"), theme::fxDeEsser), audition (c, *f.audition, TRANS ("AUDITION"), theme::warn),
+          mode (c, *f.mode, theme::fxDeEsser, { TRANS ("SINGLE VOCAL"), TRANS ("ALLROUND") }),
+          thr (c, *f.thr, TRANS ("THRESHOLD"), theme::fxDeEsser), range (c, *f.range, TRANS ("RANGE"), theme::fxDeEsser),
+          band (c, *f.split, theme::fxDeEsser, { TRANS ("SPLIT"), TRANS ("WIDE") }),
+          lo (c, *f.lo, TRANS ("LOW"), theme::fxDeEsser), hi (c, *f.hi, TRANS ("HIGH"), theme::fxDeEsser),
+          look (c, *f.look, theme::fxDeEsser, { TRANS ("OFF"), TRANS ("1 MS"), TRANS ("2 MS"), TRANS ("3 MS") }),
+          link (c, *f.link, TRANS ("STEREO LINK"), theme::fxDeEsser)
     {
         showValues ({ &thr, &range, &lo, &hi });
         for (juce::Component* k : std::initializer_list<juce::Component*> { &scope, &on, &audition, &mode, &thr, &range, &band, &lo, &hi, &look, &link, &info })
             addAndMakeVisible (k);
-        audition.setTooltip ("Hear only what the de-esser removes (the 's' sounds): to find the right THRESHOLD and band");
-        mode.setTooltip ("SINGLE VOCAL: reacts only when the band is loud compared with the rest of the voice, so bright vowels "
-                         "stay bright, whatever the level (for one voice).\nALLROUND: the band level alone decides (instruments, mixes, "
-                         "several voices)");
-        thr.setTooltip ("Level of the 's' band where the reduction starts (the thin line in the waveform; drag the dashed line there too)");
-        range.setTooltip ("At most this much reduction");
-        band.setTooltip ("SPLIT: only the band from LOW to HIGH goes down, the rest of the voice stays (the most transparent).\n"
-                         "WIDE: the whole signal goes down during an 's' (gentler, more like an analogue de-esser)");
-        lo.setTooltip ("Where the 's' band starts (usually 4-8 kHz; deeper voices lower)");
-        hi.setTooltip ("Where the 's' band ends");
-        look.setTooltip ("Delays the audio a little so the reduction is in place when the 's' starts (cleaner, but this "
-                         "channel gets that much more latency). OFF = no latency");
-        link.setTooltip ("On: both channels are reduced together (the stereo image stays). Off: each channel on its own");
-        info.setText ("De-Esser\nTurns down sharp 's', 'sh' and 'z' sounds. It listens to the 's' band (LOW to HIGH) and reduces "
-                      "it while it is louder than THRESHOLD, by at most RANGE.\n\n"
-                      "Start with AUDITION on and lower THRESHOLD until you hear only the 's' sounds, then switch AUDITION off. "
-                      "The coloured part of the waveform is what is removed.");
+        audition.setTooltip (TRANS ("Hear only what the de-esser removes (the 's' sounds): to find the right THRESHOLD and band"));
+        mode.setTooltip (TRANS ("SINGLE VOCAL: reacts only when the band is loud compared with the rest of the voice, so bright vowels ") +
+                         TRANS ("stay bright, whatever the level (for one voice).\nALLROUND: the band level alone decides (instruments, mixes, ") +
+                         TRANS ("several voices)"));
+        thr.setTooltip (TRANS ("Level of the 's' band where the reduction starts (the thin line in the waveform; drag the dashed line there too)"));
+        range.setTooltip (TRANS ("At most this much reduction"));
+        band.setTooltip (TRANS ("SPLIT: only the band from LOW to HIGH goes down, the rest of the voice stays (the most transparent).\n") +
+                         TRANS ("WIDE: the whole signal goes down during an 's' (gentler, more like an analogue de-esser)"));
+        lo.setTooltip (TRANS ("Where the 's' band starts (usually 4-8 kHz; deeper voices lower)"));
+        hi.setTooltip (TRANS ("Where the 's' band ends"));
+        look.setTooltip (TRANS ("Delays the audio a little so the reduction is in place when the 's' starts (cleaner, but this ") +
+                         TRANS ("channel gets that much more latency). OFF = no latency"));
+        link.setTooltip (TRANS ("On: both channels are reduced together (the stereo image stays). Off: each channel on its own"));
+        info.setText (TRANS ("De-Esser\nTurns down sharp 's', 'sh' and 'z' sounds. It listens to the 's' band (LOW to HIGH) and reduces ") +
+                      TRANS ("it while it is louder than THRESHOLD, by at most RANGE.\n\n") +
+                      TRANS ("Start with AUDITION on and lower THRESHOLD until you hear only the 's' sounds, then switch AUDITION off. ") +
+                      TRANS ("The coloured part of the waveform is what is removed."));
         setSize (780, 2 * kPad + 230 + kGap + kCardHeight + 28);
     }
     ~Panel() override { if (fx.audition->isOn()) fx.audition->set (0.0f); }
@@ -207,7 +207,7 @@ public:
         auto r = getLocalBounds().reduced (kPad);
         {
             auto top = r.removeFromTop (230);
-            auto area = card (top, "Waveform");
+            auto area = card (top, TRANS ("Waveform"));
             on.setBounds (captionSlot (top, 44));
             audition.setBounds (captionSlot (top, 84, 52));
             info.setBounds (captionSlot (top, 20, 144).withSizeKeepingCentre (InfoButton::kSize, InfoButton::kSize));
@@ -217,17 +217,17 @@ public:
         const int h = kCardHeight + 28;
         auto row = r.removeFromTop (h);
         const int w = (row.getWidth() - 2 * kGap) / 3;
-        auto a = card (row.removeFromLeft (w), "Detection");
+        auto a = card (row.removeFromLeft (w), TRANS ("Detection"));
         mode.setBounds (a.removeFromTop (22).withTrimmedTop (2));
         a.removeFromTop (4);
         rowLayout (a, { &thr, &range });
         row.removeFromLeft (kGap);
-        auto b = card (row.removeFromLeft (w), "Band");
+        auto b = card (row.removeFromLeft (w), TRANS ("Band"));
         band.setBounds (b.removeFromTop (22).withTrimmedTop (2));
         b.removeFromTop (4);
         rowLayout (b, { &lo, &hi });
         row.removeFromLeft (kGap);
-        auto c = card (row, "Options");
+        auto c = card (row, TRANS ("Options"));
         c.removeFromTop (2);
         auto lookRow = c.removeFromTop (40);
         lookCaption = lookRow.removeFromTop (16);
@@ -240,11 +240,11 @@ public:
     {
         g.setColour (theme::textDim);
         g.setFont (theme::font (10.0f, true));
-        g.drawText ("LOOKAHEAD", lookCaption, juce::Justification::centredLeft);
+        g.drawText (TRANS ("LOOKAHEAD"), lookCaption, juce::Justification::centredLeft);
         if (fx.look->get() > 0.5f)
         {
             g.setFont (theme::font (10.0f));
-            g.drawText ("+" + juce::String (juce::roundToInt (fx.look->get())) + " ms latency", lookCaption, juce::Justification::centredRight);
+            g.drawText ("+" + juce::String (juce::roundToInt (fx.look->get())) + TRANS (" ms latency"), lookCaption, juce::Justification::centredRight);
         }
     }
 
@@ -274,14 +274,14 @@ class DeEsserUnit final : public juce::Component
 public:
     DeEsserUnit (UiContext& c, ChannelFx& s, DeEsserFx& f, const juce::String& title)
         : ctx (c), strip (s), fx (f), section (title, theme::fxDeEsser),
-          on (c, *f.on, "ON", theme::fxDeEsser), thr (c, *f.thr, "THRESH", theme::fxDeEsser),
-          range (c, *f.range, "RANGE", theme::fxDeEsser),
-          gr ([this] { return fx.gr.load() / juce::jmax (6.0f, fx.range->get()); }, theme::fxDeEsser, "GR")
+          on (c, *f.on, TRANS ("ON"), theme::fxDeEsser), thr (c, *f.thr, TRANS ("THRESH"), theme::fxDeEsser),
+          range (c, *f.range, TRANS ("RANGE"), theme::fxDeEsser),
+          gr ([this] { return fx.gr.load() / juce::jmax (6.0f, fx.range->get()); }, theme::fxDeEsser, TRANS ("GR"))
     {
         addAndMakeVisible (section);
         for (juce::Component* k : std::initializer_list<juce::Component*> { &on, &thr, &range, &gr }) section.addAndMakeVisible (k);
-        thr.setTooltip ("Level of the 's' band where the reduction starts: lower = more 's' sounds are turned down");
-        range.setTooltip ("At most this much reduction");
+        thr.setTooltip (TRANS ("Level of the 's' band where the reduction starts: lower = more 's' sounds are turned down"));
+        range.setTooltip (TRANS ("At most this much reduction"));
         gr.setBallistics (0.01f, 0.12f);
         section.enableGear ([this, title] { ctx.openPanel (std::make_unique<dsui::Panel> (ctx, fx), title + "  -  " + nameOf (ctx.engine, strip)); });
     }

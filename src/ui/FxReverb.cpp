@@ -105,13 +105,13 @@ private:
 
 juce::String spaceTip()
 {
-    juce::String tip = "The kind of space:";
+    juce::String tip = TRANS ("The kind of space:");
     for (int s = 0; s < dsp::ReverbSettings::numSpaces; ++s)
         tip << "\n" << dsp::Reverb::spaceNames()[s] << ": " << dsp::Reverb::spaceHint (s);
     return tip;
 }
 
-const juce::StringArray kSpaceLabels { "AMBIENCE", "ROOM", "HALL", "PLATE" };
+const juce::StringArray kSpaceLabels { TRANS ("AMBIENCE"), TRANS ("ROOM"), TRANS ("HALL"), TRANS ("PLATE") };
 
 /** The window: every setting of one reverb. */
 class Panel final : public AdvancedPanel
@@ -119,32 +119,32 @@ class Panel final : public AdvancedPanel
 public:
     Panel (UiContext& c, ReverbFx& f)
         : fx (f), envelope (f, true),
-          on (c, *f.on, "ON", theme::fxReverb),
+          on (c, *f.on, TRANS ("ON"), theme::fxReverb),
           space (c, *f.space, theme::fxReverb, kSpaceLabels),
-          size (c, *f.size, "SIZE", theme::fxReverb), preDelay (c, *f.preDelay, "PRE-DELAY", theme::fxReverb),
-          decay (c, *f.decay, "DECAY", theme::fxReverb), tone (c, *f.tone, "TONE", theme::fxReverb),
-          motion (c, *f.motion, "MOTION", theme::fxReverb),
-          lowCut (c, *f.lowCut, "LOW CUT", theme::fxReverb), highCut (c, *f.highCut, "HIGH CUT", theme::fxReverb),
-          width (c, *f.width, "WIDTH", theme::fxReverb), mix (c, *f.mix, "MIX", theme::fxReverb)
+          size (c, *f.size, TRANS ("SIZE"), theme::fxReverb), preDelay (c, *f.preDelay, "PRE-DELAY", theme::fxReverb),
+          decay (c, *f.decay, TRANS ("DECAY"), theme::fxReverb), tone (c, *f.tone, TRANS ("TONE"), theme::fxReverb),
+          motion (c, *f.motion, TRANS ("MOTION"), theme::fxReverb),
+          lowCut (c, *f.lowCut, TRANS ("LOW CUT"), theme::fxReverb), highCut (c, *f.highCut, TRANS ("HIGH CUT"), theme::fxReverb),
+          width (c, *f.width, TRANS ("WIDTH"), theme::fxReverb), mix (c, *f.mix, TRANS ("MIX"), theme::fxReverb)
     {
         showValues ({ &size, &preDelay, &decay, &tone, &motion, &lowCut, &highCut, &width, &mix });
         for (juce::Component* k : std::initializer_list<juce::Component*> { &envelope, &on, &space, &size, &preDelay, &decay, &tone, &motion,
                                                                            &lowCut, &highCut, &width, &mix, &info })
             addAndMakeVisible (k);
         space.setTooltip (spaceTip());
-        size.setTooltip ("How big the space is: longer distances between the reflections, a slower build-up. Independent of DECAY");
-        preDelay.setTooltip ("Gap before the reverb starts: keeps a voice or an instrument clear in front of its reverb");
-        decay.setTooltip ("How long the reverb rings (time to fade by 60 dB, for the mids)");
-        tone.setTooltip ("Dark = the highs die away fast (warm, far away), bright = they ring nearly as long as the mids (airy, like a plate)");
-        motion.setTooltip ("Slow movement inside the reverb: a smooth, lively tail instead of a metallic ring. 50 % = the usual for this space, 0 = still");
-        lowCut.setTooltip ("Removes the lows before the reverb (only from the reverb, not from the dry signal): less mud");
-        highCut.setTooltip ("Removes the highs before the reverb (only from the reverb): less hiss and sibilance in the tail");
-        width.setTooltip ("Stereo width of the reverb: 0 % = mono, 100 % = natural, more = wider");
-        mix.setTooltip ("How much reverb: up to 50 % the dry signal stays at full level and the reverb comes in, above 50 % the dry "
-                        "signal goes down (100 % = only the reverb, e.g. on an output used as a reverb return)");
-        info.setText ("Reverb\nA dense diffuser builds up the early sound, a feedback network of eight delay lines makes the tail. "
-                      "Its highs and lows decay at their own speed, and slow movement keeps it from ringing.\n\n"
-                      "Start with the space and DECAY, then MIX. TONE makes it warmer or brighter; LOW CUT keeps the bass clean.");
+        size.setTooltip (TRANS ("How big the space is: longer distances between the reflections, a slower build-up. Independent of DECAY"));
+        preDelay.setTooltip (TRANS ("Gap before the reverb starts: keeps a voice or an instrument clear in front of its reverb"));
+        decay.setTooltip (TRANS ("How long the reverb rings (time to fade by 60 dB, for the mids)"));
+        tone.setTooltip (TRANS ("Dark = the highs die away fast (warm, far away), bright = they ring nearly as long as the mids (airy, like a plate)"));
+        motion.setTooltip (TRANS ("Slow movement inside the reverb: a smooth, lively tail instead of a metallic ring. 50 % = the usual for this space, 0 = still"));
+        lowCut.setTooltip (TRANS ("Removes the lows before the reverb (only from the reverb, not from the dry signal): less mud"));
+        highCut.setTooltip (TRANS ("Removes the highs before the reverb (only from the reverb): less hiss and sibilance in the tail"));
+        width.setTooltip (TRANS ("Stereo width of the reverb: 0 % = mono, 100 % = natural, more = wider"));
+        mix.setTooltip (TRANS ("How much reverb: up to 50 % the dry signal stays at full level and the reverb comes in, above 50 % the dry ") +
+                        TRANS ("signal goes down (100 % = only the reverb, e.g. on an output used as a reverb return)"));
+        info.setText (TRANS ("Reverb\nA dense diffuser builds up the early sound, a feedback network of eight delay lines makes the tail. ") +
+                      TRANS ("Its highs and lows decay at their own speed, and slow movement keeps it from ringing.\n\n") +
+                      TRANS ("Start with the space and DECAY, then MIX. TONE makes it warmer or brighter; LOW CUT keeps the bass clean."));
         setSize (780, 2 * kPad + 2 * kCardHeight + kGap + 110);
     }
 
@@ -155,7 +155,7 @@ public:
         {
             auto top = r.removeFromTop (kCardHeight + 110);
             const auto left = top.removeFromLeft (300);
-            auto sp = card (left, "Space");
+            auto sp = card (left, TRANS ("Space"));
             on.setBounds (captionSlot (left, 44));
             info.setBounds (captionSlot (left, 20, 52).withSizeKeepingCentre (InfoButton::kSize, InfoButton::kSize));
             space.setBounds (sp.removeFromTop (22).withTrimmedTop (2));
@@ -163,17 +163,17 @@ public:
             hintArea = sp.removeFromTop (34);
             rowLayout (sp.withSizeKeepingCentre (sp.getWidth(), juce::jmin (sp.getHeight(), kKnobs)), { &size, &preDelay });
             top.removeFromLeft (kGap);
-            envelope.setBounds (card (top, "Envelope").reduced (0, 2));
+            envelope.setBounds (card (top, TRANS ("Envelope")).reduced (0, 2));
         }
         r.removeFromTop (kGap);
         const int w = (r.getWidth() - 2 * kGap) / 3;
         auto a = r.removeFromLeft (w);
-        rowLayout (card (a, "Decay"), { &decay, &tone, &motion });
+        rowLayout (card (a, TRANS ("Decay")), { &decay, &tone, &motion });
         r.removeFromLeft (kGap);
         auto b = r.removeFromLeft (w);
-        rowLayout (card (b, "Filter (reverb only)"), { &lowCut, &highCut, &width });
+        rowLayout (card (b, TRANS ("Filter (reverb only)")), { &lowCut, &highCut, &width });
         r.removeFromLeft (kGap);
-        rowLayout (card (r, "Output").withSizeKeepingCentre (110, kKnobs), { &mix });
+        rowLayout (card (r, TRANS ("Output")).withSizeKeepingCentre (110, kKnobs), { &mix });
     }
 
     void paintOverChildren (juce::Graphics& g) override
@@ -205,17 +205,17 @@ class ReverbUnit final : public juce::Component
 public:
     ReverbUnit (UiContext& c, ChannelFx& s, ReverbFx& f, const juce::String& title)
         : ctx (c), strip (s), fx (f), section (title, theme::fxReverb), envelope (f, false),
-          on (c, *f.on, "ON", theme::fxReverb),
+          on (c, *f.on, TRANS ("ON"), theme::fxReverb),
           space (c, *f.space, theme::fxReverb, rvui::kSpaceLabels),
-          decay (c, *f.decay, "DECAY", theme::fxReverb), tone (c, *f.tone, "TONE", theme::fxReverb),
-          mix (c, *f.mix, "MIX", theme::fxReverb)
+          decay (c, *f.decay, TRANS ("DECAY"), theme::fxReverb), tone (c, *f.tone, TRANS ("TONE"), theme::fxReverb),
+          mix (c, *f.mix, TRANS ("MIX"), theme::fxReverb)
     {
         addAndMakeVisible (section);
         for (juce::Component* x : std::initializer_list<juce::Component*> { &on, &space, &envelope, &decay, &tone, &mix }) section.addAndMakeVisible (x);
         space.setTooltip (rvui::spaceTip());
-        decay.setTooltip ("How long the reverb rings");
-        tone.setTooltip ("Dark (highs fade fast) .. bright (highs ring long)");
-        mix.setTooltip ("How much reverb (up to 50 % the dry signal stays at full level)");
+        decay.setTooltip (TRANS ("How long the reverb rings"));
+        tone.setTooltip (TRANS ("Dark (highs fade fast) .. bright (highs ring long)"));
+        mix.setTooltip (TRANS ("How much reverb (up to 50 % the dry signal stays at full level)"));
         section.enableGear ([this, title] { open (title); });
         section.setInterceptsMouseClicks (false, true);   // clicks on the picture reach mouseUp below
     }

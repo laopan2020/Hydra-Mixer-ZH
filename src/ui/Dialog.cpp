@@ -229,7 +229,7 @@ void show (juce::Component* near, Kind kind, juce::String title, juce::String me
 {
     auto* host = hostFor (near);
     if (host == nullptr) { if (done) done (-1); return; }
-    if (buttons.empty()) buttons.push_back ({ "OK", Button::Role::primary });
+    if (buttons.empty()) buttons.push_back ({ TRANS ("OK"), Button::Role::primary });
     new Overlay (*host, kind, std::move (title), std::move (message), std::move (buttons), std::move (done));   // deletes itself
 }
 
@@ -238,13 +238,13 @@ void confirm (juce::Component* near, Kind kind, juce::String title, juce::String
 {
     const auto role = kind == Kind::danger ? Button::Role::destructive : Button::Role::primary;
     show (near, kind, std::move (title), std::move (message),
-          { { std::move (okText), role }, { "Cancel", Button::Role::cancel } },
+          { { std::move (okText), role }, { TRANS ("Cancel"), Button::Role::cancel } },
           [onOk = std::move (onOk)] (int r) { if (r == 0 && onOk) onOk(); });
 }
 
 void message (juce::Component* near, Kind kind, juce::String title, juce::String text)
 {
-    show (near, kind, std::move (title), std::move (text), { { "OK", Button::Role::primary } }, nullptr);
+    show (near, kind, std::move (title), std::move (text), { { TRANS ("OK"), Button::Role::primary } }, nullptr);
 }
 void askText (juce::Component* near, juce::String title, juce::String message, juce::String initial,
               juce::String okText, std::function<void (juce::String)> onOk)
@@ -252,7 +252,7 @@ void askText (juce::Component* near, juce::String title, juce::String message, j
     auto* host = hostFor (near);
     if (host == nullptr) return;
     new Overlay (*host, Kind::question, std::move (title), std::move (message),
-                 { { std::move (okText), Button::Role::primary }, { "Cancel", Button::Role::cancel } }, nullptr,
+                 { { std::move (okText), Button::Role::primary }, { TRANS ("Cancel"), Button::Role::cancel } }, nullptr,
                  &initial, std::move (onOk));   // deletes itself
 }
 } // namespace hydra::dialog

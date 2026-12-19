@@ -281,7 +281,7 @@ public:
     virtual juce::String heading() const = 0;
     virtual juce::String intro() const { return {}; }
     virtual bool canContinue() const { return true; }
-    virtual juce::String continueText() const { return "Continue"; }
+    virtual juce::String continueText() const { return TRANS ("Continue"); }
     virtual bool showsContinue() const { return true; }
     /** Continue pressed: apply the choice; false = stay (error shown). */
     virtual bool apply() { return true; }
@@ -303,8 +303,8 @@ public:
         vm.onClick = [this] { wizard.go (Page::voicemeeter); };
         hydraFiles.onClick = [this] { wizard.go (Page::hydra); };
     }
-    juce::String heading() const override { return "Welcome to Hydra Mixer"; }
-    juce::String intro() const override { return "A few questions and your mixer is ready. You can change everything later."; }
+    juce::String heading() const override { return TRANS ("Welcome to Hydra Mixer"); }
+    juce::String intro() const override { return TRANS ("A few questions and your mixer is ready. You can change everything later."); }
     bool showsContinue() const override { return false; }
     Page nextPage() const override { return Page::device; }
     void resized() override
@@ -319,9 +319,9 @@ public:
     }
 
 private:
-    Tile fresh { 0, "Start fresh", "Choose your audio device and how many channels you want.", theme::accentIn },
-         vm { 1, "Import from Voicemeeter", "Takes over devices, routing, EQ, names and your MIDI mapping.", theme::accentHw },
-         hydraFiles { 2, "I have Hydra settings", "Load an exported settings file or a backup.", theme::accentVirt };
+    Tile fresh { 0, TRANS ("Start fresh"), TRANS ("Choose your audio device and how many channels you want."), theme::accentIn },
+         vm { 1, TRANS ("Import from Voicemeeter"), TRANS ("Takes over devices, routing, EQ, names and your MIDI mapping."), theme::accentHw },
+         hydraFiles { 2, TRANS ("I have Hydra settings"), TRANS ("Load an exported settings file or a backup."), theme::accentVirt };
 };
 
 //==============================================================================
@@ -334,7 +334,7 @@ public:
         addAndMakeVisible (note);
         note.setColour (juce::Label::textColourId, theme::textDim);
         note.setFont (theme::font (12.5f));
-        list.emptyText = "No audio device found.";
+        list.emptyText = TRANS ("No audio device found.");
         list.onActivate = [this] (int) { wizard.continuePressed(); };
 
         const auto current = ctx.engine.getMasterConfig();
@@ -352,7 +352,7 @@ public:
             {
                 if (isSoftwareEndpointName (n)) continue;   // a virtual cable / Voicemeeter's virtual ASIO is no main device
                 if (current.typeName == type && current.deviceName == n) sel = (int) items.size();
-                items.push_back ({ n, asio ? "ASIO driver: lowest latency, for audio interfaces" : "Windows device: works with any sound card",
+                items.push_back ({ n, asio ? TRANS ("ASIO driver: lowest latency, for audio interfaces") : TRANS ("Windows device: works with any sound card"),
                                    {}, asio ? theme::accentIn : theme::accentHw });
                 choices.push_back ({ type, n });
             }
@@ -363,12 +363,12 @@ public:
         if (rec >= 0) items[(size_t) rec].tag = "recommended";
         if (sel < 0 && ! items.empty()) sel = rec >= 0 ? rec : 0;
         list.setItems (std::move (items), sel);
-        note.setText ("The master device is Hydra's clock. Every other device (headset, cables, a second interface) is synced to it.",
+        note.setText (TRANS ("The master device is Hydra's clock. Every other device (headset, cables, a second interface) is synced to it."),
                       juce::dontSendNotification);
     }
 
-    juce::String heading() const override { return "Your main audio device"; }
-    juce::String intro() const override { return "Pick the interface or sound card your speakers or headphones are connected to."; }
+    juce::String heading() const override { return TRANS ("Your main audio device"); }
+    juce::String intro() const override { return TRANS ("Pick the interface or sound card your speakers or headphones are connected to."); }
     bool canContinue() const override { return list.getSelected() >= 0 || choices.empty(); }
     Page nextPage() const override { return Page::channels; }
 
@@ -385,7 +385,7 @@ public:
         const auto err = ctx.engine.setMasterConfig (cfg);
         if (err.isNotEmpty())
         {
-            dialog::message (&wizard, dialog::Kind::warning, "This device did not start", err + "\n\nIs another program using it (Voicemeeter, a DAW)? Pick another one or close that program.");
+            dialog::message (&wizard, dialog::Kind::warning, TRANS ("This device did not start"), err + TRANS ("\n\nIs another program using it (Voicemeeter, a DAW)? Pick another one or close that program."));
             return false;
         }
         if (ctx.session != nullptr) ctx.session->requestedMaster = cfg;
@@ -420,8 +420,8 @@ public:
         }
         for (int g = 0; g < 3; ++g) shown[g] = (float) value (g);
     }
-    juce::String heading() const override { return "How many channels?"; }
-    juce::String intro() const override { return "Start small: + adds a channel any time, right-click removes one."; }
+    juce::String heading() const override { return TRANS ("How many channels?"); }
+    juce::String intro() const override { return TRANS ("Start small: + adds a channel any time, right-click removes one."); }
     Page nextPage() const override { return Page::cables; }
 
     bool apply() override
@@ -533,9 +533,9 @@ private:
         const int now = group == 0 ? ctx.engine.numActiveInputs() : ctx.engine.numActiveBuses (group == 2);
         return firstSetup() ? juce::jmin (small, juce::jmax (group == 2 ? 0 : 1, now)) : now;
     }
-    Stepper ins { "Inputs", "Microphone, apps, games, cables: one channel per source", theme::accentIn, 1, kMaxInputs, startCount (0, 4) },
-            hws { "Hardware outputs (H)", "Speakers, headphones, audio interfaces", theme::accentHw, 1, kMaxHwBuses, startCount (1, 2) },
-            virts { "Virtual outputs (V)", "Mixes for apps: Discord, OBS, recordings", theme::accentVirt, 0, kMaxVirtBuses, startCount (2, 2) };
+    Stepper ins { TRANS ("Inputs"), TRANS ("Microphone, apps, games, cables: one channel per source"), theme::accentIn, 1, kMaxInputs, startCount (0, 4) },
+            hws { TRANS ("Hardware outputs (H)"), TRANS ("Speakers, headphones, audio interfaces"), theme::accentHw, 1, kMaxHwBuses, startCount (1, 2) },
+            virts { TRANS ("Virtual outputs (V)"), TRANS ("Mixes for apps: Discord, OBS, recordings"), theme::accentVirt, 0, kMaxVirtBuses, startCount (2, 2) };
     juce::Rectangle<int> preview;
     float shown[3] {};
     bool gliding = false;
@@ -552,8 +552,8 @@ public:
         addAndMakeVisible (ownCables);
         addAndMakeVisible (getVac);
         addAndMakeVisible (getVb);
-        styleToggle (ownCables, "Each virtual output gets a cable of its own (Hydra In / Hydra Out in Windows). Changing the number of "
-                                "cables restarts the cable driver (maybe one administrator prompt).");
+        styleToggle (ownCables, TRANS ("Each virtual output gets a cable of its own (Hydra In / Hydra Out in Windows). Changing the number of ") +
+                                TRANS ("cables restarts the cable driver (maybe one administrator prompt)."));
         ownCables.setToggleState (true, juce::dontSendNotification);
         getVac.onClick = [] { juce::URL ("https://vac.muzychenko.net/en/").launchInDefaultBrowser(); };
         getVb.onClick = [] { juce::URL ("https://vb-audio.com/Cable/").launchInDefaultBrowser(); };
@@ -563,21 +563,21 @@ public:
         for (auto& c : findVirtualCables (ctx.engine.getDeviceTypes()))
             if (! c.label.containsIgnoreCase ("Line") || ! vacInstalled) ++others;
         std::vector<ChoiceList::Item> items;
-        items.push_back ({ "Virtual Audio Cable", vacInstalled ? "Installed. Hydra manages the cables for you (recommended)."
-                                                               : "Not installed. Hydra can manage its cables for you.",
+        items.push_back ({ TRANS ("Virtual Audio Cable"), vacInstalled ? TRANS ("Installed. Hydra manages the cables for you (recommended).")
+                                                               : TRANS ("Not installed. Hydra can manage its cables for you."),
                            vacInstalled ? "recommended" : juce::String(), theme::accentVirt });
-        items.push_back ({ "VB-Cable or other cables", others > 0 ? juce::String (others) + " cable(s) found. Pick one per output in its device list."
-                                                                  : "None found. Install them, then pick one per output.",
+        items.push_back ({ TRANS ("VB-Cable or other cables"), others > 0 ? juce::String (others) + TRANS (" cable(s) found. Pick one per output in its device list.")
+                                                                  : TRANS ("None found. Install them, then pick one per output."),
                            {}, theme::accentHw });
-        items.push_back ({ "No cables for now", "Inputs still hear apps directly. Add cables later in Settings > Virtual Cables.", {}, theme::textDim });
+        items.push_back ({ TRANS ("No cables for now"), TRANS ("Inputs still hear apps directly. Add cables later in Settings > Virtual Cables."), {}, theme::textDim });
         list.setItems (std::move (items), vacInstalled ? 0 : others > 0 ? 1 : 2);
         list.onSelect = [this] (int) { resized(); };
     }
-    juce::String heading() const override { return "Virtual cables"; }
+    juce::String heading() const override { return TRANS ("Virtual cables"); }
     juce::String intro() const override
     {
-        return "Hydra hears apps directly. For Discord, OBS & co. to hear a virtual output, it plays into a virtual cable "
-               "that the app uses as its microphone.";
+        return TRANS ("Hydra hears apps directly. For Discord, OBS & co. to hear a virtual output, it plays into a virtual cable ") +
+               TRANS ("that the app uses as its microphone.");
     }
     Page nextPage() const override { return Page::plugins; }
 
@@ -618,8 +618,8 @@ public:
 
 private:
     ChoiceList list;
-    juce::ToggleButton ownCables { "Give each virtual output its own cable now" };
-    dialog::ActionButton getVac { { "Get Virtual Audio Cable" }, theme::accentIn }, getVb { { "Get VB-Cable" }, theme::accentIn };
+    juce::ToggleButton ownCables { TRANS ("Give each virtual output its own cable now") };
+    dialog::ActionButton getVac { { TRANS ("Get Virtual Audio Cable") }, theme::accentIn }, getVb { { TRANS ("Get VB-Cable") }, theme::accentIn };
     bool vacInstalled = false;
 };
 
@@ -649,11 +649,11 @@ public:
         folders.setText (lines.joinIntoString ("\n"), false);
         scan.setToggleState (any || ctx.engine.pluginHost.known.getNumTypes() == 0, juce::dontSendNotification);
     }
-    juce::String heading() const override { return "VST3 plugins"; }
+    juce::String heading() const override { return TRANS ("VST3 plugins"); }
     juce::String intro() const override
     {
-        return "Every channel can use VST3 effects next to Hydra's own. Scanning runs in the background, "
-               "a plugin that crashes is skipped.";
+        return TRANS ("Every channel can use VST3 effects next to Hydra's own. Scanning runs in the background, ") +
+               TRANS ("a plugin that crashes is skipped.");
     }
     Page nextPage() const override { return Page::extras; }
     bool apply() override
@@ -670,7 +670,7 @@ public:
     }
 
 private:
-    juce::ToggleButton scan { "Look for VST3 plugins in these folders" };
+    juce::ToggleButton scan { TRANS ("Look for VST3 plugins in these folders") };
     juce::TextEditor folders;
 };
 
@@ -680,9 +680,9 @@ class WelcomeWizard::ExtrasPage final : public PageBase
 public:
     explicit ExtrasPage (WelcomeWizard& w) : PageBase (w)
     {
-        styleToggle (autostart, "Starts right when you log on, with high priority, so audio works from the first moment.");
-        styleToggle (remote, "Hydra serves a page for your phone or tablet: faders, routing and scenes over Wi-Fi.");
-        styleToggle (network, "Hydra Link: send and receive audio between computers running Hydra, and the Hydra Link phone app.");
+        styleToggle (autostart, TRANS ("Starts right when you log on, with high priority, so audio works from the first moment."));
+        styleToggle (remote, TRANS ("Hydra serves a page for your phone or tablet: faders, routing and scenes over Wi-Fi."));
+        styleToggle (network, TRANS ("Hydra Link: send and receive audio between computers running Hydra, and the Hydra Link phone app."));
         styleToggle (updates);
         styleToggle (beta);
         for (auto* b : { &autostart, &remote, &network, &updates, &beta }) addAndMakeVisible (b);
@@ -702,8 +702,8 @@ public:
         beta.setEnabled (updates.getToggleState());
         updateNote();
     }
-    juce::String heading() const override { return "A few extras"; }
-    juce::String intro() const override { return "All of these can be changed later in the settings."; }
+    juce::String heading() const override { return TRANS ("A few extras"); }
+    juce::String intro() const override { return TRANS ("All of these can be changed later in the settings."); }
     Page nextPage() const override { return Page::finish; }
 
     bool apply() override
@@ -758,14 +758,14 @@ private:
     void updateNote()
     {
         const bool net = remote.getToggleState() || network.getToggleState();
-        note.setText (net ? "Network access: Windows asks once for permission (an administrator prompt), not at every start."
+        note.setText (net ? TRANS ("Network access: Windows asks once for permission (an administrator prompt), not at every start.")
                           : juce::String(), juce::dontSendNotification);
     }
-    juce::ToggleButton autostart { "Start Hydra Mixer with Windows" },
-                       remote { "Control Hydra from my phone or tablet (Hydra Remote)" },
-                       network { "Send audio over the network to other computers and phones (Hydra Link)" },
-                       updates { "Tell me when a new version is available" },
-                       beta { "Include beta versions (new features earlier, less tested)" };
+    juce::ToggleButton autostart { TRANS ("Start Hydra Mixer with Windows") },
+                       remote { TRANS ("Control Hydra from my phone or tablet (Hydra Remote)") },
+                       network { TRANS ("Send audio over the network to other computers and phones (Hydra Link)") },
+                       updates { TRANS ("Tell me when a new version is available") },
+                       beta { TRANS ("Include beta versions (new features earlier, less tested)") };
     juce::Label note;
 };
 
@@ -780,14 +780,14 @@ public:
         tour.onClick = [this] { wizard.done (Tour::full); };
         later.onClick = [this] { wizard.done (Tour::none); };
     }
-    juce::String heading() const override { return "Your mixer is ready"; }
+    juce::String heading() const override { return TRANS ("Your mixer is ready"); }
     juce::String intro() const override
     {
         auto& e = ctx.engine;
         juce::String s;
-        if (auto* d = e.getMasterDevice()) s << "Running on " << d->getName() << " with ";
-        s << e.numActiveInputs() << " inputs, " << e.numActiveBuses (false) << " hardware and " << e.numActiveBuses (true)
-          << " virtual outputs.";
+        if (auto* d = e.getMasterDevice()) s << TRANS ("Running on ") << d->getName() << " with ";
+        s << e.numActiveInputs() << " inputs, " << e.numActiveBuses (false) << TRANS (" hardware and ") << e.numActiveBuses (true)
+          << TRANS (" virtual outputs.");
         return s;
     }
     bool showsContinue() const override { return false; }
@@ -796,9 +796,9 @@ public:
     {
         g.setColour (theme::text);
         g.setFont (theme::font (16.0f, true));
-        g.drawText ("Want a quick tour?", getLocalBounds().withHeight (28), juce::Justification::centredLeft);
-        drawWrapped (g, "2 minutes, right in your mixer: what the areas are, how routing works, where the effects are. "
-                        "You do most of it yourself. You can pause it any time and continue later.",
+        g.drawText (TRANS ("Want a quick tour?"), getLocalBounds().withHeight (28), juce::Justification::centredLeft);
+        drawWrapped (g, TRANS ("2 minutes, right in your mixer: what the areas are, how routing works, where the effects are. ") +
+                        TRANS ("You do most of it yourself. You can pause it any time and continue later."),
                      getLocalBounds().toFloat().withTrimmedTop (32.0f).withHeight (60.0f), theme::font (13.5f), theme::textDim);
     }
     void resized() override
@@ -810,7 +810,7 @@ public:
     }
 
 private:
-    dialog::ActionButton tour { { "Show me around", dialog::Button::Role::primary }, theme::accentIn }, later { { "Not now" }, theme::accentIn };
+    dialog::ActionButton tour { { TRANS ("Show me around"), dialog::Button::Role::primary }, theme::accentIn }, later { { TRANS ("Not now") }, theme::accentIn };
 };
 
 //==============================================================================
@@ -824,13 +824,13 @@ public:
         addAndMakeVisible (note);
         note.setFont (theme::font (12.5f));
         note.setColour (juce::Label::textColourId, theme::warn);
-        note.setText ("Close Voicemeeter first, so its ASIO driver is free for Hydra.", juce::dontSendNotification);
-        list.emptyText = "Looking for Voicemeeter settings in Documents...";
+        note.setText (TRANS ("Close Voicemeeter first, so its ASIO driver is free for Hydra."), juce::dontSendNotification);
+        list.emptyText = TRANS ("Looking for Voicemeeter settings in Documents...");
         list.onSelect = [this] (int) { wizard.updateButtons(); };
         list.onActivate = [this] (int) { wizard.continuePressed(); };
         browse.onClick = [this]
         {
-            chooser = std::make_unique<juce::FileChooser> ("Voicemeeter settings (Menu > Save Settings)",
+            chooser = std::make_unique<juce::FileChooser> (TRANS ("Voicemeeter settings (Menu > Save Settings)"),
                                                            juce::File::getSpecialLocation (juce::File::userDocumentsDirectory), "*.xml");
             chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& fc)
             {
@@ -848,15 +848,15 @@ public:
             {
                 if (safe == nullptr) return;
                 for (auto& f : found) safe->files.push_back (f);
-                safe->list.emptyText = "No Voicemeeter settings found in Documents. In Voicemeeter: Menu > Save Settings, then Browse.";
+                safe->list.emptyText = TRANS ("No Voicemeeter settings found in Documents. In Voicemeeter: Menu > Save Settings, then Browse.");
                 safe->refill (safe->list.getSelected() >= 0 ? safe->list.getSelected() : 0);
             });
         });
     }
-    juce::String heading() const override { return "Import from Voicemeeter"; }
-    juce::String intro() const override { return "Pick the settings file Voicemeeter saved (Menu > Save Settings). The newest is on top."; }
+    juce::String heading() const override { return TRANS ("Import from Voicemeeter"); }
+    juce::String intro() const override { return TRANS ("Pick the settings file Voicemeeter saved (Menu > Save Settings). The newest is on top."); }
     bool canContinue() const override { return juce::isPositiveAndBelow (list.getSelected(), (int) files.size()); }
-    juce::String continueText() const override { return "Import"; }
+    juce::String continueText() const override { return TRANS ("Import"); }
     Page nextPage() const override { return Page::vmDone; }
 
     bool apply() override
@@ -867,7 +867,7 @@ public:
         const auto result = VoicemeeterImport::run (files[(size_t) i], ctx.engine, ctx.midi, true);
         if (! result.ok)
         {
-            dialog::message (&wizard, dialog::Kind::warning, "Import failed", result.report.joinIntoString ("\n"));
+            dialog::message (&wizard, dialog::Kind::warning, TRANS ("Import failed"), result.report.joinIntoString ("\n"));
             return false;
         }
         wizard.vmReport = result.report;
@@ -919,8 +919,8 @@ public:
         tour.onClick = [this] { wizard.done (Tour::voicemeeter); };
         later.onClick = [this] { wizard.done (Tour::none); };
     }
-    juce::String heading() const override { return "Imported"; }
-    juce::String intro() const override { return "Your Voicemeeter setup is now in Hydra. Want to see what is different (1 minute)?"; }
+    juce::String heading() const override { return TRANS ("Imported"); }
+    juce::String intro() const override { return TRANS ("Your Voicemeeter setup is now in Hydra. Want to see what is different (1 minute)?"); }
     bool showsContinue() const override { return false; }
     Page nextPage() const override { return Page::vmDone; }
     void resized() override
@@ -936,7 +936,7 @@ public:
 
 private:
     juce::TextEditor report;
-    dialog::ActionButton tour { { "Show the differences", dialog::Button::Role::primary }, theme::accentIn }, later { { "Not now" }, theme::accentIn };
+    dialog::ActionButton tour { { TRANS ("Show the differences"), dialog::Button::Role::primary }, theme::accentIn }, later { { TRANS ("Not now") }, theme::accentIn };
 };
 
 //==============================================================================
@@ -966,10 +966,10 @@ public:
         };
         refill (files.empty() ? -1 : 0);
     }
-    juce::String heading() const override { return "Load your Hydra settings"; }
-    juce::String intro() const override { return "An exported settings file (Settings > Backup & Transfer) or one of the automatic backups."; }
+    juce::String heading() const override { return TRANS ("Load your Hydra settings"); }
+    juce::String intro() const override { return TRANS ("An exported settings file (Settings > Backup & Transfer) or one of the automatic backups."); }
     bool canContinue() const override { return juce::isPositiveAndBelow (list.getSelected(), (int) files.size()); }
-    juce::String continueText() const override { return "Load"; }
+    juce::String continueText() const override { return TRANS ("Load"); }
     Page nextPage() const override { return Page::hydra; }
 
     bool apply() override
@@ -979,7 +979,7 @@ public:
         juce::String err;
         if (! ctx.session->importFrom (files[(size_t) i], err))
         {
-            dialog::message (&wizard, dialog::Kind::warning, "Not loaded", err);
+            dialog::message (&wizard, dialog::Kind::warning, TRANS ("Not loaded"), err);
             return false;
         }
         if (wizard.onChanged) wizard.onChanged();
@@ -1021,9 +1021,9 @@ WelcomeWizard::WelcomeWizard (UiContext& c, juce::Component& host) : ctx (c)
     skipBtn.onClick = [this]
     {
         juce::Component::SafePointer<WelcomeWizard> safe (this);
-        dialog::confirm (this, dialog::Kind::question, "Skip the setup?",
-                         "Hydra starts with its default channels on your Windows default device. You can run this setup again "
-                         "any time: Tools > Setup wizard.", "Skip", [safe] { if (safe != nullptr) safe->done (Tour::none); });
+        dialog::confirm (this, dialog::Kind::question, TRANS ("Skip the setup?"),
+                         TRANS ("Hydra starts with its default channels on your Windows default device. You can run this setup again ") +
+                         TRANS ("any time: Tools > Setup wizard."), TRANS ("Skip"), [safe] { if (safe != nullptr) safe->done (Tour::none); });
     };
     setWantsKeyboardFocus (true);
     setAlwaysOnTop (true);
@@ -1176,20 +1176,20 @@ InstallerPanel::InstallerPanel (Mode m) : mode (m)
     addAndMakeVisible (secondary);
     if (mode == Mode::install)
     {
-        title = "Install Hydra Mixer " + version;
-        text = "Installs for your Windows user in " + install::installDir().getFullPathName()
-             + ". No administrator rights needed, and updates install themselves from inside the app.";
+        title = TRANS ("Install Hydra Mixer ") + version;
+        text = TRANS ("Installs for your Windows user in ") + install::installDir().getFullPathName()
+             + TRANS (". No administrator rights needed, and updates install themselves from inside the app.");
         if (install::isInstalled())
         {
             const auto old = install::installedVersion();
-            text << "\n\nHydra Mixer " << (old.isNotEmpty() ? old + " " : juce::String()) << "is installed: it is replaced, your settings stay.";
-            primary.setText (old.isNotEmpty() && install::compareVersions (old, version) > 0 ? "Install older version" : "Update");
+            text << TRANS ("\n\nHydra Mixer ") << (old.isNotEmpty() ? old + " " : juce::String()) << TRANS ("is installed: it is replaced, your settings stay.");
+            primary.setText (old.isNotEmpty() && install::compareVersions (old, version) > 0 ? TRANS ("Install older version") : TRANS ("Update"));
         }
         for (auto* b : { &startMenu, &desktop, &firewall, &launch }) addAndMakeVisible (b);
         startMenu.setToggleState (true, juce::dontSendNotification);
         firewall.setToggleState (! install::firewallAllows (install::installedExe()), juce::dontSendNotification);
-        firewall.setTooltip ("Windows remembers network access per program path. Allowed once here, Hydra Link and the phone "
-                             "control work in every network without asking again, also after updates.");
+        firewall.setTooltip (TRANS ("Windows remembers network access per program path. Allowed once here, Hydra Link and the phone ") +
+                             TRANS ("control work in every network without asking again, also after updates."));
         launch.setToggleState (true, juce::dontSendNotification);
         primary.onClick = [this] { startInstall(); };
         secondary.onClick = [this] { if (onFinished) onFinished (false); };
@@ -1197,13 +1197,13 @@ InstallerPanel::InstallerPanel (Mode m) : mode (m)
     }
     else
     {
-        title = "Uninstall Hydra Mixer";
-        text = "Removes Hydra Mixer from this computer: the program, its Start menu entry, start with Windows and its firewall rule.";
+        title = TRANS ("Uninstall Hydra Mixer");
+        text = TRANS ("Removes Hydra Mixer from this computer: the program, its Start menu entry, start with Windows and its firewall rule.");
         addAndMakeVisible (keepSettings);
         keepSettings.setToggleState (true, juce::dontSendNotification);
         primary.spec.role = dialog::Button::Role::destructive;
-        primary.setText ("Uninstall");
-        secondary.setText ("Cancel");
+        primary.setText (TRANS ("Uninstall"));
+        secondary.setText (TRANS ("Cancel"));
         primary.onClick = [this] { startUninstall(); };
         secondary.onClick = [this] { if (onFinished) onFinished (true); };
     }
@@ -1267,17 +1267,17 @@ void InstallerPanel::startInstall()
     repaint();
     struct Job final : juce::Thread
     {
-        Job (InstallerPanel& p, install::Options opt, bool s) : juce::Thread ("Install"), panel (p), o (opt), start (s) {}
+        Job (InstallerPanel& p, install::Options opt, bool s) : juce::Thread (TRANS ("Install")), panel (p), o (opt), start (s) {}
         void run() override
         {
             auto say = [this] (const juce::String& s) { const juce::ScopedLock sl (panel.lock); panel.status = s; };
-            say ("Closing the running Hydra Mixer...");
+            say (TRANS ("Closing the running Hydra Mixer..."));
             install::closeRunningInstance (10000);
-            say (o.firewall ? "Copying, then Windows asks once to allow network access..." : "Copying...");
+            say (o.firewall ? TRANS ("Copying, then Windows asks once to allow network access...") : "Copying...");
             const auto err = install::installFrom (install::runningExe(), install::currentVersion(), o);
             if (err.isNotEmpty())
             {
-                { const juce::ScopedLock sl (panel.lock); panel.error = "Installation failed: " + err; }
+                { const juce::ScopedLock sl (panel.lock); panel.error = TRANS ("Installation failed: ") + err; }
                 panel.state = 3;
                 return;
             }
@@ -1296,7 +1296,7 @@ void InstallerPanel::startInstall()
 void InstallerPanel::startUninstall()
 {
     state = 1;
-    status = "Removing Hydra Mixer...";
+    status = TRANS ("Removing Hydra Mixer...");
     primary.setEnabled (false);
     secondary.setEnabled (false);
     keepSettings.setEnabled (false);
@@ -1304,7 +1304,7 @@ void InstallerPanel::startUninstall()
     repaint();
     struct Job final : juce::Thread
     {
-        Job (InstallerPanel& p, bool k) : juce::Thread ("Uninstall"), panel (p), keep (k) {}
+        Job (InstallerPanel& p, bool k) : juce::Thread (TRANS ("Uninstall")), panel (p), keep (k) {}
         void run() override
         {
             install::closeRunningInstance (10000);
@@ -1328,7 +1328,7 @@ void InstallerPanel::timerCallback()
         stopTimer();
         primary.setEnabled (true);
         secondary.setEnabled (true);
-        primary.setText ("Try again");
+        primary.setText (TRANS ("Try again"));
         for (auto* b : { &startMenu, &desktop, &firewall, &launch }) b->setEnabled (true);
     }
     if (s == 2)

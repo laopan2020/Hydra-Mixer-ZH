@@ -136,8 +136,8 @@ private:
     juce::String title;
     Toggle onToggle;
     EqGraph graph;
-    Chip menu { "EQ  ...", theme::text };
-    Chip matchChip { "MATCH", theme::text };
+    Chip menu { TRANS ("EQ  ..."), theme::text };
+    Chip matchChip { TRANS ("MATCH"), theme::text };
     std::unique_ptr<juce::Component> modeButton, sideSwitch;   // channel mode, side shown (Inspector.cpp)
     std::unique_ptr<Toggle> deltaToggle;
     uint32_t shownMode = ~0u;
@@ -156,7 +156,7 @@ private:
     std::unique_ptr<juce::dsp::FFT> fft;
     std::vector<float> window, fftData;
     Analyzer after, before;   // after the EQ (coloured) / before it (grey, optional)
-    juce::ToggleButton showInput { "Show input" };
+    juce::ToggleButton showInput { TRANS ("Show input") };
     bool inputShown = false;
     juce::AudioBuffer<float> readBuf { 2, 2048 };
     double lastFrame = 0.0;

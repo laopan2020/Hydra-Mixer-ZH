@@ -155,9 +155,9 @@ private:
     void finishRename (bool apply);
 
     RoomLibrary& lib;
-    juce::ListBox list { "Measurements", this };
-    juce::TextButton importButton { "Import..." }, exportButton { "Export..." }, deleteButton { "Delete" }, loadButton { "Load" };
-    AddButton calibrateButton { "Calibrate speakers" };
+    juce::ListBox list { TRANS ("Measurements"), this };
+    juce::TextButton importButton { "Import..." }, exportButton { "Export..." }, deleteButton { TRANS ("Delete") }, loadButton { TRANS ("Load") };
+    AddButton calibrateButton { TRANS ("Calibrate speakers") };
     std::unique_ptr<juce::TextEditor> renameEditor;
     int renameRow = -1;
     juce::Rectangle<int> emptyArea;
@@ -201,8 +201,8 @@ private:
     CorrectionTarget* target = nullptr;
     std::vector<pool::Entry> entries;
     juce::String signature, shownLinked;
-    juce::ListBox list { "Corrections", this };
-    juce::TextButton useButton { "Use" }, deleteButton { "Delete" };
+    juce::ListBox list { TRANS ("Corrections"), this };
+    juce::TextButton useButton { TRANS ("Use") }, deleteButton { TRANS ("Delete") };
     std::unique_ptr<juce::TextEditor> renameEditor;
     int renameRow = -1;
     juce::Rectangle<int> emptyArea;
@@ -237,10 +237,10 @@ private:
     RoomLibrary& lib;
     Mode mode = Mode::response;
     juce::ComboBox viewOption, compareBox, wfLowBox, wfHighBox, wfLengthBox;
-    Chip tabs[5] { Chip ("Response"), Chip ("Waterfall 3D"), Chip ("Decay (RT60)"), Chip ("Impulse"), Chip ("Positions") };
-    Chip sideChips[2] { Chip ("Left speaker"), Chip ("Right speaker") };
+    Chip tabs[5] { Chip (TRANS ("Response")), Chip (TRANS ("Waterfall 3D")), Chip (TRANS ("Decay (RT60)")), Chip (TRANS ("Impulse")), Chip (TRANS ("Positions")) };
+    Chip sideChips[2] { Chip (TRANS ("Left speaker")), Chip (TRANS ("Right speaker")) };
     int viewSide = 0;
-    juce::TextButton exportButton { "Export..." }, calibrateButton { "Calibrate speakers..." };
+    juce::TextButton exportButton { "Export..." }, calibrateButton { TRANS ("Calibrate speakers...") };
     double wfLo = 20.0, wfHi = 500.0;
     const RoomMeasurement* comparePtr = nullptr;
     std::unique_ptr<Chart> chart;
@@ -302,12 +302,12 @@ private:
     juce::String shownCalName;
     const RoomMeasurement* shownCalFor = nullptr;   // only compared
     juce::Slider cutSlider, boostSlider, bandsSlider, detailSlider;
-    juce::ToggleButton nearToggle { "Use the speakers' near field above 400 Hz" },
-                       alignToggle { "Time-align left and right" };
+    juce::ToggleButton nearToggle { TRANS ("Use the speakers' near field above 400 Hz") },
+                       alignToggle { TRANS ("Time-align left and right") };
     std::unique_ptr<ChoiceCard> presetCards[3], levelCards[2];
     bool keepLoudness = true;
-    Chip sideChips[2] { Chip ("Left speaker"), Chip ("Right speaker") };
-    juce::TextButton calibrateButton { "Calibrate speakers..." };
+    Chip sideChips[2] { Chip (TRANS ("Left speaker")), Chip (TRANS ("Right speaker")) };
+    juce::TextButton calibrateButton { TRANS ("Calibrate speakers...") };
     std::unique_ptr<Chart> chart;
     juce::String status;
     juce::Colour statusColour = theme::textDim;
@@ -330,8 +330,8 @@ public:
     /** Validate / Refine (shown only if set). */
     std::function<void()> onValidate;
     /** Shown instead of the curve while there is no profile. */
-    juce::String emptyHint { "No correction profile yet.\n\n\"Calibrate speakers\" guides you step by step through measuring your "
-                             "speakers in the room (the button at the top of the measurements)." };
+    juce::String emptyHint { TRANS ("No correction profile yet.\n\n\"Calibrate speakers\" guides you step by step through measuring your ") +
+                             TRANS ("speakers in the room (the button at the top of the measurements).") };
     /** Validating needs a profile made from a measurement of the library (the loaded one). */
     void setCanValidate (bool);
 
@@ -347,7 +347,7 @@ private:
     CorrectionTarget& target;
     juce::Colour colour;
     juce::Slider level;
-    juce::TextButton validateButton { "Validate / Refine..." }, exportButton { "Export APO..." }, clearButton { "Clear" };
+    juce::TextButton validateButton { TRANS ("Validate / Refine...") }, exportButton { TRANS ("Export APO...") }, clearButton { TRANS ("Clear") };
     std::unique_ptr<Curve> curve;
     std::unique_ptr<juce::FileChooser> chooser;
     juce::Rectangle<int> infoArea, levelArea, levelInfoArea, bandsArea;

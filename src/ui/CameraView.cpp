@@ -8,7 +8,7 @@ namespace
 {
 constexpr int kPanelWidth = 380, kRow = 30, kPreviewWidth = 960;
 
-const char* groupName (int g)
+juce::String groupName (int g)
 {
     switch (g)
     {
@@ -248,7 +248,7 @@ public:
                         if (! any)
                         {
                             any = true;
-                            auto t = std::make_unique<juce::Label> (juce::String(), juce::String (groupName (g)).toUpperCase());
+                            auto t = std::make_unique<juce::Label> (juce::String(), groupName (g).toUpperCase());
                             t->setFont (theme::font (12.0f, true));
                             t->setColour (juce::Label::textColourId, theme::textDim);
                             addAndMakeVisible (*t);

@@ -2003,11 +2003,10 @@ juce::AttributedString CorrectionWizard::bodyText() const
             addPara (s, TRANS ("This assistant measures how your speakers sound at your listening position and builds a correction that ") +
                         TRANS ("removes what the room adds: booming bass notes, dips and colourations. It takes about 5 to 10 minutes.\n\n"));
             addPara (s, TRANS ("You need\n"), theme::text, true);
-            addPara (s, juce::String::fromUTF8 ("\xe2\x80\xa2  A measurement microphone, e.g. miniDSP UMIK-1, Behringer ECM8000 or Dayton EMM-6. Headset and " +
-                        TRANS ("webcam microphones are not accurate enough.\n") +
-                        "\xe2\x80\xa2  A microphone stand (or a tripod) so the microphone stays still.\n"
-                        "\xe2\x80\xa2  A quiet room: no music, fans or talking during the test sounds.\n"
-                        "\xe2\x80\xa2  Your speakers on output ") + out + ".");
+            addPara (s, TRANS ("\xe2\x80\xa2  A measurement microphone, e.g. miniDSP UMIK-1, Behringer ECM8000 or Dayton EMM-6. Headset and webcam microphones are not accurate enough.\n"
+                               "\xe2\x80\xa2  A microphone stand (or a tripod) so the microphone stays still.\n"
+                               "\xe2\x80\xa2  A quiet room: no music, fans or talking during the test sounds.\n"
+                               "\xe2\x80\xa2  Your speakers on output ") + out + ".");
             break;
         case Step::speakers:
             addPara (s, TRANS ("The test sounds play on ") + out + TRANS (". Set your speakers (or the volume knob of your interface) to the level you ") +
@@ -2017,20 +2016,20 @@ juce::AttributedString CorrectionWizard::bodyText() const
             addPara (s, TRANS ("Choose the input your measurement microphone is plugged into. If it isn't on a channel yet, pick ") +
                         TRANS ("\"Other device\": it is opened only for the measurement.\n\n"));
             addPara (s, TRANS ("Calibration file  "), theme::text, true);
-            addPara (s, juce::String::fromUTF8 ("USB measurement microphones come with a personal calibration file (download it with the serial number). "
+            addPara (s, TRANS ("USB measurement microphones come with a personal calibration file (download it with the serial number). "
                         "Import it here; choose the 90\xc2\xb0 file if there are two, because the microphone will point at the ceiling."));
             break;
         case Step::nearField:
             addPara (s, TRANS ("Optional, about a minute. Hold the microphone 1 - 2 cm in front of the larger driver of the left speaker, ") +
                         TRANS ("pointing at it, and click Measure. A quiet sweep plays (its level adjusts itself), then the other speaker ") +
                         TRANS ("plays for a moment. Do the same at the right speaker, then put the microphone back at the listening position.\n\n"));
-            addPara (s, "Why?  ", theme::text, true);
+            addPara (s, TRANS ("Why?  "), theme::text, true);
             addPara (s, TRANS ("Up close the speaker drowns out the room: Hydra hears the speaker's own response and can correct it up to ") +
                         TRANS ("the highest frequencies, without chasing reflections that only exist at one spot of the room. The travel ") +
                         TRANS ("times also show where the speakers stand and, later, where the microphone really is."));
             break;
         case Step::placement:
-            addPara (s, juce::String::fromUTF8 ("\xe2\x80\xa2  Put the microphone where your head is when you listen.\n"
+            addPara (s, TRANS ("\xe2\x80\xa2  Put the microphone where your head is when you listen.\n"
                         "\xe2\x80\xa2  At ear height, pointing straight up at the ceiling.\n"
                         "\xe2\x80\xa2  On a stand, not in your hand. Nothing between the microphone and the speakers.\n\n"));
             addPara (s, TRANS ("Measuring several positions around your head gives a correction that works in the whole listening area ") +

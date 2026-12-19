@@ -49,7 +49,7 @@ void apply (const juce::String& code)
     if (auto f = packFile (current()); f.existsAsFile())
         contents = f.loadFileAsString();
     else if (current() == "zh-CN")
-        contents = juce::String::fromUTF8 (LangData::zh_CN_txt, LangData::zh_CN_txtSize);
+        contents = juce::String::fromUTF8 (LangData::zhCN_txt, LangData::zhCN_txtSize);
     if (contents.isEmpty())
     {
         juce::LocalisedStrings::setCurrentMappings (nullptr);   // unknown pack: English original

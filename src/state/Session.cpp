@@ -370,6 +370,7 @@ bool Session::save (const juce::File& f) const
     app->setAttribute ("stripCollapsed", prefs.stripCollapsed);
     app->setAttribute ("stripPinned", prefs.stripPinned);
     app->setAttribute ("theme", prefs.theme);
+    app->setAttribute ("language", prefs.language);
     app->setAttribute ("netEnabled", prefs.netEnabled);
     if (prefs.netPort != net::kDefaultPort) app->setAttribute ("netPort", prefs.netPort);
     if (prefs.netName.isNotEmpty()) app->setAttribute ("netName", prefs.netName);
@@ -489,6 +490,7 @@ bool Session::load (const juce::File& f)
         prefs.stripCollapsed = app->getIntAttribute ("stripCollapsed", 0) & 7;
         prefs.stripPinned = app->getIntAttribute ("stripPinned", 0) & 7;
         prefs.theme = app->getStringAttribute ("theme", "dark");
+        prefs.language = app->getStringAttribute ("language", "zh-CN");
         prefs.netEnabled = app->getBoolAttribute ("netEnabled", false);
         prefs.netPort = juce::jlimit (1, 65535, app->getIntAttribute ("netPort", net::kDefaultPort));
         prefs.netName = app->getStringAttribute ("netName");

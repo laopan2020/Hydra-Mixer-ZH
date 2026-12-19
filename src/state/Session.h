@@ -92,6 +92,7 @@ public:
         int stripCollapsed = 0;        // groups of strips folded to a narrow summary (bit 0 inputs, 1 hardware, 2 virtual outputs)
         int stripPinned = 0;           // groups always shown in full, the others scroll (same bits)
         juce::String theme = "dark";    // look of the app (theme::styleFromName: dark, darker, legacy)
+        juce::String language = "zh-CN"; // UI language code (ui/Lang.h: "en", "zh-CN", or a custom pack)
         bool netEnabled = false;       // Hydra Link: audio over the network (engine/NetLink.h); off = no port open
         int netPort = 6980;            // UDP port of Hydra Link (net::kDefaultPort)
         juce::String netName;          // this computer as other Hydras see it (empty = Windows computer name)

@@ -9,6 +9,7 @@
 #include "engine/PhoneCamera.h"
 #include "remote/RemoteControl.h"
 #include "ui/Dialog.h"
+#include "ui/Lang.h"
 #include "ui/UiWatch.h"
 #include "state/Install.h"
 #include "state/Updater.h"
@@ -210,7 +211,7 @@ public:
             theme::drawLogo (g, { 4.0f, 3.0f, 24.0f, 26.0f });
         }
         setIconImage (img, img);
-        setIconTooltip ("Hydra Mixer");
+        setIconTooltip (TRANS ("Hydra Mixer"));
     }
 
     void mouseDown (const juce::MouseEvent& e) override
@@ -221,9 +222,9 @@ public:
             return;
         }
         juce::PopupMenu m;
-        m.addItem ("Show Hydra Mixer", show);
+        m.addItem (TRANS ("Show Hydra Mixer"), show);
         m.addSeparator();
-        m.addItem ("Shut down Hydra Mixer", quit);
+        m.addItem (TRANS ("Shut down Hydra Mixer"), quit);
         juce::Process::makeForegroundProcess(); // otherwise the menu does not close when clicking elsewhere
         m.showMenuAsync (juce::PopupMenu::Options());
     }
@@ -250,6 +251,7 @@ public:
 
     void initialise (const juce::String& commandLine) override
     {
+        lang::apply (lang::storedCode());   // UI language, before any window (ui/Lang.h)
         if (isVacJob (commandLine))
         {
             // Started elevated by VacCables: set the number of cables, restart the driver and quit.
@@ -288,7 +290,7 @@ public:
             lnf.refreshColours();
             const bool uninstalling = commandLine.contains (install::kUninstallArgument);
             auto* panel = new InstallerPanel (uninstalling ? InstallerPanel::Mode::uninstall : InstallerPanel::Mode::install);
-            installer = std::make_unique<ToolWindow> (uninstalling ? "Hydra Mixer" : "Hydra Mixer Setup", panel, panel->getWidth(), panel->getHeight() + 32);
+            installer = std::make_unique<ToolWindow> (uninstalling ? TRANS ("Hydra Mixer") : TRANS ("Hydra Mixer Setup"), panel, panel->getWidth(), panel->getHeight() + 32);
             installer->setResizable (false, false);
             installer->onClose = [this] { quit(); };
             panel->onFinished = [this, commandLine] (bool quitNow)
@@ -322,6 +324,8 @@ public:
         session = std::make_unique<Session> (*engine, *midi);
         session->hotkeys = hotkeys.get();
         const bool loaded = session->loadDefault();
+        lang::apply (session->prefs.language);   // the session is the source of truth (language.txt mirrors it)
+        lang::storeCode (session->prefs.language);
         if (! loaded) session->prefs.setupDone = false;   // first start: the welcome wizard
         deviceNamer = std::make_unique<DeviceNamer> (*engine, session->deviceRenames);
         session->deviceNamer = deviceNamer.get();
@@ -395,14 +399,14 @@ public:
         lastState = stateKey();
         startedWithWindows = commandLine.contains (Autostart::kArgument);
         logLine ("started" + juce::String (startedWithWindows ? " with Windows" : "") + ", session "
-                 + juce::String (loaded ? "loaded" : "not found / defaults"));
+                 + juce::String (loaded ? "loaded" : TRANS ("not found / defaults")));
         checkMasterAfterStart();
         if (auto* mc = window->getMain())
         {
             if (! session->prefs.setupDone) mc->startWelcome();
             else mc->showTourResume();
             if (commandLine.contains (install::kUpdatedArgument))
-                mc->notify ("Hydra Mixer " + install::currentVersion() + " is installed", 4.0);
+                mc->notify (TRANS ("Hydra Mixer ") + install::currentVersion() + TRANS (" is installed"), 4.0);
         }
         if (commandLine.contains (install::kUpdatedArgument)) logLine ("running " + install::currentVersion() + " after an update / installation");
         startTimer (1000);
@@ -469,14 +473,14 @@ private:
         {
             logLine ("update " + st.release.version + " not installed: " + err);
             if (window != nullptr)
-                dialog::message (window->getMain(), dialog::Kind::warning, "Update not installed", err);
+                dialog::message (window->getMain(), dialog::Kind::warning, TRANS ("Update not installed"), err);
             return;
         }
         if (! install::launchInstalled (true))
         {
             if (window != nullptr)
-                dialog::message (window->getMain(), dialog::Kind::warning, "Update installed",
-                                 "The new version is installed but did not start. Start Hydra Mixer again from the Start menu.");
+                dialog::message (window->getMain(), dialog::Kind::warning, TRANS ("Update installed"),
+                                 TRANS ("The new version is installed but did not start. Start Hydra Mixer again from the Start menu."));
             return;
         }
         logLine ("update " + st.release.version + " installed, restarting");
@@ -647,7 +651,7 @@ private:
         }
         if (! was || before.port != hub.getConfig().port)
             logLine ("Hydra Link on, port " + juce::String (hub.getConfig().port) + ", name " + hub.getName()
-                     + (c.password.isNotEmpty() ? ", encrypted" : ", local network only"));
+                     + (c.password.isNotEmpty() ? TRANS (", encrypted") : TRANS (", local network only")));
         if (! was) engine->rebuildGraph();
     }
 
@@ -764,13 +768,13 @@ private:
         showWindow();
         logLine ("Hydra Link: " + r.name + " (" + r.address + ") asks to connect");
         const juce::String what = phone
-            ? "The phone \"" + r.name + "\" (" + r.address + ") wants to connect to this Hydra: audio in both directions "
-              "and control of the mixer from the Hydra Link app."
-            : "The computer \"" + r.name + "\" (" + r.address + ") wants to connect to this Hydra: send audio to it and "
-              "receive audio from it over Hydra Link.";
-        dialog::show (window->getMain(), dialog::Kind::question, "Connect " + r.name + "?",
-                      what + "\n\nOnce allowed it connects without asking again (Settings > Network lists the connected devices).",
-                      { { "Allow", dialog::Button::Role::primary }, { "Deny", dialog::Button::Role::cancel } },
+            ? TRANS ("The phone \"") + r.name + "\" (" + r.address + TRANS (") wants to connect to this Hydra: audio in both directions ") +
+              TRANS ("and control of the mixer from the Hydra Link app.")
+            : TRANS ("The computer \"") + r.name + "\" (" + r.address + TRANS (") wants to connect to this Hydra: send audio to it and ") +
+              TRANS ("receive audio from it over Hydra Link.");
+        dialog::show (window->getMain(), dialog::Kind::question, TRANS ("Connect ") + r.name + "?",
+                      what + TRANS ("\n\nOnce allowed it connects without asking again (Settings > Network lists the connected devices)."),
+                      { { TRANS ("Allow"), dialog::Button::Role::primary }, { TRANS ("Deny"), dialog::Button::Role::cancel } },
                       [this, r, phone] (int choice)
                       {
                           pairDialogOpen = false;

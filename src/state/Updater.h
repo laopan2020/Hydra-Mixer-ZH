@@ -3,7 +3,7 @@
 
 namespace hydra
 {
-/** Looks for new releases of Hydra Mixer on GitHub (TicT4x/Hydra-Mixer) and downloads them.
+/** Looks for new releases of Hydra Mixer on GitHub (laopan2020/Hydra-Mixer-ZH, this Chinese fork) and downloads them.
 
     Releases marked as pre-release on GitHub are betas: offered only with "Include beta versions" on. A release
     needs an asset "HydraMixer-<ver>-win64.exe"; its SHA-256 (GitHub's asset digest) is checked after the download.
@@ -12,7 +12,7 @@ namespace hydra
 class Updater
 {
 public:
-    static constexpr const char* kRepo = "TicT4x/Hydra-Mixer";
+    static constexpr const char* kRepo = "laopan2020/Hydra-Mixer-ZH";   // Chinese fork: updates come from here, not upstream
 
     struct Release
     {

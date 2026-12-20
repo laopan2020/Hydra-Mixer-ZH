@@ -2,6 +2,7 @@
 #include "Autostart.h"
 #include "engine/PhoneCamera.h"
 #include "camera/VideoCodec.h"
+#include "LangData.h"   // embedded language packs (CMake: HydraLangData)
 
 #include <windows.h>
 #include <shellapi.h>
@@ -105,7 +106,7 @@ bool writeUninstallEntry (const juce::String& version, juce::int64 bytes)
     ok &= setRegString (key, L"InstallLocation", installDir().getFullPathName());
     ok &= setRegString (key, L"DisplayIcon", exe + ",0");
     ok &= setRegString (key, L"UninstallString", "\"" + exe + "\" " + kUninstallArgument);
-    setRegString (key, L"URLInfoAbout", "https://github.com/TicT4x/Hydra-Mixer");
+    setRegString (key, L"URLInfoAbout", "https://github.com/laopan2020/Hydra-Mixer-ZH");
     setRegString (key, L"InstallDate", juce::Time::getCurrentTime().formatted ("%Y%m%d"));
     setRegDword (key, L"EstimatedSize", (DWORD) (bytes / 1024));
     setRegDword (key, L"NoModify", 1);
@@ -253,6 +254,17 @@ juce::String installFrom (const juce::File& source, const juce::String& version,
         if (! fresh.moveFileTo (target)) return "Cannot move the new exe into place";
     }
     writeUninstallEntry (version, target.getSize());
+    // Language-pack template next to the exe (only when missing, so edits and custom packs stay):
+    // copy lang/en.txt to e.g. lang/ja.txt, translate it, pick it in Settings > Display. The Chinese
+    // pack itself is built into the exe and deliberately not written out, so an update never leaves a
+    // stale zh-CN.txt shadowing the newer built-in one; custom packs in %APPDATA%\\HydraMixer\\lang
+    // are found as well and survive updates (ui/Lang.h).
+    {
+        const auto langDir = dir.getChildFile ("lang");
+        const auto enPack = langDir.getChildFile ("en.txt");
+        if (! enPack.existsAsFile() && langDir.createDirectory())
+            enPack.replaceWithData (LangData::en_txt, (size_t) LangData::en_txtSize);
+    }
     if (options.startMenu) makeLink (startMenuLink(), target);
     if (options.desktop)   makeLink (desktopLink(), target);
     if (options.firewall && ! firewallAllows (target)) requestFirewall (target, true);   // the user may decline: Windows asks later then

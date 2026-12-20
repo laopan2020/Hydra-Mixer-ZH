@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.25)
 project(HydraMixer VERSION 0.8.8 LANGUAGES C CXX)
-# Pre-release part of the version ("beta.1"), empty for a normal release. A release with a suffix must be marked
-# as pre-release on GitHub: only users with "Include beta versions" get it as an update (state/Updater.h).
-set(HYDRA_VERSION_SUFFIX "zh.1")   # Chinese localisation fork: version shows as 0.8.8-zh.1
+# Suffix part of the version ("beta.1" upstream, "zh.2" in this fork), empty for a normal release. Upstream marks
+# suffixed releases as pre-release on GitHub, so only users with "Include beta versions" get them as an update
+# (state/Updater.h). This fork publishes its zh releases as normal releases (not pre-releases) on
+# laopan2020/Hydra-Mixer-ZH, so every user of the Chinese build gets them through the update check.
+set(HYDRA_VERSION_SUFFIX "zh.2")   # Chinese localisation fork: version shows as 0.8.8-zh.2
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -129,10 +131,11 @@ juce_add_binary_data(HydraRemoteData HEADER_NAME RemoteData.h NAMESPACE RemoteDa
 # Headphone Correction: built-in headphone database (tools/fetch-headphones.py, AutoEq data, MIT).
 juce_add_binary_data(HydraHeadphoneData HEADER_NAME HeadphoneData.h NAMESPACE HeadphoneData
     SOURCES resources/headphones.txt)
-# Built-in Simplified Chinese language pack (src/ui/Lang.cpp). The same file ships in the lang
-# folder of a release, where users can edit it or add their own packs (lang/README.md).
+# Built-in Simplified Chinese language pack (src/ui/Lang.cpp), plus the English template: the installer
+# writes lang/en.txt next to the exe as the starting point for custom packs (state/Install.cpp), and a
+# custom pack dropped into %APPDATA%/HydraMixer/lang survives updates (lang/README.md).
 juce_add_binary_data(HydraLangData HEADER_NAME LangData.h NAMESPACE LangData
-    SOURCES lang/zh-CN.txt)
+    SOURCES lang/zh-CN.txt lang/en.txt)
 
 # JUCE's resources.rc (file version shown in Explorer) depends only on the icon, not on the version: after a
 # version bump the exe kept the old one (0.8.1 built as 0.8.0). Removed at every configure, it is generated again.
@@ -238,7 +241,7 @@ target_sources(HydraTests PRIVATE tests/DenoiserTest.cpp tests/SessionTest.cpp t
 target_include_directories(HydraTests PRIVATE "${CMAKE_SOURCE_DIR}/src" ${HYDRA_SIGNALSMITH_INCLUDES})
 target_compile_definitions(HydraTests PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_MODAL_LOOPS_PERMITTED=1 NOMINMAX WIN32_LEAN_AND_MEAN)
 target_compile_definitions(HydraTests PRIVATE JUCE_ASIO=1 JUCE_PLUGINHOST_VST3=1 JUCE_PLUGINHOST_LV2=0 JUCE_PLUGINHOST_LADSPA=0)
-target_link_libraries(HydraTests PRIVATE juce::juce_audio_utils juce::juce_audio_processors juce::juce_gui_extra juce::juce_dsp rnnoise opus avrt ole32 oleaut32 uuid mmdevapi ws2_32 iphlpapi bcrypt crypt32 HydraRemoteData HydraHeadphoneData
+target_link_libraries(HydraTests PRIVATE juce::juce_audio_utils juce::juce_audio_processors juce::juce_gui_extra juce::juce_dsp rnnoise opus avrt ole32 oleaut32 uuid mmdevapi ws2_32 iphlpapi bcrypt crypt32 HydraRemoteData HydraHeadphoneData HydraLangData
                       PUBLIC juce::juce_recommended_config_flags)
 hydra_precompile_headers(HydraTests)
 hydra_use_stems(HydraTests)

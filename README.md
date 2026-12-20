@@ -26,7 +26,8 @@ Switch in **Settings > Display > Language** (restart to apply). To make your own
 
 本分支默认简体中文，支持自定义语言包。在 **设置 > 显示 > 语言** 切换（重启生效）；
 复制 `lang/en.txt` 改名翻译后放进 exe 同目录 `lang` 文件夹或 `%APPDATA%\HydraMixer\lang` 即可，
-详见 [lang/README.md](lang/README.md)。
+详见 [lang/README.md](lang/README.md)。远程控制/仪表盘网页与 Hydra Link 手机应用同样默认中文
+（网页里可切换中/英）。
 
 ## Why Hydra?
 
@@ -167,8 +168,8 @@ Discord / OBS use one of the cables above.
 
 ## Installation
 
-1. Download `HydraMixer-0.8.8-win64.exe` from the [Releases](https://github.com/TicT4x/Hydra-Mixer/releases) page.
-2. Put it anywhere and start it. No installer, no runtime needed.
+1. Download `HydraMixer-0.8.8-zh.2-win64.exe` from the [Releases](https://github.com/laopan2020/Hydra-Mixer-ZH/releases) page of this fork.
+2. Start it anywhere and choose Install: it installs itself for the current user (Start menu entry, no admin rights). The same release carries the Hydra Link companion app (`HydraLink-*.apk`, Chinese UI) and the Room Correction VST3 plugin. Updates are checked against this fork, not upstream.
 3. Open the settings (gear icon) → **Audio Engine** and choose the master device. ASIO gives the lowest latency.
 
 Requirements: Windows 10 / 11, 64-bit, a CPU with AVX2.
@@ -180,8 +181,8 @@ Settings, backups and the log are stored in `%APPDATA%\HydraMixer\`.
 Requires Visual Studio 2026 Build Tools (MSVC, C++ workload), CMake ≥ 3.25 and Ninja.
 
 ```powershell
-git clone --recursive https://github.com/TicT4x/Hydra-Mixer.git
-cd Hydra-Mixer
+git clone --recursive https://github.com/laopan2020/Hydra-Mixer-ZH.git
+cd Hydra-Mixer-ZH
 .\build.ps1                # Release
 .\build.ps1 -Config Debug
 ```

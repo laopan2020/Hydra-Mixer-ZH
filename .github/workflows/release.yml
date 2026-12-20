@@ -79,6 +79,10 @@ jobs:
           java-version: "21"
 
       - uses: android-actions/setup-android@v3
+        with:
+          # Explicit packages: the action default includes the removed 'tools' package
+          # and android-35, which fails sdkmanager on current runners.
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 cmake;3.22.1'
 
       # compileSdk 36 and the CMake 3.22.1 of app/build.gradle.kts; the NDK is fetched by
       # AGP itself (licenses are accepted by setup-android).

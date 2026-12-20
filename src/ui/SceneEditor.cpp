@@ -319,7 +319,7 @@ void SceneSidebar::showRowMenu (int i, juce::Component& target)
     m.addItem (TRANS ("Assign Keyboard Shortcut..."), run ([t] (SceneSidebar& s) { if (s.ctx.armHotkey) s.ctx.armHotkey (*t); }));
     m.addItem (TRANS ("Remove Keyboard Shortcut"), ctx.hotkeys.getKeyFor (t).isValid(), false, run ([t] (SceneSidebar& s) { s.ctx.hotkeys.remove (t); }));
     m.addSeparator();
-    m.addItem ("Delete...", run ([i] (SceneSidebar& s) { s.deleteScene (i); }));
+    m.addItem (TRANS ("Delete..."), run ([i] (SceneSidebar& s) { s.deleteScene (i); }));
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&target));
 }
 

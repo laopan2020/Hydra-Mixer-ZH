@@ -506,7 +506,7 @@ void DspView::paint (juce::Graphics& g)
     g.fillRect (px - 1.0f, bar.getY() - 4.0f, 2.0f, bar.getHeight() + 8.0f);
     g.setColour (theme::textDim);
     g.setFont (theme::font (12.0f));
-    g.drawText ("peak " + percent (peakLabel), total.withTrimmedLeft (14), juce::Justification::centredLeft);
+    g.drawText (TRANS ("peak ") + percent (peakLabel), total.withTrimmedLeft (14), juce::Justification::centredLeft);
     head.removeFromTop (8);
 
     g.setColour (theme::textDim);

@@ -116,7 +116,7 @@ public:
     explicit Row (const cam::Control& c) : ctl (c)
     {
         addAndMakeVisible (label);
-        label.setText (c.label, juce::dontSendNotification);
+        label.setText (TRANS (c.label), juce::dontSendNotification);
         label.setFont (theme::font (13.0f));
         label.setColour (juce::Label::textColourId, theme::textDim);
         label.setMinimumHorizontalScale (0.8f);
@@ -147,17 +147,17 @@ public:
                 break;
             case cam::Control::choice:
                 addAndMakeVisible (combo);
-                for (int i = 0; i < c.options.size(); ++i) combo.addItem (c.options[i], i + 1);
+                for (int i = 0; i < c.options.size(); ++i) combo.addItem (TRANS (c.options[i]), i + 1);
                 combo.onChange = [this] { if (! updating && combo.getSelectedId() > 0) cam::PhoneCamera::get().setControl (ctl.id, (float) (combo.getSelectedId() - 1)); };
                 break;
             case cam::Control::button:
                 addAndMakeVisible (button);
-                button.setButtonText (c.label);
+                button.setButtonText (TRANS (c.label));
                 label.setVisible (false);
                 button.onClick = [this] { cam::PhoneCamera::get().pressButton (ctl.id); };
                 break;
             default:   // a point: set by clicking the picture
-                label.setText (c.label, juce::dontSendNotification);
+                label.setText (TRANS (c.label), juce::dontSendNotification);
                 label.setColour (juce::Label::textColourId, theme::textFaint);
                 break;
         }
@@ -181,7 +181,7 @@ public:
             case cam::Control::range:
                 if (old.min != c.min || old.max != c.max || old.step != c.step) setRange (c);
                 if (! slider.isMouseButtonDown()) slider.setValue (c.value, juce::dontSendNotification);
-                value.setText (((c.flags & cam::Control::live) != 0 ? "auto " : "") + c.format ((float) slider.getValue()), juce::dontSendNotification);
+                value.setText (((c.flags & cam::Control::live) != 0 ? TRANS ("auto ") : "") + c.format ((float) slider.getValue()), juce::dontSendNotification);
                 break;
             case cam::Control::choice:
                 if (! combo.isPopupActive()) combo.setSelectedId (juce::jlimit (0, c.options.size() - 1, (int) std::lround (c.value)) + 1, juce::dontSendNotification);

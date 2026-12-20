@@ -84,9 +84,9 @@ public:
         {
             g.setFont (theme::font (10.0f));
             g.setColour (theme::textDim);
-            g.drawText ("highs " + juce::String (rtHigh, rtHigh < 10.0 ? 1 : 0) + " s", label.translated (0.0f, 15.0f), juce::Justification::centredRight);
+            g.drawText (TRANS ("highs ") + juce::String (rtHigh, rtHigh < 10.0 ? 1 : 0) + " s", label.translated (0.0f, 15.0f), juce::Justification::centredRight);
             if (pre > 0.0005)
-                g.drawText ("pre-delay " + juce::String (juce::roundToInt (pre * 1000.0)) + " ms", label.translated (0.0f, 29.0f), juce::Justification::centredRight);
+                g.drawText (TRANS ("pre-delay ") + juce::String (juce::roundToInt (pre * 1000.0)) + " ms", label.translated (0.0f, 29.0f), juce::Justification::centredRight);
         }
     }
 

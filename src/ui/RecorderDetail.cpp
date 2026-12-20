@@ -364,7 +364,7 @@ public:
             juce::String err;
             const auto f = rec.saveTrimmedCopy (err);
             if (f == juce::File()) dialog::message (this, dialog::Kind::warning, TRANS ("Recorder"), err);
-            else dialog::message (this, dialog::Kind::info, "Recorder", "Saved as " + f.getFileName() + " in " + f.getParentDirectory().getFullPathName());
+            else dialog::message (this, dialog::Kind::info, TRANS ("Recorder"), TRANS ("Saved as ") + f.getFileName() + TRANS (" in ") + f.getParentDirectory().getFullPathName());
         };
         resetTrimChip.onClick = [this] { rec.resetTrim(); };
         folderChip.setTooltip (TRANS ("Folder for new recordings"));

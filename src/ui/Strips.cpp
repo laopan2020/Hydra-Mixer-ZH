@@ -738,7 +738,7 @@ void BusStripView::updateMeters (float dt)
     if ((++tick & 15) == 0)
     {
         // Monitoring note below the output; problems are symbols in the output chip.
-        outputStatus.setText (monitorShown ? "monitoring " + busLabel (monSrc) : juce::String(), juce::dontSendNotification);
+        outputStatus.setText (monitorShown ? TRANS ("monitoring ") + busLabel (monSrc) : juce::String(), juce::dontSendNotification);
         output.setStatus (statusFor (ctx.engine, bus.output, false));
     }
 }

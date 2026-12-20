@@ -114,7 +114,7 @@ bool ParamControl::takesWheel (const juce::MouseEvent& e)
 ParamControl::ParamControl (UiContext& c, Param& p) : param (p), ctx (c)
 {
     ParamPoller::attach (this);
-    setTooltip (p.name);
+    setTooltip (TRANS (p.name));
     setRepaintsOnMouseActivity (false);
     addMouseListener (&hoverClock, false);
 }
@@ -268,7 +268,7 @@ void ParamControl::mouseWheelMove (const juce::MouseEvent& e, const juce::MouseW
 void ParamControl::showMenu()
 {
     juce::PopupMenu m;
-    m.addSectionHeader (param.name + "  =  " + param.toText());
+    m.addSectionHeader (TRANS (param.name) + "  =  " + param.toText());
     m.addItem (1, armed ? TRANS ("Cancel MIDI Learn") : TRANS ("MIDI Learn"));
 
     const auto maps = ctx.midi.getMappingsFor (&param);
@@ -298,8 +298,8 @@ void ParamControl::showMenu()
         m.addSeparator();
         const auto key = ctx.hotkeys.getKeyFor (&param);
         if (key.isValid())
-            m.addItem (-1, "   Shortcut:  " + Hotkeys::describe (key)
-                           + (Hotkeys::wantsGlobal (key) ? "  (global)" : TRANS ("  (while Hydra has focus)")), false);
+            m.addItem (-1, TRANS ("   Shortcut:  ") + Hotkeys::describe (key)
+                           + (Hotkeys::wantsGlobal (key) ? TRANS ("  (global)") : TRANS ("  (while Hydra has focus)")), false);
         m.addItem (20, key.isValid() ? TRANS ("Change Keyboard Shortcut...") : TRANS ("Assign Keyboard Shortcut..."));
         m.addItem (21, TRANS ("Remove Keyboard Shortcut"), key.isValid());
     }

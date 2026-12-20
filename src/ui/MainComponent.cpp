@@ -5,6 +5,7 @@
 #include "RecorderWindow.h"
 #include "CameraView.h"
 #include "DashboardWindow.h"
+#include "Lang.h"
 #include "state/VacCables.h"
 #include "state/ChannelClipboard.h"
 #include "state/Session.h"
@@ -609,7 +610,7 @@ MainComponent::MainComponent (Engine& engine, MidiMapper& midi, Hotkeys& hotkeys
             if (auto* top = safe->getTopLevelComponent()) top->toFront (true);
             safe->grabKeyboardFocus();
         });
-        showToast (TRANS ("Press a key or mouse button for  ") + p.name + TRANS ("   (Ctrl/Alt/F-keys/mouse = global,  Esc = cancel)"), 30.0);
+        showToast (TRANS ("Press a key or mouse button for  ") + TRANS (p.name) + TRANS ("   (Ctrl/Alt/F-keys/mouse = global,  Esc = cancel)"), 30.0);
     };
 
     addAndMakeVisible (top);
@@ -754,7 +755,7 @@ void MainComponent::openDashboards()
     }
     // The code goes in the fragment (never sent to the server; the page keeps it and removes it from the address).
     // win=1: in Hydra's window (its title bar names it: the page leaves out its logo and fullscreen button).
-    const auto base = "http://127.0.0.1:" + juce::String (rc->getServer().getPort()) + "/?pc=1";
+    const auto base = "http://127.0.0.1:" + juce::String (rc->getServer().getPort()) + "/?pc=1&lang=" + lang::currentCode();   // the web app follows the UI language
     const auto code = "#k=" + remote::Server::normaliseCode (p.remoteCode);
     const auto bounds = getScreenBounds();
     const int w = juce::jlimit (900, 1600, bounds.getWidth()), h = juce::jlimit (640, 1000, bounds.getHeight());
@@ -890,7 +891,7 @@ void MainComponent::removeChannelNow (int sel)
 {
     removeChannelCore (sel);
     rebuildStrips();
-    showToast (channelCode (sel) + " removed", 2.0);
+    showToast (channelCode (sel) + TRANS (" removed"), 2.0);
 }
 
 void MainComponent::removeChannelCore (int sel)
@@ -1362,7 +1363,7 @@ void MainComponent::showToolsMenu()
     m.addSectionHeader (TRANS ("Tools"));
     m.addItem (TRANS ("Scenes   (Ctrl+Alt+S)"), true, scenePanelOpen(), run (&MainComponent::toggleSceneEditor));
     m.addItem (TRANS ("Effect Browser   (Ctrl+Alt+B)"), true, browserOpen(), run (&MainComponent::toggleEffectBrowser));
-    m.addItem ("Soundboard...", run (&MainComponent::openSoundboard));
+    m.addItem (TRANS ("Soundboard..."), run (&MainComponent::openSoundboard));
     m.addSeparator();
     m.addItem (TRANS ("MIDI Learn Mode"), true, ctx.learnMode, run (&MainComponent::toggleLearnMode));
     m.addItem (TRANS ("MIDI Map..."), run (&MainComponent::openMidiMap));
@@ -1380,7 +1381,7 @@ void MainComponent::showToolsMenu()
     m.addItem (TRANS ("DSP Load..."), run (&MainComponent::openDspView));
     if (ctx.session != nullptr && ctx.session->prefs.cameraEnabled)
         m.addItem (TRANS ("Phone camera..."), run (&MainComponent::openCameraWindow));
-    m.addItem ("Dashboards...", run (&MainComponent::openDashboards));
+    m.addItem (TRANS ("Dashboards..."), run (&MainComponent::openDashboards));
     // Room Correction (its effect block), the Cable Manager (Settings > Virtual Cables) and the recorder
     // (top bar / inspector) open where they belong, not from here.
     m.addSeparator();
@@ -1398,7 +1399,7 @@ void MainComponent::showToolsMenu()
         m.addItem (TRANS ("Setup wizard..."), [safe] { if (safe != nullptr) safe->startWelcome(); });
     }
     m.addSeparator();
-    m.addItem ("Wiki (hydra-mixer.de)", [] { juce::URL ("https://hydra-mixer.de/#docs").launchInDefaultBrowser(); });
+    m.addItem (TRANS ("Wiki (hydra-mixer.de)"), [] { juce::URL ("https://hydra-mixer.de/#docs").launchInDefaultBrowser(); });
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&top.tools).withMinimumWidth (200));
 }
 

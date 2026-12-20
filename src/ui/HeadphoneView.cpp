@@ -90,7 +90,7 @@ void showMenu (UiContext& ctx, int ch, int k, bool target, juce::Component* anch
     juce::PopupMenu mine;
     for (auto& e : lib.headphones())
         if (e.isUser()) { mine.addItem (e.name, true, current == e.id, pick (e.id)); own = true; }
-    if (own) m.addSubMenu ("My headphones", mine, true, nullptr, current.startsWith ("user:"));
+    if (own) m.addSubMenu (TRANS ("My headphones"), mine, true, nullptr, current.startsWith ("user:"));
     for (auto& [brand, list] : byBrand())
     {
         juce::PopupMenu sub;
@@ -136,7 +136,7 @@ void importFile (juce::Component* near, std::function<void (juce::String)> done)
             juce::String error;
             if (! hp::parseResponse (file.loadFileAsString(), p, error))
             {
-                dialog::message (safe.getComponent(), dialog::Kind::warning, "Cannot read " + file.getFileName(), error);
+                dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Cannot read ") + file.getFileName(), error);
                 return;
             }
             ownTarget = p.hasOwnTarget;
@@ -148,7 +148,7 @@ void importFile (juce::Component* near, std::function<void (juce::String)> done)
             if (id.isEmpty()) { dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Cannot add the headphones"), error); return; }
             if (done) done (id);
         };
-        dialog::askText (safe.getComponent(), "Add headphones", "Name of the headphones:", file.getFileNameWithoutExtension(), "Next",
+        dialog::askText (safe.getComponent(), TRANS ("Add headphones"), TRANS ("Name of the headphones:"), file.getFileNameWithoutExtension(), TRANS ("Next"),
                          [safe, finish, ownTarget] (juce::String name)
         {
             if (ownTarget) { finish (name, "over-ear"); return; }
@@ -551,7 +551,7 @@ private:
     void ownMenu (const juce::String& id)
     {
         juce::PopupMenu m;
-        m.addItem ("Rename...", [this, id]
+        m.addItem (TRANS ("Rename..."), [this, id]
         {
             dialog::askText (this, TRANS ("Rename headphones"), TRANS ("New name:"), nameOf (id, false), TRANS ("Rename"), [this, id] (juce::String name)
             {

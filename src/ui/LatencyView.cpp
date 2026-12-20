@@ -320,7 +320,7 @@ public:
             g.drawFittedText (lane.title, cap.removeFromTop (cap.getHeight() / 2), juce::Justification::bottomLeft, 1, 0.8f);
             g.setColour (theme::textDim);
             g.setFont (theme::font (11.5f));
-            g.drawText ("path " + ms (lane.ms + flow.busMs), cap, juce::Justification::topLeft);
+            g.drawText (TRANS ("path ") + ms (lane.ms + flow.busMs), cap, juce::Justification::topLeft);
 
             const double total = lane.ms + flow.busMs;
             double running = 0.0;
@@ -376,10 +376,10 @@ public:
         if (focused != nullptr) for (auto& n : focused->nodes) offline |= n.ms < 0.0;
         g.setColour (theme::textDim);
         g.setFont (theme::font (11.5f));
-        g.drawText (focused != nullptr ? "total" : TRANS ("output side"), totalArea.removeFromTop (20), juce::Justification::bottomLeft);
+        g.drawText (focused != nullptr ? TRANS ("total") : TRANS ("output side"), totalArea.removeFromTop (20), juce::Justification::bottomLeft);
         g.setColour (offline ? theme::mute : focusTotal >= 20.0 ? theme::warn : theme::text);
         g.setFont (theme::mono (18.0f));
-        g.drawText (offline ? juce::String ("offline") : ms (focusTotal), totalArea, juce::Justification::topLeft);
+        g.drawText (offline ? juce::String (TRANS ("offline")) : ms (focusTotal), totalArea, juce::Justification::topLeft);
     }
 
     void mouseMove (const juce::MouseEvent& e) override
@@ -491,7 +491,7 @@ private:
         {
             g.setColour (theme::mute);
             g.setFont (theme::font (12.0f, true));
-            g.drawText ("offline", line, juce::Justification::centredLeft);
+            g.drawText (TRANS ("offline"), line, juce::Justification::centredLeft);
             return;
         }
         g.setColour (zero ? theme::textFaint : n.colour);
@@ -503,7 +503,7 @@ private:
 
         g.setColour (theme::textFaint);
         g.setFont (theme::font (10.5f));
-        g.drawFittedText ("at " + ms (running), a, juce::Justification::centredLeft, 1, 0.8f);
+        g.drawFittedText (TRANS ("at ") + ms (running), a, juce::Justification::centredLeft, 1, 0.8f);
     }
 
     void drawBus (juce::Graphics& g, juce::Rectangle<int> r) const

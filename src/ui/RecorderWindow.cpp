@@ -548,7 +548,7 @@ public:
         g.fillRoundedRectangle (r, 4.0f);
         g.setColour (theme::text);
         g.setFont (theme::font (10.5f, true));
-        g.drawText (rec.getLoadedFile().getFileName() + "   (drag the edges to trim; right-click: add tracks, cut, save a copy)",
+        g.drawText (rec.getLoadedFile().getFileName() + TRANS ("   (drag the edges to trim; right-click: add tracks, cut, save a copy)"),
                     r.removeFromTop (15.0f).reduced (5.0f, 0.0f), juce::Justification::centredLeft, true);
         const float vx0 = juce::jmax (r.getX(), 0.0f), vx1 = juce::jmin (r.getRight(), (float) getWidth());
         if (vx1 > vx0 + 1.0f)
@@ -592,7 +592,7 @@ public:
             const auto f = r.saveTrimmedCopy (err);
             if (safe == nullptr) return;
             if (f == juce::File()) dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Recorder"), err);
-            else dialog::message (safe.getComponent(), dialog::Kind::info, "Recorder", "Saved as " + f.getFileName());
+            else dialog::message (safe.getComponent(), dialog::Kind::info, TRANS ("Recorder"), TRANS ("Saved as ") + f.getFileName());
         });
         m.addItem (TRANS ("Show the file in Explorer"), [&r] { r.getLoadedFile().revealToUser(); });
         m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
@@ -1598,7 +1598,7 @@ void RecorderWindow::showTrackMenu (int track, double atSeconds)
     juce::PopupMenu m;
     juce::Component::SafePointer<RecorderWindow> safe (this);
     m.addSectionHeader (channelCode (recTrackChannel (track)) + "  " + ctx.engine.recTracks[(size_t) track].name);
-    m.addItem ("Rename...", [safe, track]
+    m.addItem (TRANS ("Rename..."), [safe, track]
     {
         if (safe != nullptr && juce::isPositiveAndBelow (track, (int) safe->headers.size())) safe->headers[(size_t) track]->rename();
     });

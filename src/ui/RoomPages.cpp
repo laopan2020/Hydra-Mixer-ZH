@@ -327,7 +327,7 @@ void drawSpeakerLayout (juce::Graphics& g, juce::Rectangle<float> area, const La
     dashedLine (g, L, ideal, 1.0f);
     dashedLine (g, R, ideal, 1.0f);
     g.drawEllipse (juce::Rectangle<float> (7.0f, 7.0f).withCentre (ideal), 1.0f);
-    g.drawText ("ideal", juce::Rectangle<float> (ideal.x + 8.0f, ideal.y - 7.0f, 50.0f, 14.0f), juce::Justification::centredLeft);
+    g.drawText (TRANS ("ideal"), juce::Rectangle<float> (ideal.x + 8.0f, ideal.y - 7.0f, 50.0f, 14.0f), juce::Justification::centredLeft);
     // Between the speakers.
     g.setColour (theme::textDim);
     g.drawLine (L.x, L.y, R.x, R.y, 1.0f);
@@ -462,7 +462,7 @@ void drawSpeakerLayout (juce::Graphics& g, juce::Rectangle<float> area, const La
         g.drawText (line, r.removeFromTop (22.0f), juce::Justification::centred, true);
         g.setColour (theme::textDim);
         g.setFont (theme::font (12.0f));
-        g.drawText (second + juce::String::fromUTF8 ("  Measured from the sound's travel time (about \xc2\xb1" "5 cm)."), r, juce::Justification::centred, true);
+        g.drawText (second + TRANS ("  Measured from the sound's travel time (about ±5 cm)."), r, juce::Justification::centred, true);
     }
 }
 
@@ -767,7 +767,7 @@ void MeasurementList::importFile()
         juce::String err;
         auto m = measurements::load (f, err);
         if (m == nullptr)
-            return dialog::message (safe.getComponent(), dialog::Kind::warning, "Cannot import", f.getFileName() + ": " + err);
+            return dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Cannot import"), f.getFileName() + ": " + err);
         m->file = juce::File();   // a copy in the library
         measurements::saveToLibrary (*m);
         safe->lib.add (std::move (m));
@@ -791,16 +791,16 @@ void MeasurementList::showExportMenu()
         const auto& side = *m->side (k);
         const juce::String which = m->sides() == 1 ? juce::String() : k == 0 ? juce::String (TRANS (" - left")) : juce::String (TRANS (" - right"));
         const auto base = m->name + (m->sides() == 1 ? juce::String() : k == 0 ? juce::String (" L") : juce::String (" R"));
-        menu.addItem ("Frequency response" + which + " (.txt, for REW)...", side.analysed, false, [safe, m = side, base]
+        menu.addItem (TRANS ("Frequency response") + which + " (.txt, for REW)...", side.analysed, false, [safe, m = side, base]
         {
             if (safe != nullptr)
-                saveAs (safe.getComponent(), safe->chooser, "Export frequency response", base, "*.txt",
+                saveAs (safe.getComponent(), safe->chooser, TRANS ("Export frequency response"), base, "*.txt",
                         [m] (const juce::File& f) { return measurements::exportResponse (m, f.withFileExtension (".txt"), 12.0); });
         });
-        menu.addItem ("Impulse response" + which + " (.wav)...", [safe, m = side, base]
+        menu.addItem (TRANS ("Impulse response") + which + " (.wav)...", [safe, m = side, base]
         {
             if (safe != nullptr)
-                saveAs (safe.getComponent(), safe->chooser, "Export impulse response", base, "*.wav",
+                saveAs (safe.getComponent(), safe->chooser, TRANS ("Export impulse response"), base, "*.wav",
                         [m] (const juce::File& f) { return measurements::exportImpulse (m, f.withFileExtension (".wav")); });
         });
     }
@@ -1635,7 +1635,7 @@ void AnalysisPage::refreshCompareBox()
     compareBox.clear (juce::dontSendNotification);
     compareBox.addItem (TRANS ("Compare: none"), 1);
     for (int i = 0; i < lib.size(); ++i)
-        if (lib.items()[(size_t) i].get() != lib.loaded()) compareBox.addItem ("Compare: " + lib.items()[(size_t) i]->name, i + 2);
+        if (lib.items()[(size_t) i].get() != lib.loaded()) compareBox.addItem (TRANS ("Compare: ") + lib.items()[(size_t) i]->name, i + 2);
     compareBox.setSelectedId (comparePtr != nullptr ? lib.indexOf (comparePtr) + 2 : 1, juce::dontSendNotification);
 }
 
@@ -1700,11 +1700,11 @@ void AnalysisPage::showExportMenu()
     if (m == nullptr || ! m->analysed) return;
     juce::Component::SafePointer<AnalysisPage> safe (this);
     juce::PopupMenu menu;
-    menu.addItem ("Chart as image (.png)...", [safe, name = m->name]
+    menu.addItem (TRANS ("Chart as image (.png)..."), [safe, name = m->name]
     {
         if (safe == nullptr) return;
         auto image = safe->chart->createComponentSnapshot (safe->chart->getLocalBounds(), true, 2.0f);
-        saveAs (safe.getComponent(), safe->chooser, "Export chart", name, "*.png", [image] (const juce::File& f)
+        saveAs (safe.getComponent(), safe->chooser, TRANS ("Export chart"), name, "*.png", [image] (const juce::File& f)
         {
             const auto file = f.withFileExtension (".png");
             file.deleteFile();
@@ -1713,11 +1713,11 @@ void AnalysisPage::showExportMenu()
             return out.openedOk() && png.writeImageToStream (image, out);
         });
     });
-    menu.addItem ("Frequency response (.txt, for REW)...", [safe, m = *m]
+    menu.addItem (TRANS ("Frequency response (.txt, for REW)..."), [safe, m = *m]
     {
         if (safe == nullptr) return;
         const double sm = valueOf (safe->viewOption, kSmoothing, 12.0);
-        saveAs (safe.getComponent(), safe->chooser, "Export frequency response", m.name, "*.txt",
+        saveAs (safe.getComponent(), safe->chooser, TRANS ("Export frequency response"), m.name, "*.txt",
                 [m, sm] (const juce::File& f) { return measurements::exportResponse (m, f.withFileExtension (".txt"), sm); });
     });
     menu.addItem (TRANS ("Waterfall (.csv)..."), [safe, m = *m]
@@ -1896,7 +1896,7 @@ void AnalysisPage::paint (juce::Graphics& g)
         {
             g.setColour (theme::textFaint);
             g.setFont (theme::font (11.5f));
-            g.drawText ("+ " + juce::String ((int) res.size() - rows) + " more", r.removeFromTop (18), juce::Justification::centredLeft);
+            g.drawText ("+ " + juce::String ((int) res.size() - rows) + TRANS (" more"), r.removeFromTop (18), juce::Justification::centredLeft);
         }
     }
 }
@@ -2318,7 +2318,7 @@ void EditPage::importCalibration()
         juce::String err;
         const auto cal = calibrations::import (f, err);
         if (cal.empty())
-            return dialog::message (safe.getComponent(), dialog::Kind::warning, "Cannot import", f.getFileName() + ": " + err);
+            return dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Cannot import"), f.getFileName() + ": " + err);
         safe->applyWhenDesigned = true;   // also a new file under the same name
         safe->lib.setCalibration (safe->measured[0], cal);
         safe->refreshCalBox();
@@ -2801,7 +2801,7 @@ public:
                 g.setColour ((channels > 1 ? c : theme::text).withAlpha (0.45f));
                 g.fillPath (dashed);
                 g.setFont (theme::font (11.0f));
-                g.drawText ((channels > 1 ? juce::String (ch == 0 ? "L " : "R ") : juce::String()) + "level " + juce::String (s.preampDb, 1) + " dB",
+                g.drawText ((channels > 1 ? juce::String (ch == 0 ? "L " : "R ") : juce::String()) + TRANS ("level ") + juce::String (s.preampDb, 1) + " dB",
                             juce::Rectangle<float> (plot.getRight() - 140.0f, fy (s.preampDb) - 16.0f, 136.0f, 14.0f), juce::Justification::centredRight);
             }
             for (size_t k = 0; k < s.bands.size(); ++k)
@@ -2930,7 +2930,7 @@ void CorrectionPage::exportApo()
 {
     const auto& p = target.getProfile();
     if (p.isEmpty()) return;
-    saveAs (this, chooser, "Export correction for Equalizer APO", p.name, "*.txt",
+    saveAs (this, chooser, TRANS ("Export correction for Equalizer APO"), p.name, "*.txt",
             [text = p.toApo()] (const juce::File& f) { return f.replaceWithText (text); });
 }
 

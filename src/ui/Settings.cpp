@@ -545,7 +545,7 @@ private:
     {
         {
             const juce::ScopedLock sl (nameLock);
-            status.setText ("Scanning: " + current, juce::dontSendNotification);
+            status.setText (TRANS ("Scanning: ") + current, juce::dontSendNotification);
         }
         if (! isThreadRunning())
         {
@@ -790,7 +790,7 @@ private:
         if (ctx.session == nullptr) return;
         if (! Session::isSessionFile (f))
         {
-            status.setText (f.getFileName() + " is not a Hydra Mixer settings file - nothing changed.", juce::dontSendNotification);
+            status.setText (f.getFileName() + TRANS (" is not a Hydra Mixer settings file - nothing changed."), juce::dontSendNotification);
             return;
         }
         juce::Component::SafePointer<BackupTab> safe (this);
@@ -801,7 +801,7 @@ private:
                 if (safe == nullptr) return;
                 juce::String err;
                 const bool ok = safe->ctx.session->importFrom (f, err);
-                safe->status.setText (ok ? "Loaded " + f.getFileName() + "  (previous settings are in the backup list)" : err,
+                safe->status.setText (ok ? TRANS ("Loaded ") + f.getFileName() + TRANS ("  (previous settings are in the backup list)") : err,
                                       juce::dontSendNotification);
                 safe->reloadList();
                 if (ok && safe->onReplaced) safe->onReplaced();
@@ -1585,13 +1585,13 @@ private:
         if (rc != nullptr)
         {
             const auto sp = rc->getSpotify().getStatus();
-            juce::String st = sp.loggingIn ? "Waiting for the login in the browser..."
-                            : sp.loggedIn ? "Logged in" + (sp.user.isNotEmpty() ? " as " + sp.user : juce::String()) + "."
+            juce::String st = sp.loggingIn ? TRANS ("Waiting for the login in the browser...")
+                            : sp.loggedIn ? TRANS ("Logged in") + (sp.user.isNotEmpty() ? TRANS (" as ") + sp.user : juce::String()) + "."
                             : sp.clientId.isEmpty() ? TRANS ("Not set up.") : TRANS ("Not logged in.");
             if (sp.error.isNotEmpty() && ! sp.loggingIn) st = sp.error;
             spStatus.setText (st, juce::dontSendNotification);
             spStatus.setColour (juce::Label::textColourId, sp.error.isNotEmpty() && ! sp.loggingIn ? theme::mute : theme::text);
-            spLogin.setButtonText (sp.loggedIn ? "Log out" : "Log in");
+            spLogin.setButtonText (sp.loggedIn ? TRANS ("Log out") : TRANS ("Log in"));
             spLogin.setEnabled (! sp.loggingIn && (sp.loggedIn || spClient.getText().trim().isNotEmpty()));
         }
     }

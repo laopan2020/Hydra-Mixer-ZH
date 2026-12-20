@@ -291,7 +291,7 @@ public:
                 chip->centred = true;
                 addAndMakeVisible (chip);
             }
-            s.allOn->setTooltip ("Auto sync on for every " + s.title.toLowerCase().trimCharactersAtEnd ("s") + " in use");
+            s.allOn->setTooltip (TRANS ("Auto sync on for every group in use"));
             s.allOff->setTooltip (TRANS ("Auto sync off for the whole group (manual delays stay)"));
             auto setAll = [this, channels] (bool on)
             {

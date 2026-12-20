@@ -96,7 +96,7 @@ public:
                 {
                     g.setColour (theme::textFaint);
                     g.setFont (theme::font (10.0f));
-                    g.drawText ("song: " + dsp::keyName (key), k, juce::Justification::centred);
+                    g.drawText (TRANS ("song: ") + dsp::keyName (key), k, juce::Justification::centred);
                 }
             }
         }
@@ -179,7 +179,7 @@ private:
         g.drawText (dsp::keyName (key, semi), label.removeFromTop (label.getHeight() * 0.55f), juce::Justification::bottomLeft);
         g.setColour (first ? accent : theme::textFaint);
         g.setFont (theme::font (11.0f));
-        g.drawText ((first ? "1st  " : "2nd  ") + percent (p), label, juce::Justification::topLeft);
+        g.drawText ((first ? TRANS ("1st  ") : TRANS ("2nd  ")) + percent (p), label, juce::Justification::topLeft);
         const float gap = 5.0f, w = juce::jmin (40.0f, (row.getWidth() - 6 * gap) / 7.0f);
         const auto scale = dsp::scaleOf (key);
         for (int i = 0; i < 7; ++i)

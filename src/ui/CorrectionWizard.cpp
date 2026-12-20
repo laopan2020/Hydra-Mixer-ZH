@@ -1225,7 +1225,7 @@ void CorrectionWizard::importCalibration()
         juce::String err;
         const auto cal = calibrations::import (f, err);
         if (cal.empty())
-            return dialog::message (safe.getComponent(), dialog::Kind::warning, "Cannot import", f.getFileName() + ": " + err);
+            return dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Cannot import"), f.getFileName() + ": " + err);
         safe->refreshCalibrations (juce::String (cal.name));
         safe->repaint();
     });

@@ -316,7 +316,7 @@ public:
         g.setColour (manual ? theme::text : theme::textFaint);
         g.fillEllipse (juce::Rectangle<float> (12.0f, 12.0f).withCentre ({ x, t.getCentreY() }));
         g.setFont (theme::font (11.5f));
-        g.drawText (manual ? param.toText().replace (".0 %", " %") : juce::String ("Auto"), text, juce::Justification::centredRight);
+        g.drawText (manual ? param.toText().replace (".0 %", " %") : juce::String (TRANS ("Auto")), text, juce::Justification::centredRight);
     }
     void pollParams() override
     {
@@ -786,7 +786,7 @@ public:
                     if (stems::modelFor (mode) == model)
                         lat.add (stems::modeNames()[mode] + " " + juce::String (stems::timingFor (mode, tuning, ref).latency(), 2) + " s");
                 g.setColour (tuning.automatic ? theme::textFaint : theme::text);
-                g.drawFittedText ("Latency: " + lat.joinIntoString (", "), gr, juce::Justification::centredLeft, 1, 0.85f);
+                g.drawFittedText (TRANS ("Latency: ") + lat.joinIntoString (", "), gr, juce::Justification::centredLeft, 1, 0.85f);
             }
         }
     }

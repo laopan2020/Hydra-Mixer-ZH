@@ -269,7 +269,7 @@ public:
         g.setFont (theme::font (9.5f, true));
         const auto range = chain.rackRange (rack);
         const int n = range.getStart() < 0 ? 0 : range.getLength() + 1;
-        g.drawText (juce::String ("RACK  ") + juce::String (juce::CharPointer_UTF8 ("\xc2\xb7")) + "  " + juce::String (n) + (n == 1 ? " EFFECT" : " EFFECTS"),
+        g.drawText (TRANS ("RACK  ") + juce::String (juce::CharPointer_UTF8 ("\xc2\xb7")) + "  " + juce::String (n) + (n == 1 ? TRANS (" EFFECT") : TRANS (" EFFECTS")),
                     sub, juce::Justification::centredLeft);
         if (! knobs.empty()) return;
         // Without macros: the rack's effects by name (a folded rack shows what is in it).
@@ -945,8 +945,8 @@ private:
             m.showMenuAsync (juce::PopupMenu::Options().withMousePosition());
             return;
         }
-        m.addSectionHeader (info.name + "   (rack, " + juce::String (range.getLength() + 1) + " effects)");
-        m.addItem ("Rename...", [this, r] { renameRack (r); });
+        m.addSectionHeader (info.name + TRANS ("   (rack, ") + juce::String (range.getLength() + 1) + TRANS (" effects)"));
+        m.addItem (TRANS ("Rename..."), [this, r] { renameRack (r); });
         m.addItem (on != nullptr && on->isOn() ? TRANS ("Switch off (all its effects)") : TRANS ("Switch on"), [on] { if (on != nullptr) on->toggle(); });
         m.addItem (info.folded ? TRANS ("Unfold (show its effects)") : TRANS ("Fold (only the header)"), [this, r] { chain.racks[(size_t) r].folded = ! chain.racks[(size_t) r].folded; changedRack(); });
         m.addItem (info.showMacros ? TRANS ("Hide the macros") : TRANS ("Show the macros"), [this, r] { chain.racks[(size_t) r].showMacros = ! chain.racks[(size_t) r].showMacros; changedRack(); });
@@ -990,7 +990,7 @@ private:
     /** Right-click on a macro knob: what it turns (each with its range), rename. */
     void addMacroMenu (int r, int m, juce::PopupMenu& pm)
     {
-        pm.addSectionHeader (macroName (r, m) + " turns");
+        pm.addSectionHeader (macroName (r, m) + TRANS (" turns"));
         int count = 0;
         for (int i = 0; i < chain.size(); ++i)
         {
@@ -1604,11 +1604,11 @@ private:
         juce::PopupMenu m;
         if (sel.size() > 1)
         {
-            const auto n = juce::String ((int) sel.size()) + " effects";
-            m.addSectionHeader (n + " selected");
+            const auto n = juce::String ((int) sel.size()) + TRANS (" effects");
+            m.addSectionHeader (n + TRANS (" selected"));
             m.addItem (TRANS ("Copy ") + n + "   (Ctrl+C)", [this] { copySelection(); });
             m.addItem (TRANS ("Cut ") + n + "   (Ctrl+X)", [this] { copySelection(); deleteSelection(); });
-            m.addItem (TRANS ("Paste") + (heldBlocks > 0 ? "  " + (heldBlocks > 1 ? juce::String (heldBlocks) + " effects" : heldName) + TRANS ("  (after them)") : juce::String()),
+            m.addItem (TRANS ("Paste") + (heldBlocks > 0 ? "  " + (heldBlocks > 1 ? juce::String (heldBlocks) + TRANS (" effects") : heldName) + TRANS ("  (after them)") : juce::String()),
                        heldBlocks > 0, false, [this] { pasteAfterSelection(); });
             m.addItem (TRANS ("Duplicate ") + n + "   (Ctrl+D)", [this] { duplicateSelection(); });
             m.addItem (TRANS ("Delete ") + n + "   (Del)", [this] { deleteSelection(); });
@@ -1633,7 +1633,7 @@ private:
             if (auto x = clip::copyBlock (ctx.engine, channel, i)) clip::toClipboard (*x);
             later ([i] (FxRack& r) { r.removeBlocks ({ i }); });
         });
-        m.addItem (TRANS ("Paste") + (heldBlocks > 0 ? "  " + (heldBlocks > 1 ? juce::String (heldBlocks) + " effects" : heldName) + TRANS ("  (after this)") : juce::String()),
+        m.addItem (TRANS ("Paste") + (heldBlocks > 0 ? "  " + (heldBlocks > 1 ? juce::String (heldBlocks) + TRANS (" effects") : heldName) + TRANS ("  (after this)") : juce::String()),
                    heldBlocks > 0 && (clip::whatOf (held.get()) != clip::What::fx || clip::canInsertBlock (e, held.get(), channel)), false,
                    [this] { pasteAfterSelection(); });
         if (clip::canPasteSettings (e, held.get(), channel, i))
@@ -1781,7 +1781,7 @@ private:
             auto x = clip::parse (f.loadFileAsString());
             if (x == nullptr || clip::numBlocks (x.get()) == 0)
             {
-                dialog::message (safe.getComponent(), dialog::Kind::warning, "Not an effect chain", f.getFileName() + " is not a Hydra preset.");
+                dialog::message (safe.getComponent(), dialog::Kind::warning, TRANS ("Not an effect chain"), f.getFileName() + TRANS (" is not a Hydra preset."));
                 return;
             }
             std::shared_ptr<juce::XmlElement> xml (x.release());

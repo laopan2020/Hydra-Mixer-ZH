@@ -471,7 +471,7 @@ public:
             const auto p = entry.preset;
             juce::Component::SafePointer<EffectBrowser> b (&owner);
             m.addSeparator();
-            m.addItem ("Rename...", [b, p]
+            m.addItem (TRANS ("Rename..."), [b, p]
             {
                 if (b == nullptr) return;
                 dialog::askText (b.getComponent(), TRANS ("Rename preset"), p.describe(), p.name, TRANS ("Rename"), [b, p] (juce::String name)
@@ -480,7 +480,7 @@ public:
                     if (! presets::rename (p, name, err) && b != nullptr) dialog::message (b.getComponent(), dialog::Kind::warning, TRANS ("Could not rename"), err);
                 });
             });
-            m.addItem ("Export...", [b, p]
+            m.addItem (TRANS ("Export..."), [b, p]
             {
                 if (b == nullptr) return;
                 b->chooser = std::make_unique<juce::FileChooser> (TRANS ("Export preset"),

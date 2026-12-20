@@ -1,6 +1,13 @@
-name: Release (Windows)
+name: Release
 
-# Push a version tag (v0.8.8-zh.1) to build and publish a GitHub Release with the zip.
+# Push a version tag (v0.8.8-zh.2) to build and publish a GitHub Release like upstream:
+#   HydraMixer-<version>-win64.exe   the single-file installer/app (state/Install.h; the in-app
+#                                    updater looks for exactly this asset name)
+#   HydraLink-<version>.apk          the Hydra Link companion app (mobile/android)
+#   HydraRoomCorrection-<version>-win64.zip   the Room Correction VST3 plugin
+# The release must NOT be marked pre-release: the update check (state/Updater.h) only offers
+# pre-releases to users with "Include beta versions" on, and zh releases are the normal
+# releases of this fork (laopan2020/Hydra-Mixer-ZH).
 on:
   push:
     tags: [ "v*" ]
@@ -9,7 +16,7 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -22,27 +29,105 @@ jobs:
         with:
           arch: x64
 
+      # Not in git: ONNX Runtime + DirectML (Stems effect) and the WebView2 SDK (dashboard
+      # window). Without them both are compiled out / fall back to Edge, unlike upstream.
+      - name: Fetch ONNX Runtime and WebView2 SDK
+        shell: pwsh
+        run: |
+          .\tools\fetch-onnxruntime.ps1
+          .\tools\fetch-webview2.ps1
+
       - name: Configure
         run: cmake -S . -B build/Release -G Ninja -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
         run: cmake --build build/Release
 
-      - name: Package
+      - name: Package installer exe and VST3 plugin
         shell: pwsh
         run: |
           $version = "${{ github.ref_name }}".TrimStart("v")
           $app = "build/Release/HydraMixer_artefacts/Release"
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item "$app/Hydra Mixer.exe" dist/
+          # The release exe is the installer: started outside the installation it offers to
+          # install itself (name must match HydraMixer-*-win64.exe, see state/Install.cpp).
+          Copy-Item "$app/Hydra Mixer.exe" "dist/HydraMixer-$version-win64.exe"
           Copy-Item -Recurse "build/Release/HydraRoomCorrection_artefacts/Release/VST3/Hydra Room Correction.vst3" dist/
           Copy-Item LICENSE, README.md dist/
-          Copy-Item -Recurse lang dist/
-          Compress-Archive -Path dist/* -DestinationPath "HydraMixer-$version-win64.zip"
+          Compress-Archive -Path "dist/Hydra Room Correction.vst3", dist/LICENSE, dist/README.md `
+            -DestinationPath "dist/HydraRoomCorrection-$version-win64.zip"
+          Remove-Item -Recurse "dist/Hydra Room Correction.vst3", dist/LICENSE, dist/README.md
+          Get-ChildItem dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: dist/
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      # compileSdk 36 and the CMake 3.22.1 of app/build.gradle.kts; the NDK is fetched by
+      # AGP itself (licenses are accepted by setup-android).
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1"
+
+      # Release APK, signed with the debug key (app/build.gradle.kts), installs directly.
+      # Build output is redirected to ~/.hydra-build/android (mobile/android/build.gradle.kts).
+      - name: Build Hydra Link APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --console=plain
+
+      - name: Package APK
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p dist
+          cp "$HOME/.hydra-build/android/app/outputs/apk/release/app-release.apk" \
+             "dist/HydraLink-$version.apk"
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: [ windows, android ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
 
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          name: Hydra Mixer ${{ github.ref_name }}
-          files: HydraMixer-*-win64.zip
+          name: Hydra Mixer ${{ github.ref_name }} 中文版
+          # Normal release, not a pre-release, so the in-app update check offers it to
+          # everyone (see the note at the top of this file).
+          prerelease: false
+          files: dist/*
           generate_release_notes: true
+          body: |
+            Hydra Mixer 中文版 ${{ github.ref_name }}（简体中文界面，默认中文；设置 > 显示 可切换语言/自定义语言包）。
+
+            - **Windows 安装包**：下载 `HydraMixer-*-win64.exe` 直接运行，按提示安装（单文件安装器，与原项目相同形式）。中文语言包已内嵌；自定义语言包放 `%APPDATA%\HydraMixer\lang` 或安装目录的 `lang` 文件夹（安装时会释放 `lang/en.txt` 模板）。
+            - **Hydra Link APK**：配套应用（手机麦克风/摄像头/远程控制），中文界面。APK 用调试密钥签名，与原项目 APK 签名不同：装过原版的需先卸载再装。想让远程网页提供下载，把它改名为 `HydraLink.apk` 放在 Hydra Mixer.exe 旁边。
+            - **Room Correction VST3 插件**：`HydraRoomCorrection-*-win64.zip`，解压后把 `.vst3` 放到 VST3 插件目录（插件编辑器界面仍为英文）。
+            - 更新通道已改为本仓库（laopan2020/Hydra-Mixer-ZH）：装了本版后，后续中文版可在应用内检查更新。zh.1 用户的更新通道还指向原项目，需手动下载本版安装一次。

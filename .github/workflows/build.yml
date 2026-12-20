@@ -1,4 +1,4 @@
-name: Build (Windows)
+name: Build
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -20,6 +20,14 @@ jobs:
         with:
           arch: x64
 
+      # Not in git: ONNX Runtime + DirectML (Stems effect) and the WebView2 SDK (dashboard
+      # window), same as the release build.
+      - name: Fetch ONNX Runtime and WebView2 SDK
+        shell: pwsh
+        run: |
+          .\tools\fetch-onnxruntime.ps1
+          .\tools\fetch-webview2.ps1
+
       - name: Configure
         run: cmake -S . -B build/Release -G Ninja -DCMAKE_BUILD_TYPE=Release
 
@@ -31,7 +39,7 @@ jobs:
         run: |
           $app = "build/Release/HydraMixer_artefacts/Release"
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item "$app/Hydra Mixer.exe" dist/
+          Copy-Item "$app/Hydra Mixer.exe" "dist/HydraMixer-ci-win64.exe"
           Copy-Item -Recurse "build/Release/HydraRoomCorrection_artefacts/Release/VST3/Hydra Room Correction.vst3" dist/
           Copy-Item LICENSE, README.md dist/
           Copy-Item -Recurse lang dist/
@@ -42,3 +50,32 @@ jobs:
           name: HydraMixer-win64-${{ github.sha }}
           path: dist/
 
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1"
+
+      # Build output is redirected to ~/.hydra-build/android (mobile/android/build.gradle.kts).
+      - name: Build Hydra Link APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --console=plain
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HydraLink-apk-${{ github.sha }}
+          path: ~/.hydra-build/android/app/outputs/apk/release/app-release.apk
+          if-no-files-found: error

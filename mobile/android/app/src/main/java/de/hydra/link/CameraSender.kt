@@ -143,6 +143,9 @@ object CameraSender {
 
     private fun prefs(): SharedPreferences? = context?.getSharedPreferences("hydra", Context.MODE_PRIVATE)
 
+    /** A phone-side string resource (lastError is shown on the Audio page; the control labels sent to Hydra stay English). */
+    private fun resStr(res: Int, vararg args: Any): String = context?.getString(res, *args) ?: ""
+
     /** Camera on for this Hydra. Camera, quality and the other settings come from the preferences (Audio page / Hydra). */
     fun enable(ctx: Context, hydraName: String): String {
         if (enabled && hydraName == hydra) { handler?.post { reconfigure() }; return "" }
@@ -761,7 +764,7 @@ object CameraSender {
             }
             s.setRepeatingRequest(r.build(), results, handler)
         } catch (e: Exception) {
-            lastError = "Camera setting refused: " + (e.message ?: e.toString())
+            lastError = resStr(R.string.camera_err_setting_refused, e.message ?: e.toString())
             Log.w(TAG, "request", e)
         }
     }
@@ -772,7 +775,7 @@ object CameraSender {
         val ctx = context ?: return
         val cm = ctx.getSystemService(CameraManager::class.java) ?: return
         if (cam == null) loadCameras()
-        val c = cam ?: run { lastError = "No camera"; return }
+        val c = cam ?: run { lastError = resStr(R.string.camera_err_none); return }
         // As much as the settings allow, but not more than the app on the PC shows (saves Wi-Fi and battery).
         val wantHeight = camHeight()
         val height = if (appHeight > 0) minOf(wantHeight, maxOf(720, appHeight)) else wantHeight
@@ -782,7 +785,7 @@ object CameraSender {
             sensorDegrees = ch.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 90
             if (fps !in fpsChoices()) fps = if (30 in fpsChoices()) 30 else fpsChoices().last()
             val map = ch.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP) ?: c.ch.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
-                ?: run { lastError = "Camera without video sizes"; return }
+                ?: run { lastError = resStr(R.string.camera_err_no_sizes); return }
             val sizes = map.getOutputSizes(MediaCodec::class.java) ?: emptyArray()
             // 16:9 at the wanted height, else the largest 16:9 below it, else the closest size.
             val wide = sizes.filter { it.width * 9 == it.height * 16 }
@@ -802,7 +805,7 @@ object CameraSender {
                 override fun onDisconnected(device: CameraDevice) { opening = false; device.close(); if (camera == device) camera = null; close() }
                 override fun onError(device: CameraDevice, error: Int) {
                     opening = false
-                    lastError = "Camera error $error (another app may use it)"
+                    lastError = resStr(R.string.camera_err_generic, error)
                     device.close()
                     if (camera == device) camera = null
                     close()
@@ -828,7 +831,7 @@ object CameraSender {
                         s.setRepeatingRequest(buildRequest(device, target).build(), results, handler)
                     } catch (e: Exception) {
                         // A setting the camera does not take: start with its defaults, the error shows on the phone.
-                        lastError = "Camera setting refused: " + (e.message ?: e.toString())
+                        lastError = resStr(R.string.camera_err_setting_refused, e.message ?: e.toString())
                         val r = device.createCaptureRequest(CameraDevice.TEMPLATE_RECORD).apply { addTarget(target); set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, fpsRange()) }
                         s.setRepeatingRequest(r.build(), results, handler)
                     }
@@ -836,7 +839,7 @@ object CameraSender {
                     requestKeyFrame()
                     describe()
                 }
-                override fun onConfigureFailed(s: CameraCaptureSession) { lastError = "The camera refused the video size / frame rate"; close() }
+                override fun onConfigureFailed(s: CameraCaptureSession) { lastError = resStr(R.string.camera_err_refused_size); close() }
             }
             val phys = cam?.physical
             if (phys != null && Build.VERSION.SDK_INT >= 28) {
@@ -923,7 +926,7 @@ object CameraSender {
                 NativeLink.pushVideo(all, 0, all.capacity(), false, true, sz.width, sz.height, 0, 0)
             }
             override fun onError(codec: MediaCodec, e: MediaCodec.CodecException) {
-                lastError = "Video encoder: " + (e.diagnosticInfo ?: e.toString())
+                lastError = resStr(R.string.camera_err_encoder, e.diagnosticInfo ?: e.toString())
                 handler?.post { close() }
             }
         }, handler)

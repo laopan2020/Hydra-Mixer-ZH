@@ -176,7 +176,7 @@ class Meter(context: Context, private val colour: Int) : View(context) {
 fun Context.gainSlider(labelText: String, initial: Float, color: Int, onChange: (Float) -> Unit): View {
     fun posToGain(p: Int): Float = if (p <= 0) 0f else Math.pow(10.0, ((p - 75) * 0.24) / 20.0).toFloat()
     fun gainToPos(g: Float): Int = if (g <= 0f) 0 else (75 + 20 * log10(g.toDouble()) / 0.24).toInt().coerceIn(0, 100)
-    fun text(g: Float) = if (g <= 0f) "off" else String.format("%+.1f dB", 20 * log10(g.toDouble()))
+    fun text(g: Float) = if (g <= 0f) getString(R.string.gain_off) else String.format("%+.1f dB", 20 * log10(g.toDouble()))
     val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     val value = label(text(initial), 12f, Hc.text).apply { typeface = Hc.mono; gravity = Gravity.END }
     val bar = SeekBar(this).apply {

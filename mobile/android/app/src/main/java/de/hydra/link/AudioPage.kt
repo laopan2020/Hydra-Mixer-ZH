@@ -458,10 +458,10 @@ class AudioPage(private val act: MainActivity) {
             AudioDeviceInfo.TYPE_BUILTIN_MIC -> act.getString(R.string.dev_mic)
             AudioDeviceInfo.TYPE_WIRED_HEADSET -> act.getString(R.string.dev_wired_headset)
             AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> act.getString(R.string.dev_wired_headphones)
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth" + (product?.let { ": $it" } ?: "")
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> act.getString(R.string.dev_bluetooth) + (product?.let { ": $it" } ?: "")
             AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_ACCESSORY -> "USB" + (product?.let { ": $it" } ?: "")
             else -> if (Build.VERSION.SDK_INT >= 31 && (d.type == AudioDeviceInfo.TYPE_BLE_HEADSET || d.type == AudioDeviceInfo.TYPE_BLE_SPEAKER))
-                "Bluetooth" + (product?.let { ": $it" } ?: "") else product ?: act.getString(R.string.dev_other)
+                act.getString(R.string.dev_bluetooth) + (product?.let { ": $it" } ?: "") else product ?: act.getString(R.string.dev_other)
         }
     }
 

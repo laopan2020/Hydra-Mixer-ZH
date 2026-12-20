@@ -75,7 +75,7 @@ jobs:
       # Build output is redirected to ~/.hydra-build/android (mobile/android/build.gradle.kts).
       - name: Build Hydra Link APK
         working-directory: mobile/android
-        run: ./gradlew assembleRelease --console=plain
+        run: chmod +x ./gradlew && ./gradlew assembleRelease --console=plain
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
